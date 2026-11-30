@@ -2551,7 +2551,8 @@ export function DashboardPage() {
                     onKeyDown={(event) => {
                       if (
                         event.key !== 'Enter' ||
-                        event.nativeEvent.isComposing
+                        event.nativeEvent.isComposing ||
+                        !(event.ctrlKey || event.metaKey)
                       ) {
                         return
                       }
@@ -2562,7 +2563,9 @@ export function DashboardPage() {
                     placeholder={
                       formFlowType === 'other_income'
                         ? 'Masukkan catatan pemasukan - pencairan'
-                        : 'Pilih dapur dan jenis transaksi terlebih dahulu'
+                        : transactionDetailsUnlocked
+                          ? 'Tulis catatan transaksi...'
+                          : 'Pilih dapur dan jenis transaksi terlebih dahulu'
                     }
                   />
                 </label>
