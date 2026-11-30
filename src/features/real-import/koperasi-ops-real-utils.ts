@@ -29,7 +29,7 @@ export function buildKoperasiOpsRealRows(
           { source_type: 'cianjur' as const, key: kitchen.id + ':cianjur', note: 'Arutala Cianjur' },
           { source_type: 'cidaun' as const, key: kitchen.id + ':cidaun', note: 'Arutala Cidaun' }
         ]
-      : [{ source_type: 'umum' as const, key: kitchen.id, note: 'OPS / Real' }]
+      : [{ source_type: 'umum' as const, key: kitchen.id, note: '' }]
 
     return sources.flatMap((source) => {
       const digits = (amounts[source.key] ?? '').replace(/[^0-9]/g, '')

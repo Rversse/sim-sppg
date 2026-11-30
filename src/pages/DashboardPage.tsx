@@ -2079,7 +2079,7 @@ export function DashboardPage() {
                               </strong>
                             ) : null}
   
-                            {ownerName ? (
+                            {ownerName && !(transaction.flow_type === 'income' && !isOtherIncomeTransaction) ? (
                               <>
                                 <i aria-hidden="true">•</i>
                                 <span>{ownerName}</span>
@@ -2110,7 +2110,9 @@ export function DashboardPage() {
                           >
                             Lihat Catatan
                           </button>
-                        ) : (
+                        ) : transaction.flow_type === 'expense' &&
+                          transaction.category === 'OPS' &&
+                          !transaction.note?.trim() ? null : (
                           <p className="dashboard-history-note">
                             <span>Catatan:</span> {transaction.note?.trim() || '-'}
                           </p>
