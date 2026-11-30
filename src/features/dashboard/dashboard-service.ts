@@ -79,6 +79,7 @@ export type DashboardTransaction = {
   destination_label: string | null
   operational_type:
     | 'relawan_salary'
+    | 'gaji_security'
     | 'pic_incentive'
     | 'school_pic_incentive'
     | 'kader_incentive'
@@ -622,6 +623,8 @@ export async function getDashboardTransactionPage(
 
     const candidates = type === 'relawan_salary'
       ? [getRule('gaji_relawan')]
+      : type === 'gaji_security'
+        ? [getRule('gaji_security')]
       : type === 'school_pic_incentive'
         ? [getRule('pic_incentive_school'), getRule('pic_incentive_posyandu')]
         : type === 'kader_incentive'
@@ -720,6 +723,7 @@ export async function getDailyStatus(
       .eq('flow_type', 'operational_disbursement')
       .in('operational_type', [
         'relawan_salary',
+        'gaji_security',
         'pic_incentive',
         'school_pic_incentive',
         'kader_incentive',
