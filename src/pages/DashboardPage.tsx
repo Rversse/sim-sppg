@@ -7,6 +7,7 @@ import {
   Pencil,
   Settings2,
   Trash2,
+  X,
   Users,
   WalletCards
 } from 'lucide-react'
@@ -270,6 +271,7 @@ export function DashboardPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const [noteDetailTransaction, setNoteDetailTransaction] = useState<DashboardTransaction | null>(null)
 
   const [modalOpen, setModalOpen] = useState(false)
   const [modalMode, setModalMode] = useState<'create' | 'edit'>('create')
@@ -301,6 +303,17 @@ export function DashboardPage() {
     const timeoutId = window.setTimeout(() => setToastMessage(null), 4200)
     return () => window.clearTimeout(timeoutId)
   }, [toastMessage])
+
+  useEffect(() => {
+    if (!noteDetailTransaction) return
+
+    function handleNoteDialogKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setNoteDetailTransaction(null)
+    }
+
+    window.addEventListener('keydown', handleNoteDialogKeyDown)
+    return () => window.removeEventListener('keydown', handleNoteDialogKeyDown)
+  }, [noteDetailTransaction])
 
   useEffect(() => {
     let cancelled = false
@@ -2097,9 +2110,20 @@ export function DashboardPage() {
   
                         <div className="dashboard-history-divider" />
   
-                        <p className="dashboard-history-note">
-                          <span>Catatan:</span> {transaction.note?.trim() || '-'}
-                        </p>
+                        {transaction.flow_type === 'ops_disbursement_real' ? (
+                          <button
+                            type="button"
+                            className="dashboard-history-note-trigger"
+                            onClick={() => setNoteDetailTransaction(transaction)}
+                            aria-label="Lihat catatan dan nominal OPS - Pencairan Real"
+                          >
+                            Lihat Catatan
+                          </button>
+                        ) : (
+                          <p className="dashboard-history-note">
+                            <span>Catatan:</span> {transaction.note?.trim() || '-'}
+                          </p>
+                        )}
                         {transaction.flow_type === 'ops_disbursement_real' ? (
                           <p className="dashboard-history-note">
                             <span>Dibuat:</span> {transaction.source_created_role || (transaction.source_system === 'maker' ? 'Tidak tercatat (data lama)' : 'SIM')}
@@ -2262,6 +2286,7 @@ export function DashboardPage() {
             ) : null}
 
             <div className="dashboard-transaction-form-grid">
+              <div className="dashboard-transaction-form-column-left">
               <div className="dashboard-transaction-form-date">
                 <span>Tanggal</span>
                 <SingleDatePicker
@@ -2525,6 +2550,9 @@ export function DashboardPage() {
                     </select>
                   )}                </label>
               )}
+              </div>
+
+              <div className="dashboard-transaction-form-column-right">
               <label>
                 <span>Nominal</span>
                 <input
@@ -2570,6 +2598,7 @@ export function DashboardPage() {
                   />
                 </label>
               ) : null}
+              </div>
             </div>
 
             <div className="dashboard-transaction-modal-actions">
@@ -2593,6 +2622,53 @@ export function DashboardPage() {
                     ? 'Update Transaksi'
                     : 'Simpan Transaksi'}
               </button>
+            </div>
+          </section>
+        </div>
+      ) : null}
+
+      {noteDetailTransaction ? (
+        <div
+          className="modal-backdrop dashboard-note-modal-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setNoteDetailTransaction(null)
+            }
+          }}
+        >
+          <section
+            className="modal dashboard-note-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dashboard-note-modal-title"
+          >
+            <div className="dashboard-note-modal-header">
+              <div>
+                <span>DETAIL TRANSAKSI</span>
+                <h2 id="dashboard-note-modal-title">OPS - Pencairan Real</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setNoteDetailTransaction(null)}
+                aria-label="Tutup detail catatan"
+                title="Tutup"
+              >
+                <X aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="dashboard-note-modal-body">
+              <div className="dashboard-note-modal-amount">
+                <span>Nominal</span>
+                <strong>{formatCurrency(Number(noteDetailTransaction.amount))}</strong>
+              </div>
+              <div className="dashboard-note-modal-note">
+                <span>Catatan</span>
+                <div className="dashboard-note-modal-note-content">
+                  {noteDetailTransaction.note?.trim() || '-'}
+                </div>
+              </div>
             </div>
           </section>
         </div>
