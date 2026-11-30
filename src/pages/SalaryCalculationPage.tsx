@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Calculator, RefreshCw, Save } from 'lucide-react'
 
 import { getActiveKitchens } from '@/features/kitchen/kitchen-service'
@@ -57,10 +57,12 @@ export function SalaryCalculationPage() {
   const [calculating, setCalculating] = useState(false)
   const [saving, setSaving] = useState(false)
   const [pageError, setPageError] = useState('')
+  const allocationDirtyRef = useRef(false)
+  const allocationRateDirtyRef = useRef(false)
 
-  const loadKitchens = useCallback(async () => {
-    setLoading(true)
-    setPageError('')
+  const loadKitchens = useCallback(async (showLoading = true) => {
+    if (showLoading) setLoading(true)
+    if (showLoading) setPageError('')
     try {
       const rows = await getActiveKitchens()
       setKitchens(rows)
@@ -69,7 +71,7 @@ export function SalaryCalculationPage() {
       console.error(err)
       setPageError('Gagal memuat daftar dapur.')
     } finally {
-      setLoading(false)
+      if (showLoading) setLoading(false)
     }
   }, [])
 
@@ -87,6 +89,8 @@ export function SalaryCalculationPage() {
         if (!cancelled) {
           setAllocation(settings.allocation)
           setAllocationRate(settings.allocationRate)
+          allocationDirtyRef.current = false
+          allocationRateDirtyRef.current = false
         }
       })
       .catch((err: unknown) => {
@@ -111,12 +115,12 @@ export function SalaryCalculationPage() {
         { table: 'kitchens' }
       ],
       () => {
-        void loadKitchens()
+        void loadKitchens(false)
         if (kitchenId) {
           void getKitchenSalarySettings(kitchenId)
             .then((settings) => {
-              setAllocation(settings.allocation)
-              setAllocationRate(settings.allocationRate)
+              if (!allocationDirtyRef.current) setAllocation(settings.allocation)
+              if (!allocationRateDirtyRef.current) setAllocationRate(settings.allocationRate)
             })
             .catch((err: unknown) => console.error('Gagal menyinkronkan alokasi gaji:', err))
           if (calculation) {
@@ -165,6 +169,7 @@ export function SalaryCalculationPage() {
     try {
       const savedSettings = await getKitchenSalarySettings(kitchenId)
       await saveKitchenSalaryAllocation(kitchenId, savedSettings.allocation, allocationRate)
+      allocationRateDirtyRef.current = false
       success('Alokasi disimpan', 'Persentase alokasi sisa RAB berhasil disimpan.')
     } catch (err) {
       console.error(err)
@@ -185,6 +190,8 @@ export function SalaryCalculationPage() {
     setSaving(true)
     try {
       await saveKitchenSalaryAllocation(kitchenId, allocation, allocationRate)
+      allocationDirtyRef.current = false
+      allocationRateDirtyRef.current = false
       success('Persentase disimpan', 'Pembagian persentase jabatan berhasil disimpan.')
       if (calculation) await calculate()
     } catch (err) {
@@ -220,9 +227,12 @@ export function SalaryCalculationPage() {
                 max="100"
                 step="0.01"
                 value={allocationRate}
-                onChange={(event) => setAllocationRate(event.target.value === '' ? 0 : Number(event.target.value))}
+                onChange={(event) => {
+                  allocationRateDirtyRef.current = true
+                  setAllocationRate(event.target.value === '' ? 0 : Number(event.target.value))
+                }}
                 onBlur={() => void saveAllocationRate()}
-                disabled={!kitchenId || allocationLoading}
+                disabled={!kitchenId || allocationLoading || saving}
               />
               <span>%</span>
             </div>
@@ -233,6 +243,8 @@ export function SalaryCalculationPage() {
             <label htmlFor="salary-kitchen">Dapur</label>
             <select id="salary-kitchen" value={kitchenId} onChange={(event) => {
               setAllocationLoading(true)
+              allocationDirtyRef.current = false
+              allocationRateDirtyRef.current = false
               setAllocation({ ...DEFAULT_SALARY_ALLOCATION })
               setAllocationRate(DEFAULT_SALARY_ALLOCATION_RATE)
               setKitchenId(event.target.value)
@@ -278,11 +290,14 @@ export function SalaryCalculationPage() {
                     max="100"
                     step="0.01"
                     value={allocation[field.key]}
-                    onChange={(event) => setAllocation((current) => ({
+                    onChange={(event) => {
+                      allocationDirtyRef.current = true
+                      setAllocation((current) => ({
                       ...current,
                       [field.key]: event.target.value === '' ? 0 : Number(event.target.value)
-                    }))}
-                    disabled={!kitchenId || allocationLoading}
+                    }))
+                    }}
+                    disabled={!kitchenId || allocationLoading || saving}
                   />
                   <span>%</span>
                 </div>

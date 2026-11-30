@@ -662,8 +662,8 @@ export function MakerImportPage() {
 
   useEffect(() => {
     let cancelled = false
-    async function loadReferences() {
-      setLoadingRefs(true)
+    async function loadReferences(showLoading = true) {
+      if (showLoading) setLoadingRefs(true)
       setRefsError('')
       try {
         const [kitchensResult, accountsResult, accountRulesResult, operationalRulesResult] =
@@ -702,7 +702,7 @@ export function MakerImportPage() {
           setRefsError(error instanceof Error ? error.message : 'Gagal mengambil mapping dari database.')
         }
       } finally {
-        if (!cancelled) setLoadingRefs(false)
+        if (!cancelled && showLoading) setLoadingRefs(false)
       }
     }
     void loadReferences()
@@ -715,7 +715,7 @@ export function MakerImportPage() {
         { table: 'kitchen_operational_account_rules' },
         { table: 'maker_master_data_version' }
       ],
-      () => { void loadReferences() }
+      () => { void loadReferences(false) }
     )
     return () => {
       cancelled = true
