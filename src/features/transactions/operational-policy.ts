@@ -3,7 +3,6 @@ export const CIHAUR_OPERATIONAL_POLICY_START_DATE = '2026-10-12'
 
 export type EditableOperationalType =
   | 'relawan_salary'
-  | 'gaji_security'
   | 'pic_incentive'
   | 'sppg_rent'
 
@@ -18,7 +17,6 @@ export const OPERATIONAL_TYPE_OPTIONS: ReadonlyArray<{
   label: string
 }> = [
   { value: 'relawan_salary', label: 'Gaji Relawan' },
-  { value: 'gaji_security', label: 'Gaji Security' },
   { value: 'pic_incentive', label: 'Insentif PIC' },
   { value: 'sppg_rent', label: 'Insentif SPPG' }
 ]
@@ -44,12 +42,11 @@ export function getAvailableOperationalTypes(
       transactionDate &&
       transactionDate < CIPETIR_OPERATIONAL_POLICY_START_DATE
     ) {
-      return ['sppg_rent', 'gaji_security']
+      return ['sppg_rent']
     }
 
     return [
       'relawan_salary',
-      'gaji_security',
       'pic_incentive',
       'sppg_rent'
     ]
@@ -60,18 +57,18 @@ export function getAvailableOperationalTypes(
       transactionDate &&
       transactionDate < CIHAUR_OPERATIONAL_POLICY_START_DATE
     ) {
-      return ['sppg_rent', 'gaji_security']
+      return ['sppg_rent']
     }
 
     return OPERATIONAL_TYPE_OPTIONS.map((option) => option.value)
   }
 
   if (RENT_ONLY_KITCHENS.has(normalizedName)) {
-    return ['sppg_rent', 'gaji_security']
+    return ['sppg_rent']
   }
 
   if (normalizedName === 'sukaraja') {
-    return ['relawan_salary', 'sppg_rent', 'gaji_security']
+    return ['relawan_salary', 'sppg_rent']
   }
 
   return OPERATIONAL_TYPE_OPTIONS.map((option) => option.value)
@@ -123,6 +120,5 @@ export function getOperationalDestinationLabel(
   }
 
   if (normalizedType === 'vehicle_rent') return 'Rekening Berkah Mandiri Putra'
-  if (normalizedType === 'gaji_security') return 'Rekening sesuai mapping Gaji Security'
   return 'Rekening PIC Yayasan'
 }

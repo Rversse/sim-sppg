@@ -26,7 +26,6 @@ export type MakerManualFlow =
 export type MakerOperationalType =
   | ''
   | 'relawan_salary'
-  | 'gaji_security'
   | 'pic_incentive'
   | 'vehicle_rent'
   | 'sppg_rent'
@@ -445,7 +444,9 @@ function makeRow(
               : normalizeMakerOpsHarianDetails(parsed.details)) || (isArutalaNeutralOpsAccount ? '' : 'Ops Harian')
           : kind === 'rab'
             ? formatMakerProductList(parsed.details)
-            : parsed.details
+            : kind === 'security_salary'
+              ? label.trim()
+              : parsed.details
 
   return {
     ...unrecognized,
@@ -486,7 +487,7 @@ export function defaultOperationalType(
 ): MakerOperationalType {
   if (kind === 'sppg_rent') return 'sppg_rent'
   if (kind === 'relawan_salary') return 'relawan_salary'
-  if (kind === 'security_salary') return 'gaji_security'
+  if (kind === 'security_salary') return 'relawan_salary'
   if (
     kind === 'pic_school' ||
     kind === 'pic_posyandu' ||
@@ -510,7 +511,7 @@ export function operationalRuleTypeForKind(
     case 'relawan_salary':
       return 'gaji_relawan'
     case 'security_salary':
-      return 'gaji_security'
+      return 'gaji_relawan'
     case 'pic_school':
       return 'pic_incentive_school'
     case 'pic_posyandu':
