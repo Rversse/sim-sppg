@@ -1562,3 +1562,8 @@
   .maker-import-audit-panel > .maker-import-panel-head { align-items: flex-start; }
   .maker-import-audit-actions > button { flex: 1 1 auto; }
 }
+
+.maker-import-audit-load-more {
+  display: flex;
+  justify-content: center;
+}
