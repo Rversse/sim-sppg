@@ -835,7 +835,13 @@ export function MakerImportPage() {
       setAuditRevisionNote('')
       toastSuccess('Nominal Audit direvisi', 'Nominal asli Maker tetap tersimpan dan perubahan masuk ke riwayat revisi.')
       if (auditHistoryRowId === rowId) {
-        await openAuditRevisionHistory(rowId)
+        const { data: revisions, error: revisionError } = await supabase
+          .from('maker_import_audit_revisions')
+          .select('id,original_amount,previous_amount,revised_amount,revision_note,actor_username,actor_role,created_at')
+          .eq('maker_import_batch_row_id', rowId)
+          .order('created_at', { ascending: false })
+        if (revisionError) throw revisionError
+        setAuditHistoryRows((revisions ?? []) as MakerAuditRevision[])
       }
     } catch (error) {
       setAuditError(error instanceof Error ? error.message : 'Gagal menyimpan revisi nominal Audit.')
