@@ -1018,6 +1018,34 @@
   font-weight: var(--ui-weight-strong);
 }
 
+.dashboard-history-note-trigger {
+  justify-self: start;
+  min-height: 28px;
+  padding: 4px 9px;
+  border: 1px solid var(--app-border-soft);
+  border-radius: 7px;
+  background: var(--app-bg-soft);
+  color: var(--theme-text-secondary);
+  font: inherit;
+  font-size: var(--ui-text-xs);
+  font-weight: var(--ui-weight-strong);
+  line-height: 1.3;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.dashboard-history-note-trigger:hover {
+  border-color: var(--theme-primary);
+  background: color-mix(in srgb, var(--theme-primary) 8%, var(--app-bg-soft));
+  color: var(--theme-primary);
+}
+.dashboard-history-note-trigger:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
+}
+
 .dashboard-history-side {
   display: flex;
   min-width: 108px;
@@ -1338,11 +1366,9 @@
 }
 
 .dashboard-transaction-form-note {
-  grid-column: 1 / -1;
-  grid-row: 4;
   min-width: 0;
   min-height: 0;
-  align-self: start;
+  align-self: stretch;
 }
 
 .dashboard-transaction-modal-header {
@@ -2594,4 +2620,121 @@
 
 .dashboard-status-counts-separator {
   color: var(--theme-text-muted);
+}
+
+
+/* OPS - Pencairan Real note detail dialog. */
+.dashboard-note-modal {
+  display: flex;
+  width: min(520px, 100%);
+  max-height: min(680px, calc(100dvh - 36px));
+  flex-direction: column;
+}
+.dashboard-note-modal-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--app-border);
+  background: var(--theme-surface);
+}
+.dashboard-note-modal-header > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.dashboard-note-modal-header > div > span {
+  color: var(--theme-text-muted);
+  font-size: var(--ui-text-xs);
+  font-weight: var(--ui-weight-medium);
+}
+.dashboard-note-modal-header h2 {
+  margin: 0;
+  color: var(--theme-text-primary);
+  font-size: 16px;
+  font-weight: var(--ui-weight-strong);
+}
+.dashboard-note-modal-header > button {
+  display: grid;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-control-radius);
+  background: var(--app-surface);
+  color: var(--theme-text-secondary);
+  cursor: pointer;
+}
+.dashboard-note-modal-header > button:hover {
+  border-color: var(--theme-primary);
+  color: var(--theme-primary);
+}
+.dashboard-note-modal-header > button svg {
+  width: 17px;
+  height: 17px;
+}
+.dashboard-note-modal-body {
+  display: grid;
+  min-height: 0;
+  gap: 14px;
+  padding: 16px 18px 18px;
+  overflow: hidden;
+}
+.dashboard-note-modal-amount {
+  display: grid;
+  gap: 5px;
+  padding: 11px 12px;
+  border: 1px solid var(--app-border-soft);
+  border-radius: 9px;
+  background: var(--app-bg-soft);
+}
+.dashboard-note-modal-amount > span,
+.dashboard-note-modal-note > span {
+  color: var(--theme-text-secondary);
+  font-size: var(--ui-text-xs);
+  font-weight: var(--ui-weight-strong);
+}
+.dashboard-note-modal-amount > strong {
+  color: var(--theme-text-primary);
+  font-size: 19px;
+  font-weight: var(--ui-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+.dashboard-note-modal-note {
+  display: grid;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 6px;
+}
+.dashboard-note-modal-note-content {
+  min-height: 100px;
+  max-height: min(48dvh, 420px);
+  padding: 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--app-control-radius);
+  background: var(--app-surface);
+  color: var(--theme-text-primary);
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: var(--app-border-mid) transparent;
+}
+@media (max-width: 560px) {
+  .dashboard-note-modal-header {
+    padding: 14px;
+  }
+  .dashboard-note-modal-body {
+    padding: 14px;
+  }
+  .dashboard-note-modal-note-content {
+    max-height: min(48dvh, 360px);
+  }
 }
