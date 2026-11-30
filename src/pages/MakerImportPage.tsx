@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ImportConfirmationDialog } from '@/components/ui/import-confirmation-dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { AlertTriangle, CheckCircle2, ClipboardPaste, Database, FileCheck2, History, LoaderCircle, Pencil, RefreshCw, RotateCcw, Save, ShieldAlert, X } from 'lucide-react'
@@ -725,8 +725,14 @@ export function MakerImportPage() {
   const [auditHistoryRows, setAuditHistoryRows] = useState<MakerAuditRevision[]>([])
   const [auditHistoryLoading, setAuditHistoryLoading] = useState(false)
 
-  const refreshAuditBatches = useCallback(async () => {
-    if (!auditKitchenId || !auditTransactionDate) {
+  const auditBatchRequestRef = useRef(0)
+
+  const refreshAuditBatches = useCallback(async (
+    kitchenId = auditKitchenId,
+    transactionDate = auditTransactionDate
+  ) => {
+    const requestId = ++auditBatchRequestRef.current
+    if (!kitchenId || !transactionDate) {
       setAuditBatches([])
       setAuditBatchesHasMore(false)
       setSelectedAuditBatchId('')
@@ -742,25 +748,32 @@ export function MakerImportPage() {
       const { data, error } = await supabase
         .from('maker_import_batches')
         .select('id,kitchen_id,transaction_date,created_at,imported_count,excluded_count,excluded_total_amount')
-        .eq('kitchen_id', auditKitchenId)
-        .eq('transaction_date', auditTransactionDate)
+        .eq('kitchen_id', kitchenId)
+        .eq('transaction_date', transactionDate)
         .gt('excluded_count', 0)
         .order('created_at', { ascending: false })
         .order('id', { ascending: false })
         .range(0, 74)
       if (error) throw error
+      if (requestId !== auditBatchRequestRef.current) return
       const batches = (data ?? []) as MakerAuditBatch[]
       setAuditBatches(batches)
       setAuditBatchesHasMore(batches.length === 75)
     } catch (error) {
-      setAuditError(error instanceof Error ? error.message : 'Gagal memuat riwayat Audit Maker.')
+      if (requestId === auditBatchRequestRef.current) {
+        setAuditError(error instanceof Error ? error.message : 'Gagal memuat riwayat Audit Maker.')
+      }
     } finally {
-      setAuditBatchesLoading(false)
+      if (requestId === auditBatchRequestRef.current) setAuditBatchesLoading(false)
     }
   }, [auditKitchenId, auditTransactionDate])
 
   useEffect(() => {
-    void refreshAuditBatches()
+    const timeoutId = window.setTimeout(() => {
+      void refreshAuditBatches()
+    }, 0)
+
+    return () => window.clearTimeout(timeoutId)
   }, [refreshAuditBatches])
 
   async function loadMoreAuditBatches() {
