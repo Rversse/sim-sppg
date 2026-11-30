@@ -27,7 +27,10 @@ test('belanja print keeps the three net totals with formula labels', () => {
 
 test('belanja print shows the requested explanation under each summary amount', () => {
   assert.equal(getBelanjaPrintSummaryDescription('Total RAB'), 'Belanja Harian')
-  assert.equal(getBelanjaPrintSummaryDescription('Total OPS Arutala'), 'Belanja Ops Harian')
+  assert.equal(
+    getBelanjaPrintSummaryDescription('Total OPS Arutala'),
+    'Belanja Ops Harian ke Arutala'
+  )
   assert.equal(
     getBelanjaPrintSummaryDescription('Total OPS Dapur'),
     'Belanja Ops Harian ke Akuntan / Aslap / PIC Yayasan'
@@ -35,6 +38,12 @@ test('belanja print shows the requested explanation under each summary amount', 
   assert.equal(getBelanjaPrintSummaryDescription('OPS - Pencairan'), null)
   assert.ok(printSource.includes('descriptionElement.textContent = description'))
   assert.ok(printSource.includes('display: block !important;'))
+})
+
+test('belanja print places the OPS Dapur summary before the OPS Arutala summary', () => {
+  assert.ok(printSource.includes("getSummaryCard('TOTAL OPS DAPUR')"))
+  assert.ok(printSource.includes("getSummaryCard('TOTAL OPS ARUTALA')"))
+  assert.ok(printSource.includes('summaryGrid.insertBefore(opsDapurCard, opsArutalaCard)'))
 })
 
 test('print report filters summary cards only in belanja print mode', () => {

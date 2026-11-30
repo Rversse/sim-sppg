@@ -59,7 +59,21 @@ function printReport(mode: ReportPrintMode = 'default') {
       '.reports-summary-grid.reports-summary-belanja'
     )
 
-    summaryGrid?.querySelectorAll<HTMLElement>('.reports-summary-card').forEach((card) => {
+    const summaryCards = Array.from(
+      summaryGrid?.querySelectorAll<HTMLElement>('.reports-summary-card') ?? []
+    )
+    const getSummaryCard = (sourceLabel: string) =>
+      summaryCards.find((card) =>
+        card.querySelector<HTMLElement>('span')?.textContent?.trim().toUpperCase() === sourceLabel
+      )
+    const opsDapurCard = getSummaryCard('TOTAL OPS DAPUR')
+    const opsArutalaCard = getSummaryCard('TOTAL OPS ARUTALA')
+
+    if (summaryGrid && opsDapurCard && opsArutalaCard) {
+      summaryGrid.insertBefore(opsDapurCard, opsArutalaCard)
+    }
+
+    summaryCards.forEach((card) => {
       const label = card.querySelector<HTMLElement>('span')
       const sourceLabel = label?.textContent ?? ''
       const printLabel = getBelanjaPrintSummaryLabel(sourceLabel)
