@@ -1791,7 +1791,6 @@ export function DashboardPage() {
                                 className="status-flag-rab is-done"
                                 aria-label="RAB - Pencairan"
                                 data-tooltip="RAB - Pencairan"
-                                title="RAB - Pencairan"
                                 tabIndex={0}
                               >
                                 <WalletCards aria-hidden="true" />
@@ -1802,7 +1801,6 @@ export function DashboardPage() {
                                 className="status-flag-real-rab is-done"
                                 aria-label="RAB - Real"
                                 data-tooltip="RAB - Real"
-                                title="RAB - Real"
                                 tabIndex={0}
                               >
                                 <WalletCards aria-hidden="true" />
@@ -1813,7 +1811,6 @@ export function DashboardPage() {
                                 className="status-flag-real-ops is-done"
                                 aria-label="OPS - Arutala Real"
                                 data-tooltip="OPS - Arutala Real"
-                                title="OPS - Arutala Real"
                                 tabIndex={0}
                               >
                                 <Droplets aria-hidden="true" />
@@ -1824,7 +1821,6 @@ export function DashboardPage() {
                                 className="status-flag-gas is-done"
                                 aria-label="OPS - Arutala"
                                 data-tooltip="OPS - Arutala"
-                                title="OPS - Arutala"
                                 tabIndex={0}
                               >
                                 <Droplets aria-hidden="true" />
@@ -1835,7 +1831,6 @@ export function DashboardPage() {
                                 className="status-flag-pencairan-ops is-done"
                                 aria-label="OPS - Pencairan"
                                 data-tooltip="OPS - Pencairan"
-                                title="OPS - Pencairan"
                                 tabIndex={0}
                               >
                                 <Settings2 aria-hidden="true" />
@@ -1846,7 +1841,6 @@ export function DashboardPage() {
                                 className="status-flag-pencairan-ops-real is-done"
                                 aria-label="OPS - Pencairan Real"
                                 data-tooltip="OPS - Pencairan Real"
-                                title="OPS - Pencairan Real"
                                 tabIndex={0}
                               >
                                 <Settings2 aria-hidden="true" />
@@ -1857,7 +1851,6 @@ export function DashboardPage() {
                                 className="status-flag-relawan-salary is-done"
                                 aria-label="Gaji Relawan"
                                 data-tooltip="Gaji Relawan"
-                                title="Gaji Relawan"
                                 tabIndex={0}
                               >
                                 <Users aria-hidden="true" />
@@ -1868,7 +1861,6 @@ export function DashboardPage() {
                                 className="status-flag-pic-incentive is-done"
                                 aria-label="Insentif PIC"
                                 data-tooltip="Insentif PIC"
-                                title="Insentif PIC"
                                 tabIndex={0}
                               >
                                 <BadgePercent aria-hidden="true" />
@@ -1879,7 +1871,6 @@ export function DashboardPage() {
                                 className="status-flag-sppg-rent is-done"
                                 aria-label="Insentif Fasilitas SPPG"
                                 data-tooltip="Insentif Fasilitas SPPG"
-                                title="Insentif Fasilitas SPPG"
                                 tabIndex={0}
                               >
                                 <Building2 aria-hidden="true" />
