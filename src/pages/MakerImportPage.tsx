@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ImportConfirmationDialog } from '@/components/ui/import-confirmation-dialog'
 import { Skeleton } from '@/components/ui/skeleton'
-import { AlertTriangle, CheckCircle2, ClipboardPaste, Database, FileCheck2, LoaderCircle, RotateCcw, ShieldAlert } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, ClipboardPaste, Database, FileCheck2, History, LoaderCircle, Pencil, RefreshCw, RotateCcw, Save, ShieldAlert, X } from 'lucide-react'
 import { isOperationalTypeAvailable } from '@/features/transactions/operational-policy'
 import {
   defaultManualFlow,
@@ -81,6 +81,47 @@ type ImportRowPayload = {
   maker_manual_verified: boolean
 }
 
+
+type MakerAuditBatch = {
+  id: string
+  kitchen_id: string
+  transaction_date: string
+  created_at: string
+  imported_count: number
+  excluded_count: number
+  excluded_total_amount: number | string
+}
+
+type MakerAuditRow = {
+  id: string
+  line_number: number
+  raw_line: string
+  maker_kind: string
+  source_category: string
+  recipient_name: string | null
+  bank: string | null
+  account_number: string | null
+  amount: number | string | null
+  revised_amount: number | string | null
+  revised_by: string | null
+  revised_at: string | null
+  revision_note: string | null
+  details: string | null
+  exclusion_reason: string | null
+  transaction_id: string | null
+}
+
+type MakerAuditRevision = {
+  id: string
+  original_amount: number | string
+  previous_amount: number | string
+  revised_amount: number | string
+  revision_note: string
+  actor_username: string
+  actor_role: string
+  created_at: string
+}
+
 const EMPTY_REFERENCES: ImportReferences = {
   kitchens: [],
   accounts: [],
@@ -96,6 +137,13 @@ const moneyFormatter = new Intl.NumberFormat('id-ID', {
 
 function formatAmount(value: number | null): string {
   return value === null ? '' : moneyFormatter.format(value)
+}
+
+function auditDateLabel(value: string): string {
+  const date = new Date(value + 'T00:00:00')
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
 function getAccountSupplier(account: AccountRef) {
@@ -659,6 +707,142 @@ export function MakerImportPage() {
   const [duplicateBatch, setDuplicateBatch] = useState(false)
   const [duplicateBatchMessage, setDuplicateBatchMessage] = useState('')
   const [duplicateCheckError, setDuplicateCheckError] = useState('')
+  const [auditBatches, setAuditBatches] = useState<MakerAuditBatch[]>([])
+  const [auditBatchesLoading, setAuditBatchesLoading] = useState(true)
+  const [auditRows, setAuditRows] = useState<MakerAuditRow[]>([])
+  const [auditRowsLoading, setAuditRowsLoading] = useState(false)
+  const [auditError, setAuditError] = useState('')
+  const [selectedAuditBatchId, setSelectedAuditBatchId] = useState('')
+  const [editingAuditRowId, setEditingAuditRowId] = useState('')
+  const [auditAmountDraft, setAuditAmountDraft] = useState('')
+  const [auditRevisionNote, setAuditRevisionNote] = useState('')
+  const [auditSaving, setAuditSaving] = useState(false)
+  const [auditHistoryRowId, setAuditHistoryRowId] = useState('')
+  const [auditHistoryRows, setAuditHistoryRows] = useState<MakerAuditRevision[]>([])
+  const [auditHistoryLoading, setAuditHistoryLoading] = useState(false)
+
+  const refreshAuditBatches = useCallback(async () => {
+    setAuditBatchesLoading(true)
+    setAuditError('')
+    try {
+      const { data, error } = await supabase
+        .from('maker_import_batches')
+        .select('id,kitchen_id,transaction_date,created_at,imported_count,excluded_count,excluded_total_amount')
+        .gt('excluded_count', 0)
+        .order('created_at', { ascending: false })
+        .limit(75)
+      if (error) throw error
+      setAuditBatches((data ?? []) as MakerAuditBatch[])
+    } catch (error) {
+      setAuditError(error instanceof Error ? error.message : 'Gagal memuat riwayat Audit Maker.')
+    } finally {
+      setAuditBatchesLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    void refreshAuditBatches()
+  }, [refreshAuditBatches])
+
+  async function openAuditBatch(batchId: string) {
+    setSelectedAuditBatchId(batchId)
+    setAuditRows([])
+    setAuditHistoryRowId('')
+    setAuditHistoryRows([])
+    setEditingAuditRowId('')
+    setAuditError('')
+    setAuditRowsLoading(true)
+    try {
+      const { data, error } = await supabase
+        .from('maker_import_batch_rows')
+        .select('id,line_number,raw_line,maker_kind,source_category,recipient_name,bank,account_number,amount,revised_amount,revised_by,revised_at,revision_note,details,exclusion_reason,transaction_id')
+        .eq('batch_id', batchId)
+        .eq('disposition', 'excluded')
+        .order('line_number', { ascending: true })
+      if (error) throw error
+      setAuditRows((data ?? []) as MakerAuditRow[])
+    } catch (error) {
+      setAuditError(error instanceof Error ? error.message : 'Gagal memuat baris Audit Maker.')
+    } finally {
+      setAuditRowsLoading(false)
+    }
+  }
+
+  async function openAuditRevisionHistory(rowId: string) {
+    if (auditHistoryRowId === rowId) {
+      setAuditHistoryRowId('')
+      setAuditHistoryRows([])
+      return
+    }
+    setAuditHistoryRowId(rowId)
+    setAuditHistoryRows([])
+    setAuditHistoryLoading(true)
+    setAuditError('')
+    try {
+      const { data, error } = await supabase
+        .from('maker_import_audit_revisions')
+        .select('id,original_amount,previous_amount,revised_amount,revision_note,actor_username,actor_role,created_at')
+        .eq('maker_import_batch_row_id', rowId)
+        .order('created_at', { ascending: false })
+      if (error) throw error
+      setAuditHistoryRows((data ?? []) as MakerAuditRevision[])
+    } catch (error) {
+      setAuditError(error instanceof Error ? error.message : 'Gagal memuat riwayat revisi Audit.')
+    } finally {
+      setAuditHistoryLoading(false)
+    }
+  }
+
+  function startAuditRevision(row: MakerAuditRow) {
+    setEditingAuditRowId(row.id)
+    setAuditAmountDraft(String(row.revised_amount ?? row.amount ?? ''))
+    setAuditRevisionNote('')
+    setAuditError('')
+  }
+
+  async function saveAuditRevision(rowId: string) {
+    const amount = Number(auditAmountDraft.replace(/[^0-9]/g, ''))
+    const note = auditRevisionNote.trim()
+    if (!Number.isSafeInteger(amount) || amount <= 0) {
+      setAuditError('Nominal revisi harus berupa bilangan bulat lebih besar dari 0.')
+      return
+    }
+    if (note.length < 3 || note.length > 500) {
+      setAuditError('Catatan revisi wajib diisi minimal 3 dan maksimal 500 karakter.')
+      return
+    }
+
+    setAuditSaving(true)
+    setAuditError('')
+    try {
+      const { error } = await supabase.rpc('revise_maker_audit_amount', {
+        p_row_id: rowId,
+        p_revised_amount: amount,
+        p_revision_note: note
+      })
+      if (error) throw error
+
+      const { data, error: rowsError } = await supabase
+        .from('maker_import_batch_rows')
+        .select('id,line_number,raw_line,maker_kind,source_category,recipient_name,bank,account_number,amount,revised_amount,revised_by,revised_at,revision_note,details,exclusion_reason,transaction_id')
+        .eq('batch_id', selectedAuditBatchId)
+        .eq('disposition', 'excluded')
+        .order('line_number', { ascending: true })
+      if (rowsError) throw rowsError
+      setAuditRows((data ?? []) as MakerAuditRow[])
+      setEditingAuditRowId('')
+      setAuditAmountDraft('')
+      setAuditRevisionNote('')
+      toastSuccess('Nominal Audit direvisi', 'Nominal asli Maker tetap tersimpan dan perubahan masuk ke riwayat revisi.')
+      if (auditHistoryRowId === rowId) {
+        await openAuditRevisionHistory(rowId)
+      }
+    } catch (error) {
+      setAuditError(error instanceof Error ? error.message : 'Gagal menyimpan revisi nominal Audit.')
+    } finally {
+      setAuditSaving(false)
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -1095,6 +1279,9 @@ export function MakerImportPage() {
         setDuplicateBatch(false)
         setDuplicateBatchMessage('')
         setDuplicateCheckError('')
+        await refreshAuditBatches()
+        setSelectedAuditBatchId('')
+        setAuditRows([])
         window.scrollTo({ top: 0, behavior: 'smooth' })
       }
     } catch (error) {
@@ -1408,6 +1595,160 @@ export function MakerImportPage() {
           </section>
         </>
       ) : null}
+      <section className="maker-import-panel maker-import-audit-panel">
+        <div className="maker-import-panel-head">
+          <div>
+            <span>Arsip hasil impor</span>
+            <h3>Riwayat Audit Maker</h3>
+            <p>Menampilkan baris yang dikecualikan dari transaksi program. Revisi nominal hanya mengubah catatan Audit, bukan transaksi SIM-SPPG.</p>
+          </div>
+          <button type="button" className="maker-import-secondary" onClick={() => void refreshAuditBatches()} disabled={auditBatchesLoading}>
+            <RefreshCw aria-hidden="true" className={auditBatchesLoading ? 'is-spinning' : ''} /> Muat ulang
+          </button>
+        </div>
+
+        {auditError ? <div className="maker-import-message is-error"><AlertTriangle aria-hidden="true" /> {auditError}</div> : null}
+        {auditBatchesLoading ? (
+          <div className="maker-import-loading"><LoaderCircle className="is-spinning" aria-hidden="true" /> Memuat riwayat batch Audit…</div>
+        ) : auditBatches.length === 0 ? (
+          <div className="maker-import-audit-empty">Belum ada batch yang memiliki baris Audit.</div>
+        ) : (
+          <div className="maker-import-audit-batches">
+            {auditBatches.map((batch) => {
+              const kitchenName = refs.kitchens.find((kitchen) => kitchen.id === batch.kitchen_id)?.name ?? 'Dapur nonaktif'
+              const selected = selectedAuditBatchId === batch.id
+              return (
+                <button
+                  type="button"
+                  key={batch.id}
+                  className={'maker-import-audit-batch' + (selected ? ' is-selected' : '')}
+                  onClick={() => void openAuditBatch(batch.id)}
+                  aria-pressed={selected}
+                >
+                  <span className="maker-import-audit-batch-main">
+                    <strong>{kitchenName}</strong>
+                    <small>{auditDateLabel(batch.transaction_date)} · Diimpor {new Date(batch.created_at).toLocaleString('id-ID')}</small>
+                  </span>
+                  <span className="maker-import-audit-batch-count">
+                    <strong>{batch.excluded_count}</strong>
+                    <small>baris Audit</small>
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        )}
+
+        {selectedAuditBatchId ? (
+          <div className="maker-import-audit-detail">
+            <div className="maker-import-audit-detail-head">
+              <h4>Detail baris Audit</h4>
+              <span>{auditRows.length} baris</span>
+            </div>
+            {auditRowsLoading ? (
+              <div className="maker-import-loading"><LoaderCircle className="is-spinning" aria-hidden="true" /> Memuat detail Audit…</div>
+            ) : auditRows.length === 0 ? (
+              <div className="maker-import-audit-empty">Tidak ada baris Audit pada batch ini.</div>
+            ) : (
+              <div className="maker-import-audit-rows">
+                {auditRows.map((row) => {
+                  const originalAmount = Number(row.amount ?? 0)
+                  const currentAmount = Number(row.revised_amount ?? row.amount ?? 0)
+                  const hasRevision = row.revised_amount !== null && row.revised_amount !== undefined
+                  const isEditing = editingAuditRowId === row.id
+                  const showingHistory = auditHistoryRowId === row.id
+                  return (
+                    <article className="maker-import-audit-row" key={row.id}>
+                      <div className="maker-import-audit-row-head">
+                        <div>
+                          <span className="maker-import-audit-row-number">Baris {row.line_number}</span>
+                          <h5>{row.source_category || row.maker_kind}</h5>
+                        </div>
+                        <span className="maker-import-audit-status">Audit saja</span>
+                      </div>
+                      <pre className="maker-import-audit-source">{row.raw_line}</pre>
+                      <div className="maker-import-audit-facts">
+                        <div><small>Penerima</small><strong>{row.recipient_name || '—'}</strong></div>
+                        <div><small>Bank / rekening</small><strong>{[row.bank, row.account_number].filter(Boolean).join(' / ') || '—'}</strong></div>
+                        <div><small>Detail</small><strong>{row.details || '—'}</strong></div>
+                        <div><small>Alasan Audit</small><strong>{row.exclusion_reason || 'Dikecualikan dari transaksi program'}</strong></div>
+                      </div>
+                      <div className="maker-import-audit-amounts">
+                        <div><small>Nominal asli Maker</small><strong>Rp {formatAmount(originalAmount)}</strong></div>
+                        <div className={hasRevision ? 'has-revision' : ''}>
+                          <small>{hasRevision ? 'Nominal revisi terkini' : 'Nominal saat ini'}</small>
+                          <strong>Rp {formatAmount(currentAmount)}</strong>
+                        </div>
+                        {hasRevision && row.revised_at ? <small className="maker-import-audit-revised-at">Direvisi {new Date(row.revised_at).toLocaleString('id-ID')}</small> : null}
+                      </div>
+
+                      {isEditing ? (
+                        <div className="maker-import-audit-editor">
+                          <label>
+                            <span>Nominal revisi (Rp)</span>
+                            <input
+                              inputMode="numeric"
+                              value={auditAmountDraft}
+                              onChange={(event) => setAuditAmountDraft(event.target.value.replace(/[^0-9]/g, ''))}
+                              disabled={auditSaving}
+                              autoFocus
+                            />
+                          </label>
+                          <label>
+                            <span>Catatan revisi</span>
+                            <textarea
+                              value={auditRevisionNote}
+                              onChange={(event) => setAuditRevisionNote(event.target.value)}
+                              placeholder="Alasan perubahan nominal wajib diisi…"
+                              maxLength={500}
+                              rows={2}
+                              disabled={auditSaving}
+                            />
+                          </label>
+                          <div className="maker-import-audit-editor-actions">
+                            <button type="button" className="maker-import-primary" onClick={() => void saveAuditRevision(row.id)} disabled={auditSaving}>
+                              {auditSaving ? <><LoaderCircle className="is-spinning" /> Menyimpan…</> : <><Save aria-hidden="true" /> Simpan revisi</>}
+                            </button>
+                            <button type="button" className="maker-import-secondary" onClick={() => setEditingAuditRowId('')} disabled={auditSaving}>
+                              <X aria-hidden="true" /> Batal
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="maker-import-audit-actions">
+                          <button type="button" className="maker-import-secondary" onClick={() => startAuditRevision(row)}>
+                            <Pencil aria-hidden="true" /> Revisi nominal
+                          </button>
+                          <button type="button" className="maker-import-secondary" onClick={() => void openAuditRevisionHistory(row.id)}>
+                            <History aria-hidden="true" /> {showingHistory ? 'Tutup riwayat' : 'Riwayat revisi'}
+                          </button>
+                        </div>
+                      )}
+
+                      {showingHistory ? (
+                        <div className="maker-import-audit-revisions">
+                          <h6>Riwayat perubahan nominal</h6>
+                          {auditHistoryLoading ? (
+                            <div className="maker-import-loading"><LoaderCircle className="is-spinning" aria-hidden="true" /> Memuat riwayat revisi…</div>
+                          ) : auditHistoryRows.length === 0 ? (
+                            <p>Belum ada revisi nominal untuk baris ini.</p>
+                          ) : auditHistoryRows.map((revision) => (
+                            <div className="maker-import-audit-revision" key={revision.id}>
+                              <div><strong>Rp {formatAmount(Number(revision.previous_amount))} → Rp {formatAmount(Number(revision.revised_amount))}</strong><small>{new Date(revision.created_at).toLocaleString('id-ID')} · {revision.actor_username} ({revision.actor_role})</small></div>
+                              <p>{revision.revision_note}</p>
+                            </div>
+                          ))}
+                        </div>
+                      ) : null}
+                    </article>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        ) : null}
+      </section>
+
       <ImportConfirmationDialog
         open={confirmOpen}
         title="Simpan batch Maker?"
