@@ -136,12 +136,6 @@ function MappingEditor({
   const [saving, setSaving] = useState(false)
   const [editing, setEditing] = useState(rule === null)
 
-  useEffect(() => {
-    if (!editing) {
-      setDraft(createDraft(rule))
-    }
-  }, [editing, rule])
-
   const permitted = draft.status === 'active'
 
   async function save() {
@@ -304,7 +298,7 @@ function MappingEditor({
               </button>
             </>
           ) : (
-            <button type="button" className="app-action-button app-action-button--secondary app-action-button--icon" onClick={() => setEditing(true)} aria-label="Edit mapping" title="Edit mapping">
+            <button type="button" className="app-action-button app-action-button--secondary app-action-button--icon" onClick={() => { setDraft(createDraft(rule)); setEditing(true) }} aria-label="Edit mapping" title="Edit mapping">
               <Edit3 aria-hidden="true" />
             </button>
           )}
