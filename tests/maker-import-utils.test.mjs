@@ -4,6 +4,7 @@ import {
   parseMakerAmount,
   parseMakerDate,
   parseMakerDocument,
+  operationalRuleTypeForKind,
   matchesMakerOperationalAccount,
   matchesMakerAccountRecipient,
   findMappedNeutralAccountForLainLain
@@ -25,7 +26,7 @@ test('Koperasi Arutala OPS HARIAN output retains its fixed destination and note'
   assert.equal(parsed.rows[0].amount, 25000)
 })
 
-test('Gaji Security output is classified independently and retains the selected work period label', () => {
+test('Gaji Security output uses Gaji Relawan mapping and retains its label as transaction note', () => {
   const parsed = parseMakerDocument([
     'Cisepat, 30-Nov-2026',
     'GAJI SECURITY 2 HARI (28-29 Nov 2026) : Melan Fitriani - BNI / 2035516850 · 400.000'
@@ -38,6 +39,7 @@ test('Gaji Security output is classified independently and retains the selected 
   assert.equal(parsed.rows[0].kind, 'security_salary')
   assert.equal(parsed.rows[0].manualFlow, 'operational_disbursement')
   assert.equal(parsed.rows[0].operationalType, 'relawan_salary')
+  assert.equal(operationalRuleTypeForKind(parsed.rows[0].kind, parsed.rows[0].operationalType), 'gaji_relawan')
   assert.equal(parsed.rows[0].details, 'GAJI SECURITY 2 HARI (28-29 Nov 2026)')
   assert.equal(parsed.rows[0].recipientName, 'Melan Fitriani')
   assert.equal(parsed.rows[0].bank, 'BNI')
