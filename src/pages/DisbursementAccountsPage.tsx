@@ -135,6 +135,7 @@ function MappingEditor({
   const [draft, setDraft] = useState<MappingDraft>(() => createDraft(rule))
   const [saving, setSaving] = useState(false)
   const [editing, setEditing] = useState(rule === null)
+
   const permitted = draft.status === 'active'
 
   async function save() {
@@ -297,7 +298,7 @@ function MappingEditor({
               </button>
             </>
           ) : (
-            <button type="button" className="app-action-button app-action-button--secondary app-action-button--icon" onClick={() => setEditing(true)} aria-label="Edit mapping" title="Edit mapping">
+            <button type="button" className="app-action-button app-action-button--secondary app-action-button--icon" onClick={() => { setDraft(createDraft(rule)); setEditing(true) }} aria-label="Edit mapping" title="Edit mapping">
               <Edit3 aria-hidden="true" />
             </button>
           )}
@@ -319,8 +320,8 @@ export function DisbursementAccountsPage() {
   const [addingKitchenId, setAddingKitchenId] = useState('')
   const [addingRuleType, setAddingRuleType] = useState<Exclude<RuleType, 'vehicle_rent'> | ''>('')
 
-  const load = useCallback(async () => {
-    setLoading(true)
+  const load = useCallback(async (showLoading = true) => {
+    if (showLoading) setLoading(true)
     setError('')
     try {
       const [kitchenResult, ruleResult] = await Promise.all([
@@ -346,7 +347,7 @@ export function DisbursementAccountsPage() {
       console.error(error)
       setError(error instanceof Error ? error.message : 'Gagal memuat Data Rekening.')
     } finally {
-      setLoading(false)
+      if (showLoading) setLoading(false)
     }
   }, [])
 
@@ -367,7 +368,7 @@ export function DisbursementAccountsPage() {
     return subscribeToRealtimeTables(
       'disbursement-account-mappings-live',
       [{ table: 'kitchens' }, { table: 'kitchen_operational_account_rules' }],
-      () => { void load() }
+      () => { void load(false) }
     )
   }, [canView, load])
 
@@ -545,7 +546,7 @@ export function DisbursementAccountsPage() {
 
                   return typeRules.map((rule) => (
                     <MappingEditor
-                      key={[rule.id, rule.owner_name, rule.bank, rule.account_number, rule.mapping_status, rule.target_role ?? ''].join(':')}
+                      key={rule.id}
                       kitchenName={selectedKitchen.name}
                       kitchenId={selectedKitchen.id}
                       type={type}
