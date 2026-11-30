@@ -709,6 +709,8 @@ export function MakerImportPage() {
   const [duplicateCheckError, setDuplicateCheckError] = useState('')
   const [auditBatches, setAuditBatches] = useState<MakerAuditBatch[]>([])
   const [auditBatchesLoading, setAuditBatchesLoading] = useState(true)
+  const [auditBatchesHasMore, setAuditBatchesHasMore] = useState(false)
+  const [auditBatchesLoadingMore, setAuditBatchesLoadingMore] = useState(false)
   const [auditRows, setAuditRows] = useState<MakerAuditRow[]>([])
   const [auditRowsLoading, setAuditRowsLoading] = useState(false)
   const [auditError, setAuditError] = useState('')
@@ -730,15 +732,40 @@ export function MakerImportPage() {
         .select('id,kitchen_id,transaction_date,created_at,imported_count,excluded_count,excluded_total_amount')
         .gt('excluded_count', 0)
         .order('created_at', { ascending: false })
-        .limit(75)
+        .range(0, 74)
       if (error) throw error
-      setAuditBatches((data ?? []) as MakerAuditBatch[])
+      const batches = (data ?? []) as MakerAuditBatch[]
+      setAuditBatches(batches)
+      setAuditBatchesHasMore(batches.length === 75)
     } catch (error) {
       setAuditError(error instanceof Error ? error.message : 'Gagal memuat riwayat Audit Maker.')
     } finally {
       setAuditBatchesLoading(false)
     }
   }, [])
+
+  async function loadMoreAuditBatches() {
+    if (auditBatchesLoadingMore || !auditBatchesHasMore) return
+    setAuditBatchesLoadingMore(true)
+    setAuditError('')
+    try {
+      const start = auditBatches.length
+      const { data, error } = await supabase
+        .from('maker_import_batches')
+        .select('id,kitchen_id,transaction_date,created_at,imported_count,excluded_count,excluded_total_amount')
+        .gt('excluded_count', 0)
+        .order('created_at', { ascending: false })
+        .range(start, start + 74)
+      if (error) throw error
+      const nextBatches = (data ?? []) as MakerAuditBatch[]
+      setAuditBatches((current) => [...current, ...nextBatches])
+      setAuditBatchesHasMore(nextBatches.length === 75)
+    } catch (error) {
+      setAuditError(error instanceof Error ? error.message : 'Gagal memuat batch Audit berikutnya.')
+    } finally {
+      setAuditBatchesLoadingMore(false)
+    }
+  }
 
   useEffect(() => {
     void refreshAuditBatches()
@@ -1644,6 +1671,13 @@ export function MakerImportPage() {
             })}
           </div>
         )}
+        {auditBatchesHasMore ? (
+          <div className="maker-import-audit-load-more">
+            <button type="button" className="maker-import-secondary" onClick={() => void loadMoreAuditBatches()} disabled={auditBatchesLoadingMore}>
+              {auditBatchesLoadingMore ? <><LoaderCircle className="is-spinning" /> Memuat…</> : 'Muat batch sebelumnya'}
+            </button>
+          </div>
+        ) : null}
 
         {selectedAuditBatchId ? (
           <div className="maker-import-audit-detail">
