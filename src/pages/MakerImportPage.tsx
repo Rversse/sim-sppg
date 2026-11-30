@@ -725,8 +725,14 @@ export function MakerImportPage() {
   const [auditHistoryRows, setAuditHistoryRows] = useState<MakerAuditRevision[]>([])
   const [auditHistoryLoading, setAuditHistoryLoading] = useState(false)
 
-  const refreshAuditBatches = useCallback(async () => {
-    if (!auditKitchenId || !auditTransactionDate) {
+  const auditBatchRequestRef = useRef(0)
+
+  const refreshAuditBatches = useCallback(async (
+    kitchenId = auditKitchenId,
+    transactionDate = auditTransactionDate
+  ) => {
+    const requestId = ++auditBatchRequestRef.current
+    if (!kitchenId || !transactionDate) {
       setAuditBatches([])
       setAuditBatchesHasMore(false)
       setSelectedAuditBatchId('')
@@ -742,26 +748,25 @@ export function MakerImportPage() {
       const { data, error } = await supabase
         .from('maker_import_batches')
         .select('id,kitchen_id,transaction_date,created_at,imported_count,excluded_count,excluded_total_amount')
-        .eq('kitchen_id', auditKitchenId)
-        .eq('transaction_date', auditTransactionDate)
+        .eq('kitchen_id', kitchenId)
+        .eq('transaction_date', transactionDate)
         .gt('excluded_count', 0)
         .order('created_at', { ascending: false })
         .order('id', { ascending: false })
         .range(0, 74)
       if (error) throw error
+      if (requestId !== auditBatchRequestRef.current) return
       const batches = (data ?? []) as MakerAuditBatch[]
       setAuditBatches(batches)
       setAuditBatchesHasMore(batches.length === 75)
     } catch (error) {
-      setAuditError(error instanceof Error ? error.message : 'Gagal memuat riwayat Audit Maker.')
+      if (requestId === auditBatchRequestRef.current) {
+        setAuditError(error instanceof Error ? error.message : 'Gagal memuat riwayat Audit Maker.')
+      }
     } finally {
-      setAuditBatchesLoading(false)
+      if (requestId === auditBatchRequestRef.current) setAuditBatchesLoading(false)
     }
   }, [auditKitchenId, auditTransactionDate])
-
-  useEffect(() => {
-    void refreshAuditBatches()
-  }, [refreshAuditBatches])
 
   async function loadMoreAuditBatches() {
     if (auditBatchesLoadingMore || !auditBatchesHasMore || !auditKitchenId || !auditTransactionDate) return
@@ -1671,14 +1676,22 @@ export function MakerImportPage() {
         <div className="maker-import-audit-filters">
           <label>
             <span>Dapur</span>
-            <select value={auditKitchenId} onChange={(event) => setAuditKitchenId(event.target.value)}>
+            <select value={auditKitchenId} onChange={(event) => {
+              const value = event.target.value
+              setAuditKitchenId(value)
+              void refreshAuditBatches(value, auditTransactionDate)
+            }}>
               <option value="">Pilih dapur</option>
               {refs.kitchens.map((kitchen) => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
             </select>
           </label>
           <label>
             <span>Tanggal transaksi</span>
-            <input type="date" value={auditTransactionDate} onChange={(event) => setAuditTransactionDate(event.target.value)} />
+            <input type="date" value={auditTransactionDate} onChange={(event) => {
+              const value = event.target.value
+              setAuditTransactionDate(value)
+              void refreshAuditBatches(auditKitchenId, value)
+            }} />
           </label>
         </div>
         {auditError ? <div className="maker-import-message is-error"><AlertTriangle aria-hidden="true" /> {auditError}</div> : null}
