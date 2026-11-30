@@ -11,7 +11,7 @@ export function getBelanjaPrintSummaryLabel(label: string): string | null {
 
 const BELANJA_PRINT_SUMMARY_DESCRIPTIONS: Record<string, string> = {
   'TOTAL RAB': 'Belanja Harian',
-  'TOTAL OPS ARUTALA': 'Belanja Ops Harian',
+  'TOTAL OPS ARUTALA': 'Belanja Ops Harian ke Arutala',
   'TOTAL OPS DAPUR': 'Belanja Ops Harian ke Akuntan / Aslap / PIC Yayasan'
 }
 
