@@ -724,8 +724,6 @@ export function MakerImportPage() {
   const [auditHistoryLoading, setAuditHistoryLoading] = useState(false)
 
   const refreshAuditBatches = useCallback(async () => {
-    setAuditBatchesLoading(true)
-    setAuditError('')
     try {
       const { data, error } = await supabase
         .from('maker_import_batches')
@@ -735,6 +733,7 @@ export function MakerImportPage() {
         .order('id', { ascending: false })
         .range(0, 74)
       if (error) throw error
+      setAuditError('')
       const batches = (data ?? []) as MakerAuditBatch[]
       setAuditBatches(batches)
       setAuditBatchesHasMore(batches.length === 75)
@@ -1647,7 +1646,7 @@ export function MakerImportPage() {
             <h3>Riwayat Audit Maker</h3>
             <p>Menampilkan baris yang dikecualikan dari transaksi program. Revisi nominal hanya mengubah catatan Audit, bukan transaksi SIM-SPPG.</p>
           </div>
-          <button type="button" className="maker-import-secondary" onClick={() => void refreshAuditBatches()} disabled={auditBatchesLoading}>
+          <button type="button" className="maker-import-secondary" onClick={() => { setAuditBatchesLoading(true); void refreshAuditBatches() }} disabled={auditBatchesLoading}>
             <RefreshCw aria-hidden="true" className={auditBatchesLoading ? 'is-spinning' : ''} /> Muat ulang
           </button>
         </div>
