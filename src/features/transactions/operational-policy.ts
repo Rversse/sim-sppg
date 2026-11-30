@@ -64,7 +64,7 @@ export function getAvailableOperationalTypes(
   }
 
   if (RENT_ONLY_KITCHENS.has(normalizedName)) {
-    return ['sppg_rent', 'gaji_security']
+    return ['sppg_rent']
   }
 
   if (normalizedName === 'sukaraja') {
