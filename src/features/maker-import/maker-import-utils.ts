@@ -352,7 +352,7 @@ function makeRow(
 
   const normalizedLabel = normalizeMakerText(label)
   const isSppgRentLabel = ['sewa sppg', 'insentif fasilitas sppg'].includes(normalizedLabel)
-  const isSecuritySalaryLabel = /^gaji security \\d+ hari \\(.+\\)$/.test(normalizedLabel)
+  const isSecuritySalaryLabel = /^gaji security \d+ hari \(.*\)$/.test(normalizedLabel)
   const isCombinedPayroll =
     normalizedLabel.includes('gaji relawan') && normalizedLabel.includes('insentif pic')
   const isCombinedPicIncentive =
