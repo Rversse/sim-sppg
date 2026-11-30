@@ -2595,3 +2595,27 @@
 .dashboard-status-counts-separator {
   color: var(--theme-text-muted);
 }
+
+
+/* Dashboard transaction modal: compact controls, expanded note only. */
+.dashboard-transaction-form-grid > label > input,
+.dashboard-transaction-form-grid > label > select {
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.dashboard-transaction-form-grid > label > textarea,
+.dashboard-transaction-form-grid > .dashboard-transaction-form-note > textarea {
+  height: 92px !important;
+  min-height: 92px !important;
+  max-height: 180px !important;
+  padding: 10px 12px;
+  resize: vertical;
+}
+.dashboard-transaction-form-date .single-date-picker__trigger {
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+}
