@@ -729,6 +729,8 @@ export function MakerImportPage() {
     if (!auditKitchenId || !auditTransactionDate) {
       setAuditBatches([])
       setAuditBatchesHasMore(false)
+      setSelectedAuditBatchId('')
+      setAuditRows([])
       setAuditBatchesLoading(false)
       return
     }
