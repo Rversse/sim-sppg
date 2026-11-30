@@ -122,7 +122,7 @@ export function getOperationalDestinationLabel(
     return null
   }
 
-  return normalizedType === 'vehicle_rent'
-    ? 'Rekening Berkah Mandiri Putra'
-    : 'Rekening PIC Yayasan'
+  if (normalizedType === 'vehicle_rent') return 'Rekening Berkah Mandiri Putra'
+  if (normalizedType === 'gaji_security') return 'Rekening sesuai mapping Gaji Security'
+  return 'Rekening PIC Yayasan'
 }
