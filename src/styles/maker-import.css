@@ -1286,3 +1286,279 @@
     grid-template-rows: auto !important;
   }
 }
+
+
+/* Saved Maker audit history and amount corrections */
+.maker-import-audit-panel { display: grid; gap: 14px; }
+.maker-import-audit-panel > .maker-import-panel-head { margin-bottom: 0; }
+.maker-import-audit-panel .maker-import-panel-head p {
+  max-width: 720px;
+  margin-top: 5px;
+}
+.maker-import-audit-batches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.maker-import-audit-batch {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  border: 1px solid var(--theme-border);
+  border-radius: 10px;
+  background: var(--theme-surface-soft);
+  color: var(--theme-text);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.maker-import-audit-batch:hover,
+.maker-import-audit-batch.is-selected {
+  border-color: var(--theme-primary);
+  background: color-mix(in srgb, var(--theme-primary) 6%, var(--theme-surface));
+}
+.maker-import-audit-batch-main,
+.maker-import-audit-batch-count {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.maker-import-audit-batch-main strong {
+  overflow: hidden;
+  color: var(--theme-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.maker-import-audit-batch-main small,
+.maker-import-audit-batch-count small {
+  color: var(--theme-text-secondary);
+  font-size: 10px;
+}
+.maker-import-audit-batch-count { flex: 0 0 auto; text-align: right; }
+.maker-import-audit-batch-count strong {
+  color: var(--theme-primary);
+  font-size: 16px;
+  font-weight: 700;
+}
+.maker-import-audit-detail {
+  display: grid;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--theme-border);
+}
+.maker-import-audit-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.maker-import-audit-detail-head h4 {
+  margin: 0;
+  color: var(--theme-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.maker-import-audit-detail-head span {
+  color: var(--theme-text-secondary);
+  font-size: 10px;
+}
+.maker-import-audit-rows { display: grid; gap: 10px; }
+.maker-import-audit-row {
+  display: grid;
+  min-width: 0;
+  gap: 11px;
+  padding: 13px;
+  border: 1px solid var(--theme-border);
+  border-radius: 12px;
+  background: var(--theme-surface);
+}
+.maker-import-audit-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.maker-import-audit-row-head > div { display: flex; align-items: baseline; gap: 9px; min-width: 0; }
+.maker-import-audit-row-head h5 {
+  overflow: hidden;
+  margin: 0;
+  color: var(--theme-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.maker-import-audit-row-number {
+  flex: 0 0 auto;
+  color: var(--theme-text-secondary);
+  font-size: 10px;
+}
+.maker-import-audit-status {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--theme-warning) 36%, var(--theme-border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--theme-warning) 8%, var(--theme-surface));
+  color: var(--theme-warning);
+  font-size: 10px;
+  font-weight: 600;
+}
+.maker-import-audit-source {
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--theme-border);
+  border-radius: 8px;
+  background: var(--theme-surface-soft);
+  color: var(--theme-text-secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.maker-import-audit-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+.maker-import-audit-facts > div,
+.maker-import-audit-amounts > div {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.maker-import-audit-facts small,
+.maker-import-audit-amounts small {
+  color: var(--theme-text-secondary);
+  font-size: 10px;
+}
+.maker-import-audit-facts strong {
+  color: var(--theme-text);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.maker-import-audit-amounts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--theme-border);
+  border-radius: 9px;
+  background: var(--theme-surface-soft);
+}
+.maker-import-audit-amounts strong {
+  color: var(--theme-text);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.maker-import-audit-amounts .has-revision strong { color: var(--theme-primary); }
+.maker-import-audit-revised-at {
+  grid-column: 1 / -1;
+  margin-top: -4px;
+}
+.maker-import-audit-actions,
+.maker-import-audit-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.maker-import-audit-editor {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--theme-border-strong);
+  border-radius: 10px;
+  background: var(--theme-surface-soft);
+}
+.maker-import-audit-editor label { display: grid; min-width: 0; gap: 5px; }
+.maker-import-audit-editor label > span {
+  color: var(--theme-text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+}
+.maker-import-audit-editor input,
+.maker-import-audit-editor textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--theme-border-strong);
+  border-radius: 8px;
+  outline: none;
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  font: inherit;
+  font-size: 11px;
+}
+.maker-import-audit-editor textarea { resize: vertical; line-height: 1.5; }
+.maker-import-audit-editor input:focus,
+.maker-import-audit-editor textarea:focus {
+  border-color: var(--theme-primary);
+  box-shadow: var(--theme-focus-ring);
+}
+.maker-import-audit-editor :disabled { opacity: .65; cursor: not-allowed; }
+.maker-import-audit-revisions {
+  display: grid;
+  gap: 9px;
+  padding-top: 11px;
+  border-top: 1px solid var(--theme-border);
+}
+.maker-import-audit-revisions h6 {
+  margin: 0;
+  color: var(--theme-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+.maker-import-audit-revisions > p {
+  margin: 0;
+  color: var(--theme-text-secondary);
+  font-size: 10px;
+}
+.maker-import-audit-revision {
+  display: grid;
+  gap: 5px;
+  padding: 9px 10px;
+  border-left: 2px solid var(--theme-primary);
+  background: var(--theme-surface-soft);
+}
+.maker-import-audit-revision > div { display: grid; gap: 3px; }
+.maker-import-audit-revision strong {
+  color: var(--theme-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+.maker-import-audit-revision small {
+  color: var(--theme-text-secondary);
+  font-size: 10px;
+}
+.maker-import-audit-revision p {
+  margin: 0;
+  color: var(--theme-text-secondary);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.maker-import-audit-empty {
+  padding: 15px;
+  border: 1px dashed var(--theme-border-strong);
+  border-radius: 10px;
+  color: var(--theme-text-secondary);
+  font-size: 11px;
+  text-align: center;
+}
+@media (max-width: 680px) {
+  .maker-import-audit-batches { grid-template-columns: minmax(0, 1fr); }
+  .maker-import-audit-facts { grid-template-columns: minmax(0, 1fr); }
+  .maker-import-audit-amounts { grid-template-columns: minmax(0, 1fr); }
+  .maker-import-audit-panel > .maker-import-panel-head { align-items: flex-start; }
+  .maker-import-audit-actions > button { flex: 1 1 auto; }
+}
