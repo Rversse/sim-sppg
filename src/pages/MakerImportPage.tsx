@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ImportConfirmationDialog } from '@/components/ui/import-confirmation-dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { AlertTriangle, CheckCircle2, ClipboardPaste, Database, FileCheck2, History, LoaderCircle, Pencil, RefreshCw, RotateCcw, Save, ShieldAlert, X } from 'lucide-react'
@@ -767,6 +767,14 @@ export function MakerImportPage() {
       if (requestId === auditBatchRequestRef.current) setAuditBatchesLoading(false)
     }
   }, [auditKitchenId, auditTransactionDate])
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      void refreshAuditBatches()
+    }, 0)
+
+    return () => window.clearTimeout(timeoutId)
+  }, [refreshAuditBatches])
 
   async function loadMoreAuditBatches() {
     if (auditBatchesLoadingMore || !auditBatchesHasMore || !auditKitchenId || !auditTransactionDate) return
@@ -1676,22 +1684,14 @@ export function MakerImportPage() {
         <div className="maker-import-audit-filters">
           <label>
             <span>Dapur</span>
-            <select value={auditKitchenId} onChange={(event) => {
-              const value = event.target.value
-              setAuditKitchenId(value)
-              void refreshAuditBatches(value, auditTransactionDate)
-            }}>
+            <select value={auditKitchenId} onChange={(event) => setAuditKitchenId(event.target.value)}>
               <option value="">Pilih dapur</option>
               {refs.kitchens.map((kitchen) => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
             </select>
           </label>
           <label>
             <span>Tanggal transaksi</span>
-            <input type="date" value={auditTransactionDate} onChange={(event) => {
-              const value = event.target.value
-              setAuditTransactionDate(value)
-              void refreshAuditBatches(auditKitchenId, value)
-            }} />
+            <input type="date" value={auditTransactionDate} onChange={(event) => setAuditTransactionDate(event.target.value)} />
           </label>
         </div>
         {auditError ? <div className="maker-import-message is-error"><AlertTriangle aria-hidden="true" /> {auditError}</div> : null}
