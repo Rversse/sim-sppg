@@ -157,7 +157,6 @@ export function KoperasiRealEntry() {
 
       setSavedRab(mappedRows.filter((row) => row.category === 'Supplier') as SavedTransaction[])
       setSavedOps(mappedRows.filter((row) => row.category === 'OPS') as SavedTransaction[])
-      setEditing({})
     } catch (loadFailure) {
       toastError('Gagal memuat data tersimpan', loadFailure instanceof Error ? loadFailure.message : 'Terjadi kesalahan.')
     } finally {
@@ -501,7 +500,7 @@ export function KoperasiRealEntry() {
           </div>
         </div>
 
-        {loadingSaved ? (
+        {loadingSaved && rows.length === 0 ? (
           <p className="koperasi-real-muted">Memuat transaksi…</p>
         ) : rows.length === 0 ? (
           <p className="koperasi-real-empty">
