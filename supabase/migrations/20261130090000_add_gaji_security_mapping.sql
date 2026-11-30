@@ -717,6 +717,7 @@ begin
       v_rule_type := case
         when v_operational_type = 'sppg_rent' then 'sppg_rent'
         when v_operational_type = 'relawan_salary' then 'gaji_relawan'
+        when v_operational_type = 'gaji_security' then 'gaji_security'
         when v_operational_type = 'gaji_akuntan' then 'gaji_akuntan'
         when v_operational_type = 'gaji_ahli_gizi' then 'gaji_ahli_gizi'
         when v_operational_type = 'vehicle_rent' then 'vehicle_rent'
