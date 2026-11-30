@@ -34,7 +34,6 @@ export type TransactionPayload = {
     | 'OPERATIONAL'
   operational_type:
     | 'relawan_salary'
-    | 'gaji_security'
     | 'pic_incentive'
     | 'vehicle_rent'
     | 'sppg_rent'
@@ -62,7 +61,6 @@ export type TransactionRecord = {
   destination_label: string | null
   operational_type:
     | 'relawan_salary'
-    | 'gaji_security'
     | 'pic_incentive'
     | 'school_pic_incentive'
     | 'kader_incentive'
