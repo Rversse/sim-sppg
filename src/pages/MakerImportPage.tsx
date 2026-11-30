@@ -865,7 +865,7 @@ export function MakerImportPage() {
           .order('line_number', { ascending: true })
         if (rowsError) throw rowsError
         setAuditRows((data ?? []) as MakerAuditRow[])
-      } catch (refreshError) {
+      } catch {
         setAuditError('Revisi berhasil disimpan, tetapi tampilan detail belum berhasil dimuat ulang. Pilih batch ini kembali untuk menyegarkan data.')
       }
 
