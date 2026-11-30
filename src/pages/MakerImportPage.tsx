@@ -1691,7 +1691,22 @@ export function MakerImportPage() {
           </label>
           <label>
             <span>Tanggal transaksi</span>
-            <input type="date" value={auditTransactionDate} onChange={(event) => setAuditTransactionDate(event.target.value)} />
+            <input
+              type="date"
+              value={auditTransactionDate}
+              onChange={(event) => setAuditTransactionDate(event.target.value)}
+              onClick={(event) => {
+                const dateInput = event.currentTarget
+                if (typeof dateInput.showPicker === 'function') {
+                  try {
+                    dateInput.showPicker()
+                  } catch {
+                    dateInput.focus()
+                  }
+                }
+              }}
+              aria-label="Tanggal transaksi riwayat Audit"
+            />
           </label>
         </div>
         {auditError ? <div className="maker-import-message is-error"><AlertTriangle aria-hidden="true" /> {auditError}</div> : null}

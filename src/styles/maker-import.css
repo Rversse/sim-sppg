@@ -1598,6 +1598,9 @@
   font: inherit;
   font-size: 11px;
 }
+.maker-import-audit-filters input[type="date"] {
+  cursor: pointer;
+}
 .maker-import-audit-icon-button {
   width: 36px;
   min-width: 36px;
