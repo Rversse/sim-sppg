@@ -1,4 +1,4 @@
--- Ensure the operational import resolver maps Gaji Security to its own Data Rekening rule.
+-- Correct the operational-disbursement resolver to recognize the dedicated Gaji Security mapping.
 
 CREATE OR REPLACE FUNCTION public.import_maker_transactions(p_content_hash text, p_kitchen_id uuid, p_transaction_date date, p_source_text text, p_rows jsonb)
  RETURNS jsonb
