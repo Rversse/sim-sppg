@@ -2646,7 +2646,9 @@ export function DashboardPage() {
             <div className="dashboard-note-modal-header">
               <div>
                 <span>DETAIL TRANSAKSI</span>
-                <h2 id="dashboard-note-modal-title">OPS - Pencairan Real</h2>
+                <h2 id="dashboard-note-modal-title">
+                  {kitchens.find((kitchen) => kitchen.id === noteDetailTransaction.kitchen_id)?.name || 'Dapur tidak diketahui'} / OPS - Pencairan Real
+                </h2>
               </div>
               <button
                 type="button"
