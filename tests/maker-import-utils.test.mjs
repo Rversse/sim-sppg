@@ -25,6 +25,25 @@ test('Koperasi Arutala OPS HARIAN output retains its fixed destination and note'
   assert.equal(parsed.rows[0].amount, 25000)
 })
 
+test('Gaji Security output is classified independently and retains the selected work period label', () => {
+  const parsed = parseMakerDocument([
+    'Cisepat, 30-Nov-2026',
+    'GAJI SECURITY 2 HARI (28-29 Nov 2026) : Melan Fitriani - BNI / 2035516850 · 400.000'
+  ].join('\n'))
+
+  assert.equal(parsed.error, null)
+  assert.equal(parsed.kitchenName, 'Cisepat')
+  assert.equal(parsed.transactionDate, '2026-11-30')
+  assert.equal(parsed.rows.length, 1)
+  assert.equal(parsed.rows[0].kind, 'security_salary')
+  assert.equal(parsed.rows[0].manualFlow, 'operational_disbursement')
+  assert.equal(parsed.rows[0].operationalType, 'gaji_security')
+  assert.equal(parsed.rows[0].recipientName, 'Melan Fitriani')
+  assert.equal(parsed.rows[0].bank, 'BNI')
+  assert.equal(parsed.rows[0].accountNumber, '2035516850')
+  assert.equal(parsed.rows[0].amount, 400000)
+})
+
 test('OPS Real Maker output is parsed as expense OPS without bank identity', () => {
   const parsed = parseMakerDocument([
     'Campakamulya, 23-Nov-2026',

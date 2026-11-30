@@ -4,6 +4,7 @@ export type MakerImportKind =
   | 'ops_harian'
   | 'sppg_rent'
   | 'relawan_salary'
+  | 'security_salary'
   | 'pic_school'
   | 'pic_posyandu'
   | 'combined_pic_incentive'
@@ -25,6 +26,7 @@ export type MakerManualFlow =
 export type MakerOperationalType =
   | ''
   | 'relawan_salary'
+  | 'gaji_security'
   | 'pic_incentive'
   | 'vehicle_rent'
   | 'sppg_rent'
@@ -350,6 +352,7 @@ function makeRow(
 
   const normalizedLabel = normalizeMakerText(label)
   const isSppgRentLabel = ['sewa sppg', 'insentif fasilitas sppg'].includes(normalizedLabel)
+  const isSecuritySalaryLabel = /^gaji security \d+ hari \(.*\)$/.test(normalizedLabel)
   const isCombinedPayroll =
     normalizedLabel.includes('gaji relawan') && normalizedLabel.includes('insentif pic')
   const isCombinedPicIncentive =
@@ -357,7 +360,9 @@ function makeRow(
     normalizedLabel.includes('insentif pic sekolah') &&
     normalizedLabel.includes('insentif pic posyandu')
   const kind: MakerImportKind =
-    isCombinedPayroll
+    isSecuritySalaryLabel
+      ? 'security_salary'
+      : isCombinedPayroll
       ? 'combined_payroll'
       : isCombinedPicIncentive
         ? 'combined_pic_incentive'
@@ -465,6 +470,7 @@ export function defaultManualFlow(kind: MakerImportKind): MakerManualFlow {
   if (
     kind === 'sppg_rent' ||
     kind === 'relawan_salary' ||
+    kind === 'security_salary' ||
     kind === 'pic_school' ||
     kind === 'pic_posyandu' ||
     kind === 'combined_pic_incentive' ||
@@ -480,6 +486,7 @@ export function defaultOperationalType(
 ): MakerOperationalType {
   if (kind === 'sppg_rent') return 'sppg_rent'
   if (kind === 'relawan_salary') return 'relawan_salary'
+  if (kind === 'security_salary') return 'gaji_security'
   if (
     kind === 'pic_school' ||
     kind === 'pic_posyandu' ||
@@ -502,6 +509,8 @@ export function operationalRuleTypeForKind(
       return 'sppg_rent'
     case 'relawan_salary':
       return 'gaji_relawan'
+    case 'security_salary':
+      return 'gaji_security'
     case 'pic_school':
       return 'pic_incentive_school'
     case 'pic_posyandu':

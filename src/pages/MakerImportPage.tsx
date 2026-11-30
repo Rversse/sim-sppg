@@ -195,6 +195,7 @@ function usesAutomaticRecipientMapping(row: MakerImportDraftRow): boolean {
   return [
     'sppg_rent',
     'relawan_salary',
+    'security_salary',
     'pic_school',
     'pic_posyandu',
     'combined_pic_incentive',

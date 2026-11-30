@@ -108,6 +108,8 @@ function operationalTypeLabel(
   switch (type) {
     case 'relawan_salary':
       return 'Gaji Relawan'
+    case 'gaji_security':
+      return 'Gaji Security'
     case 'pic_incentive':
     case 'school_pic_incentive':
     case 'kader_incentive':
@@ -288,6 +290,7 @@ export function DashboardPage() {
   const [formSupplierId, setFormSupplierId] = useState('')
   const [formOperationalType, setFormOperationalType] = useState<
     | 'relawan_salary'
+    | 'gaji_security'
     | 'pic_incentive'
     | 'vehicle_rent'
     | 'sppg_rent'

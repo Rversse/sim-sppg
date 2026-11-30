@@ -18,6 +18,7 @@ type RuleType =
   | 'ops_harian'
   | 'sppg_rent'
   | 'gaji_relawan'
+  | 'gaji_security'
   | 'gaji_akuntan'
   | 'gaji_ahli_gizi'
   | 'pic_incentive_school'
@@ -62,6 +63,7 @@ const RULE_GROUPS: MappingGroup[] = [
   { id: 'ops_harian', title: 'OPS - Pencairan', types: ['ops_harian'] },
   { id: 'sppg_rent', title: 'Insentif Fasilitas SPPG', types: ['sppg_rent'] },
   { id: 'gaji_relawan', title: 'Gaji Relawan', types: ['gaji_relawan'] },
+  { id: 'gaji_security', title: 'Gaji Security', types: ['gaji_security'] },
   { id: 'gaji_akuntan', title: 'Gaji Akuntan', types: ['gaji_akuntan'] },
   { id: 'gaji_ahli_gizi', title: 'Gaji Ahli Gizi', types: ['gaji_ahli_gizi'] },
   {
@@ -75,6 +77,7 @@ const RULE_TYPE_LABELS: Record<Exclude<RuleType, 'vehicle_rent'>, string> = {
   ops_harian: 'OPS - Pencairan',
   sppg_rent: 'Insentif Fasilitas SPPG',
   gaji_relawan: 'Gaji Relawan',
+  gaji_security: 'Gaji Security',
   gaji_akuntan: 'Gaji Akuntan',
   gaji_ahli_gizi: 'Gaji Ahli Gizi',
   pic_incentive_school: 'Insentif PIC Sekolah',
@@ -85,6 +88,7 @@ const ADDABLE_RULE_TYPES: Array<Exclude<RuleType, 'vehicle_rent'>> = [
   'ops_harian',
   'sppg_rent',
   'gaji_relawan',
+  'gaji_security',
   'gaji_akuntan',
   'gaji_ahli_gizi',
   'pic_incentive_school',
