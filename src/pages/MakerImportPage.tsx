@@ -769,8 +769,33 @@ export function MakerImportPage() {
   }
 
   useEffect(() => {
-    void refreshAuditBatches()
-  }, [refreshAuditBatches])
+    let cancelled = false
+    async function loadInitialAuditBatches() {
+      try {
+        const { data, error } = await supabase
+          .from('maker_import_batches')
+          .select('id,kitchen_id,transaction_date,created_at,imported_count,excluded_count,excluded_total_amount')
+          .gt('excluded_count', 0)
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: false })
+          .range(0, 74)
+        if (error) throw error
+        if (cancelled) return
+        const batches = (data ?? []) as MakerAuditBatch[]
+        setAuditBatches(batches)
+        setAuditBatchesHasMore(batches.length === 75)
+        setAuditError('')
+      } catch (error) {
+        if (!cancelled) {
+          setAuditError(error instanceof Error ? error.message : 'Gagal memuat riwayat Audit Maker.')
+        }
+      } finally {
+        if (!cancelled) setAuditBatchesLoading(false)
+      }
+    }
+    void loadInitialAuditBatches()
+    return () => { cancelled = true }
+  }, [])
 
   async function openAuditBatch(batchId: string) {
     setSelectedAuditBatchId(batchId)
