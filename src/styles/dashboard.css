@@ -1423,6 +1423,36 @@
 .dashboard-transaction-form-grid input,
 .dashboard-transaction-form-grid select,
 .dashboard-transaction-form-grid textarea {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  min-height: 38px;
+  max-height: 38px;
+  padding: 0 8px;
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--app-control-radius);
+  outline: 0;
+  background: var(--app-surface);
+  color: var(--app-text);
+  font: inherit;
+  font-size: 11px;
+  line-height: 36px;
+  text-align: left;
+  resize: none;
+  overflow: hidden;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.dashboard-transaction-form-grid input,
+.dashboard-transaction-form-grid select {
+  height: 38px;
+  padding: 0 8px;
+}
+
+.dashboard-transaction-form-grid textarea {
   box-sizing: border-box;
   display: block;
   width: 100%;
@@ -1445,36 +1475,6 @@
   resize: vertical;
   overflow-x: hidden;
   overflow-y: auto;
-  transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease,
-    background-color 150ms ease;
-}
-
-.dashboard-transaction-form-grid input,
-.dashboard-transaction-form-grid select {
-  height: 38px;
-  padding: 0 8px;
-}
-
-.dashboard-transaction-form-grid textarea {
-  width: 100%;
-  min-width: 0;
-  height: 38px;
-  min-height: 38px;
-  max-height: 38px;
-  padding: 0 8px;
-  border: 1px solid var(--app-border-strong);
-  border-radius: var(--app-control-radius);
-  outline: 0;
-  background: var(--app-surface);
-  color: var(--app-text);
-  font: inherit;
-  font-size: 11px;
-  line-height: 36px;
-  text-align: left;
-  resize: none;
-  overflow: hidden;
   transition:
     border-color 150ms ease,
     box-shadow 150ms ease,
