@@ -732,6 +732,7 @@ export function MakerImportPage() {
         .select('id,kitchen_id,transaction_date,created_at,imported_count,excluded_count,excluded_total_amount')
         .gt('excluded_count', 0)
         .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
         .range(0, 74)
       if (error) throw error
       const batches = (data ?? []) as MakerAuditBatch[]
@@ -755,6 +756,7 @@ export function MakerImportPage() {
         .select('id,kitchen_id,transaction_date,created_at,imported_count,excluded_count,excluded_total_amount')
         .gt('excluded_count', 0)
         .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
         .range(start, start + 74)
       if (error) throw error
       const nextBatches = (data ?? []) as MakerAuditBatch[]
@@ -849,26 +851,36 @@ export function MakerImportPage() {
       })
       if (error) throw error
 
-      const { data, error: rowsError } = await supabase
-        .from('maker_import_batch_rows')
-        .select('id,line_number,raw_line,maker_kind,source_category,recipient_name,bank,account_number,amount,revised_amount,revised_by,revised_at,revision_note,details,exclusion_reason,transaction_id')
-        .eq('batch_id', selectedAuditBatchId)
-        .eq('disposition', 'excluded')
-        .order('line_number', { ascending: true })
-      if (rowsError) throw rowsError
-      setAuditRows((data ?? []) as MakerAuditRow[])
       setEditingAuditRowId('')
       setAuditAmountDraft('')
       setAuditRevisionNote('')
       toastSuccess('Nominal Audit direvisi', 'Nominal asli Maker tetap tersimpan dan perubahan masuk ke riwayat revisi.')
+
+      try {
+        const { data, error: rowsError } = await supabase
+          .from('maker_import_batch_rows')
+          .select('id,line_number,raw_line,maker_kind,source_category,recipient_name,bank,account_number,amount,revised_amount,revised_by,revised_at,revision_note,details,exclusion_reason,transaction_id')
+          .eq('batch_id', selectedAuditBatchId)
+          .eq('disposition', 'excluded')
+          .order('line_number', { ascending: true })
+        if (rowsError) throw rowsError
+        setAuditRows((data ?? []) as MakerAuditRow[])
+      } catch (refreshError) {
+        setAuditError('Revisi berhasil disimpan, tetapi tampilan detail belum berhasil dimuat ulang. Pilih batch ini kembali untuk menyegarkan data.')
+      }
+
       if (auditHistoryRowId === rowId) {
-        const { data: revisions, error: revisionError } = await supabase
-          .from('maker_import_audit_revisions')
-          .select('id,original_amount,previous_amount,revised_amount,revision_note,actor_username,actor_role,created_at')
-          .eq('maker_import_batch_row_id', rowId)
-          .order('created_at', { ascending: false })
-        if (revisionError) throw revisionError
-        setAuditHistoryRows((revisions ?? []) as MakerAuditRevision[])
+        try {
+          const { data: revisions, error: revisionError } = await supabase
+            .from('maker_import_audit_revisions')
+            .select('id,original_amount,previous_amount,revised_amount,revision_note,actor_username,actor_role,created_at')
+            .eq('maker_import_batch_row_id', rowId)
+            .order('created_at', { ascending: false })
+          if (revisionError) throw revisionError
+          setAuditHistoryRows((revisions ?? []) as MakerAuditRevision[])
+        } catch {
+          setAuditError('Revisi berhasil disimpan, tetapi riwayat perubahan belum berhasil dimuat ulang.')
+        }
       }
     } catch (error) {
       setAuditError(error instanceof Error ? error.message : 'Gagal menyimpan revisi nominal Audit.')
