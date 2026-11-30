@@ -9,15 +9,15 @@ const kitchens = [
   { id: 'kitchen-4', name: 'Kertajadi' }
 ]
 
-test('builds one OPS / Real row for ordinary kitchens', () => {
+test('builds one note-free OPS / Real row for ordinary kitchens', () => {
   assert.deepEqual(
     buildKoperasiOpsRealRows(kitchens.slice(0, 2), {
       'kitchen-1': '104.000',
       'kitchen-2': '4.948.000'
     }),
     [
-      { line_number: 1, kitchen_id: 'kitchen-1', kitchen_name: 'Campakamulya', amount: 104000, source_type: 'umum', note: 'OPS / Real' },
-      { line_number: 2, kitchen_id: 'kitchen-2', kitchen_name: 'Cibaregbeg', amount: 4948000, source_type: 'umum', note: 'OPS / Real' }
+      { line_number: 1, kitchen_id: 'kitchen-1', kitchen_name: 'Campakamulya', amount: 104000, source_type: 'umum', note: '' },
+      { line_number: 2, kitchen_id: 'kitchen-2', kitchen_name: 'Cibaregbeg', amount: 4948000, source_type: 'umum', note: '' }
     ]
   )
 })
