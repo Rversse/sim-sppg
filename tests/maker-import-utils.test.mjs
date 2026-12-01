@@ -353,7 +353,7 @@ test('Campakamulya Maker lines classify Pengawas salaries as OPS audit-only cand
     'GAJI RELAWAN, INSENTIF PIC SEKOLAH, INSENTIF PIC POSYANDU : Melan Test - BNI / 2035516850 · 3.120.000',
     'RAB : UMKM Sumber Segar (Rima Test) - BRI / 223101011256504 · Buah dan Sayuran · 4.350.000',
     'RAB : UMKM Tempe Jaya Mandiri (Ai Test) - BRI / 407501041937532 · Tempe · 825.000'
-  ].join('\\n'))
+  ].join('\n'))
 
   assert.equal(parsed.error, null)
   assert.equal(parsed.rows[7].lineNumber, 9)
