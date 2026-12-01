@@ -657,12 +657,13 @@ test('Maker OPS HARIAN removes its redundant prefix only when a specific note fo
 
 
 test('OPS HARIAN Pengawas salary details resolve to their dedicated blocked mapping groups', async () => {
-  const { operationalRuleTypeForKind } = await import('../src/features/maker-import/maker-import-utils.ts')
+  const { operationalRuleTypeForKind, opsHarianPengawasSalaryRuleType } = await import('../src/features/maker-import/maker-import-utils.ts')
 
-  assert.equal(operationalRuleTypeForKind('ops_harian', '', 'Gaji Pengawas Keuangan'), 'gaji_akuntan')
-  assert.equal(operationalRuleTypeForKind('ops_harian', '', 'Gaji Pengawas Gizi'), 'gaji_ahli_gizi')
-  assert.equal(operationalRuleTypeForKind('ops_harian', '', 'Gaji Pengawas Keuangan periode November'), 'gaji_akuntan')
-  assert.equal(operationalRuleTypeForKind('ops_harian', '', 'Gaji Pengawas Gizi periode November'), 'gaji_ahli_gizi')
+  assert.equal(opsHarianPengawasSalaryRuleType('Gaji Pengawas Keuangan'), 'gaji_akuntan')
+  assert.equal(opsHarianPengawasSalaryRuleType('Gaji Pengawas Gizi'), 'gaji_ahli_gizi')
+  assert.equal(opsHarianPengawasSalaryRuleType('Gaji Pengawas Keuangan periode November'), 'gaji_akuntan')
+  assert.equal(opsHarianPengawasSalaryRuleType('Gaji Pengawas Gizi periode November'), 'gaji_ahli_gizi')
+  assert.equal(opsHarianPengawasSalaryRuleType('gaji pengawas keuangan - periode November'), 'gaji_akuntan')
 
   for (const detail of [
     'bensin,sabun,masker',
