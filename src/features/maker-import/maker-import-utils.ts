@@ -501,11 +501,16 @@ export function defaultOperationalType(
 
 export function operationalRuleTypeForKind(
   kind: MakerImportKind,
-  operationalType: MakerOperationalType
+  operationalType: MakerOperationalType,
+  details = ''
 ): string | null {
   switch (kind) {
-    case 'ops_harian':
+    case 'ops_harian': {
+      const normalizedDetails = normalizeMakerText(details)
+      if (normalizedDetails.includes('gaji pengawas keuangan')) return 'gaji_akuntan'
+      if (normalizedDetails.includes('gaji pengawas gizi')) return 'gaji_ahli_gizi'
       return 'ops_harian'
+    }
     case 'sppg_rent':
       return 'sppg_rent'
     case 'relawan_salary':
