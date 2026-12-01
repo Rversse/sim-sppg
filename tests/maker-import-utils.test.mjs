@@ -356,27 +356,27 @@ test('Campakamulya Maker lines classify Pengawas salaries as OPS audit-only cand
   ].join('\\n'))
 
   assert.equal(parsed.error, null)
+  assert.equal(parsed.rows[7].lineNumber, 9)
+  assert.equal(parsed.rows[7].kind, 'ops_harian')
+  assert.equal(
+    operationalRuleTypeForKind('ops_harian', '', parsed.rows[7].details + ' ' + parsed.rows[7].rawLine),
+    'gaji_akuntan'
+  )
   assert.equal(parsed.rows[8].lineNumber, 10)
   assert.equal(parsed.rows[8].kind, 'ops_harian')
   assert.equal(
     operationalRuleTypeForKind('ops_harian', '', parsed.rows[8].details + ' ' + parsed.rows[8].rawLine),
-    'gaji_akuntan'
-  )
-  assert.equal(parsed.rows[9].lineNumber, 11)
-  assert.equal(parsed.rows[9].kind, 'ops_harian')
-  assert.equal(
-    operationalRuleTypeForKind('ops_harian', '', parsed.rows[9].details + ' ' + parsed.rows[9].rawLine),
     'gaji_ahli_gizi'
   )
-  assert.equal(parsed.rows[10].lineNumber, 12)
-  assert.equal(parsed.rows[10].kind, 'sppg_rent')
-  assert.equal(parsed.rows[10].sourceCategory, 'Insentif Fasilitas SPPG')
-  assert.equal(parsed.rows[10].operationalType, 'sppg_rent')
+  assert.equal(parsed.rows[9].lineNumber, 11)
+  assert.equal(parsed.rows[9].kind, 'sppg_rent')
+  assert.equal(parsed.rows[9].sourceCategory, 'Insentif Fasilitas SPPG')
+  assert.equal(parsed.rows[9].operationalType, 'sppg_rent')
   assert.equal(
-    operationalRuleTypeForKind(parsed.rows[10].kind, parsed.rows[10].operationalType, parsed.rows[10].details),
+    operationalRuleTypeForKind(parsed.rows[9].kind, parsed.rows[9].operationalType, parsed.rows[9].details),
     'sppg_rent'
   )
-  assert.equal(parsed.rows[11].kind, 'combined_payroll')
+  assert.equal(parsed.rows[10].kind, 'combined_payroll')
 })
   
 test('INSENTIF FASILITAS SPPG is routed through the existing sppg_rent mapping', () => {
