@@ -9,6 +9,7 @@ import {
   normalizeMakerAccountNumber,
   normalizeMakerBank,
   normalizeMakerText,
+  opsHarianPengawasSalaryRuleType,
   findMappedNeutralAccountForLainLain,
   matchesMakerAccountRecipient,
   matchesMakerOperationalAccount,
@@ -275,10 +276,7 @@ function getOpsHarianPengawasSalaryRuleType(
   row: MakerImportDraftRow
 ): 'gaji_akuntan' | 'gaji_ahli_gizi' | null {
   if (row.kind !== 'ops_harian') return null
-  const source = normalizeMakerText(row.details + ' ' + row.rawLine)
-  if (source.includes('gaji pengawas keuangan')) return 'gaji_akuntan'
-  if (source.includes('gaji pengawas gizi')) return 'gaji_ahli_gizi'
-  return null
+  return opsHarianPengawasSalaryRuleType(row.details + ' ' + row.rawLine)
 }
 
 function isOpsHarianPengawasSalary(row: MakerImportDraftRow): boolean {
