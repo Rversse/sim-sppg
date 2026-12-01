@@ -1594,7 +1594,7 @@ export function MakerImportPage() {
                         <h4>{title}</h4>
                       </div>
                       <span className={'maker-import-row-status' + (rowBlocked ? ' is-blocked' : rowInvalid ? ' is-invalid' : ' is-valid')}>
-                        {manualDecisionPending ? <><AlertTriangle aria-hidden="true" /> Perlu keputusan</> : isVirtualAccount && row.manualDecision === 'block' || isPengawasSalaryAudit ? <><ShieldAlert aria-hidden="true" /> Audit saja</> : rowBlocked ? <><ShieldAlert aria-hidden="true" /> Tidak Valid</> : rowInvalid ? <><AlertTriangle aria-hidden="true" /> Perlu koreksi</> : <><CheckCircle2 aria-hidden="true" /> Valid</>}
+                        {manualDecisionPending ? <><AlertTriangle aria-hidden="true" /> Perlu keputusan</> : ((isVirtualAccount && row.manualDecision === 'block') || isPengawasSalaryAudit) ? <><ShieldAlert aria-hidden="true" /> Audit saja</> : rowBlocked ? <><ShieldAlert aria-hidden="true" /> Tidak Valid</> : rowInvalid ? <><AlertTriangle aria-hidden="true" /> Perlu koreksi</> : <><CheckCircle2 aria-hidden="true" /> Valid</>}
                       </span>
                     </div>
                     {needsManualDecision ? (
