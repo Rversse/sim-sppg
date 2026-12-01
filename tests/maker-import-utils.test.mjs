@@ -337,6 +337,48 @@ test('Maker GAS item type and cylinder quantity stay in transaction notes', () =
 })
 
 
+test('Campakamulya Maker lines classify Pengawas salaries as OPS audit-only candidates and Enceng as sppg_rent', () => {
+  const parsed = parseMakerDocument([
+    'Campakamulya, 01-Des-2026',
+    'RAB : CV Kramat - BNI / 1908102325 · Beras · 1.980.000',
+    'RAB : Koperasi Arutala - BNI / 1985322260 · Bumbu, Daging Sapi, dan Minyak · 12.388.000',
+    'OPS HARIAN : Koperasi Arutala - BNI / 1985322260 · Gas 4 Tbg · 1.080.000',
+    'OPS HARIAN : Melan Test - BNI / 2035516850 · Ops Harian bensin mobil, bensin motor, bensin genset, dan ATK · 899.400',
+    'OPS HARIAN : Koperasi Arutala - BNI / 1985322260 · Ops Harian galon aqua · 352.500',
+    'OPS HARIAN : Koperasi Arutala - BNI / 1985322260 · Ops Harian Plastik AA · 182.000',
+    'OPS HARIAN : Koperasi Arutala - BNI / 1985322260 · Ops Harian Spons busa · 80.000',
+    'OPS HARIAN : Melan Test - BNI / 2035516850 · Gaji Pengawas Keuangan · 5.000.000',
+    'OPS HARIAN : Eusu Test - BNI / 2035153861 · Gaji Pengawas Gizi · 5.000.000',
+    'INSENTIF FASILITAS SPPG : Enceng Test - BNI / 2028813591 · 3.614.000',
+    'GAJI RELAWAN, INSENTIF PIC SEKOLAH, INSENTIF PIC POSYANDU : Melan Test - BNI / 2035516850 · 3.120.000',
+    'RAB : UMKM Sumber Segar (Rima Test) - BRI / 223101011256504 · Buah dan Sayuran · 4.350.000',
+    'RAB : UMKM Tempe Jaya Mandiri (Ai Test) - BRI / 407501041937532 · Tempe · 825.000'
+  ].join('\n'))
+
+  assert.equal(parsed.error, null)
+  assert.equal(parsed.rows[7].lineNumber, 9)
+  assert.equal(parsed.rows[7].kind, 'ops_harian')
+  assert.equal(
+    operationalRuleTypeForKind('ops_harian', '', parsed.rows[7].details + ' ' + parsed.rows[7].rawLine),
+    'gaji_akuntan'
+  )
+  assert.equal(parsed.rows[8].lineNumber, 10)
+  assert.equal(parsed.rows[8].kind, 'ops_harian')
+  assert.equal(
+    operationalRuleTypeForKind('ops_harian', '', parsed.rows[8].details + ' ' + parsed.rows[8].rawLine),
+    'gaji_ahli_gizi'
+  )
+  assert.equal(parsed.rows[9].lineNumber, 11)
+  assert.equal(parsed.rows[9].kind, 'sppg_rent')
+  assert.equal(parsed.rows[9].sourceCategory, 'Insentif Fasilitas SPPG')
+  assert.equal(parsed.rows[9].operationalType, 'sppg_rent')
+  assert.equal(
+    operationalRuleTypeForKind(parsed.rows[9].kind, parsed.rows[9].operationalType, parsed.rows[9].details),
+    'sppg_rent'
+  )
+  assert.equal(parsed.rows[10].kind, 'combined_payroll')
+})
+  
 test('INSENTIF FASILITAS SPPG is routed through the existing sppg_rent mapping', () => {
   const parsed = parseMakerDocument([
     'Cikondang, 15-Okt-2026',
