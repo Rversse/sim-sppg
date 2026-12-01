@@ -89,6 +89,15 @@ export function normalizeMakerBank(value: string | null | undefined): string {
   return (value ?? '').trim().replace(/\s+/g, ' ').toUpperCase()
 }
 
+export function opsHarianPengawasSalaryRuleType(
+  details: string | null | undefined
+): 'gaji_akuntan' | 'gaji_ahli_gizi' | null {
+  const normalizedDetails = normalizeMakerText(details)
+  if (normalizedDetails.includes('gaji pengawas keuangan')) return 'gaji_akuntan'
+  if (normalizedDetails.includes('gaji pengawas gizi')) return 'gaji_ahli_gizi'
+  return null
+}
+
 export function matchesMakerAccountRecipient(
   recipientName: string | null | undefined,
   mapping: {
@@ -501,11 +510,12 @@ export function defaultOperationalType(
 
 export function operationalRuleTypeForKind(
   kind: MakerImportKind,
-  operationalType: MakerOperationalType
+  operationalType: MakerOperationalType,
+  details = ''
 ): string | null {
   switch (kind) {
     case 'ops_harian':
-      return 'ops_harian'
+      return opsHarianPengawasSalaryRuleType(details) ?? 'ops_harian'
     case 'sppg_rent':
       return 'sppg_rent'
     case 'relawan_salary':

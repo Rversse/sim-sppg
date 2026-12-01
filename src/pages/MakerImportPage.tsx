@@ -9,6 +9,7 @@ import {
   normalizeMakerAccountNumber,
   normalizeMakerBank,
   normalizeMakerText,
+  opsHarianPengawasSalaryRuleType,
   findMappedNeutralAccountForLainLain,
   matchesMakerAccountRecipient,
   matchesMakerOperationalAccount,
@@ -210,9 +211,13 @@ function getRowOperationalType(
 }
 
 function getOperationalRuleType(row: MakerImportDraftRow): string | null {
-  // OPS HARIAN is classified by its Maker source category, never by free-text notes.
-  // Salary and incentive categories have their own Maker kinds and mapping rules.
-  return operationalRuleTypeForKind(row.kind, getRowOperationalType(row))
+  // Most OPS HARIAN descriptions stay on the generic OPS mapping. The two
+  // Pengawas salary descriptions are identified by their dedicated Data Rekening groups.
+  return operationalRuleTypeForKind(
+    row.kind,
+    getRowOperationalType(row),
+    row.details + ' ' + row.rawLine
+  )
 }
 
 function getExpectedAccountFlow(row: MakerImportDraftRow): 'income' | 'neutral' | null {
@@ -267,6 +272,23 @@ function isOpsHarianVirtualAccount(row: MakerImportDraftRow): boolean {
     /(?:^|[·\s])VA(?:$|[·\s])/i.test(row.rawLine)
 }
 
+function getOpsHarianPengawasSalaryRuleType(
+  row: MakerImportDraftRow
+): 'gaji_akuntan' | 'gaji_ahli_gizi' | null {
+  if (row.kind !== 'ops_harian') return null
+  return opsHarianPengawasSalaryRuleType(row.details + ' ' + row.rawLine)
+}
+
+function isOpsHarianPengawasSalary(row: MakerImportDraftRow): boolean {
+  return getOpsHarianPengawasSalaryRuleType(row) !== null
+}
+
+function getOpsHarianPengawasAuditReason(row: MakerImportDraftRow): string {
+  return getOpsHarianPengawasSalaryRuleType(row) === 'gaji_akuntan'
+    ? 'Gaji Pengawas Keuangan diblokir dari transaksi SIM-SPPG di semua dapur. Baris hanya disimpan untuk audit.'
+    : 'Gaji Pengawas Gizi diblokir dari transaksi SIM-SPPG di semua dapur. Baris hanya disimpan untuk audit.'
+}
+
 function applyInitialMappings(
   rows: MakerImportDraftRow[],
   kitchenId: string,
@@ -275,6 +297,17 @@ function applyInitialMappings(
   return rows.map((row) => {
     // A VA is routed by explicit Admin choice, not by an account-owner mapping.
     if (isOpsHarianVirtualAccount(row)) {
+      return {
+        ...row,
+        manualFlow: 'ops_disbursement',
+        operationalType: '',
+        accountId: '',
+        operationalRuleId: ''
+      }
+    }
+
+    // Pengawas salaries are globally audit-only, regardless of the destination account.
+    if (isOpsHarianPengawasSalary(row)) {
       return {
         ...row,
         manualFlow: 'ops_disbursement',
@@ -407,6 +440,10 @@ function getRowDisposition(
       : { status: 'import', reason: null }
   }
 
+  if (isOpsHarianPengawasSalary(row)) {
+    return { status: 'excluded', reason: getOpsHarianPengawasAuditReason(row) }
+  }
+
   if (row.kind === 'combined_payroll') {
     return {
       status: 'excluded',
@@ -498,6 +535,13 @@ function getValidation(
   if (row.amount === null || !Number.isSafeInteger(row.amount) || row.amount <= 0) {
     errors.push('Nominal harus berupa bilangan bulat lebih dari 0.')
   }
+
+  // Audit-only Pengawas rows need valid batch identity/date/amount, but no active
+  // recipient mapping or manual approval because they can never become transactions.
+  if (isOpsHarianPengawasSalary(row)) {
+    return getExcludedBaselineValidation(row, kitchenId, transactionDate, refs)
+  }
+
   let matchedAccount: AccountRef | undefined
   let matchedOperationalRule: OperationalAccountRule | undefined
 
@@ -1527,6 +1571,7 @@ export function MakerImportPage() {
                   ? Boolean(expectedAccount && !accountNameMatchesRecipient(expectedAccount, row.recipientName))
                   : Boolean(expectedOperational && normalizeMakerText(expectedOperational.owner_name) !== normalizeMakerText(row.recipientName))
                 const isVirtualAccount = isOpsHarianVirtualAccount(row)
+                const isPengawasSalaryAudit = isOpsHarianPengawasSalary(row)
                 const needsManualDecision = row.kind === 'lain_lain' || isVirtualAccount
                 const manualRequired = row.kind === 'lain_lain' || hasNameMismatch || validation.confirmations.length > 0
                 const manualDecisionPending = needsManualDecision && row.manualDecision === 'pending'
@@ -1547,7 +1592,7 @@ export function MakerImportPage() {
                         <h4>{title}</h4>
                       </div>
                       <span className={'maker-import-row-status' + (rowBlocked ? ' is-blocked' : rowInvalid ? ' is-invalid' : ' is-valid')}>
-                        {manualDecisionPending ? <><AlertTriangle aria-hidden="true" /> Perlu keputusan</> : isVirtualAccount && row.manualDecision === 'block' ? <><ShieldAlert aria-hidden="true" /> Audit saja</> : rowBlocked ? <><ShieldAlert aria-hidden="true" /> Tidak Valid</> : rowInvalid ? <><AlertTriangle aria-hidden="true" /> Perlu koreksi</> : <><CheckCircle2 aria-hidden="true" /> Valid</>}
+                        {manualDecisionPending ? <><AlertTriangle aria-hidden="true" /> Perlu keputusan</> : ((isVirtualAccount && row.manualDecision === 'block') || isPengawasSalaryAudit) ? <><ShieldAlert aria-hidden="true" /> Audit saja</> : rowBlocked ? <><ShieldAlert aria-hidden="true" /> Tidak Valid</> : rowInvalid ? <><AlertTriangle aria-hidden="true" /> Perlu koreksi</> : <><CheckCircle2 aria-hidden="true" /> Valid</>}
                       </span>
                     </div>
                     {needsManualDecision ? (

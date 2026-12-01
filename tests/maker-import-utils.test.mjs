@@ -656,18 +656,22 @@ test('Maker OPS HARIAN removes its redundant prefix only when a specific note fo
 })
 
 
-test('OPS HARIAN custom details always resolve to the ops_harian mapping category', async () => {
-  const { operationalRuleTypeForKind } = await import('../src/features/maker-import/maker-import-utils.ts')
+test('OPS HARIAN Pengawas salary details resolve to their dedicated blocked mapping groups', async () => {
+  const { operationalRuleTypeForKind, opsHarianPengawasSalaryRuleType } = await import('../src/features/maker-import/maker-import-utils.ts')
+
+  assert.equal(opsHarianPengawasSalaryRuleType('Gaji Pengawas Keuangan'), 'gaji_akuntan')
+  assert.equal(opsHarianPengawasSalaryRuleType('Gaji Pengawas Gizi'), 'gaji_ahli_gizi')
+  assert.equal(opsHarianPengawasSalaryRuleType('Gaji Pengawas Keuangan periode November'), 'gaji_akuntan')
+  assert.equal(opsHarianPengawasSalaryRuleType('Gaji Pengawas Gizi periode November'), 'gaji_ahli_gizi')
+  assert.equal(opsHarianPengawasSalaryRuleType('gaji pengawas keuangan - periode November'), 'gaji_akuntan')
 
   for (const detail of [
     'bensin,sabun,masker',
     'BPJSTK',
-    'gaji pengawas keuangan',
-    'gaji pengawas gizi',
-    'pembayaran BBM genset'
+    'pembayaran BBM genset',
+    'Ops Harian Galon aqua'
   ]) {
-    // The detail is not an input to source-category mapping; OPS HARIAN remains OPS.
-    assert.equal(operationalRuleTypeForKind('ops_harian', ''), 'ops_harian', detail)
+    assert.equal(operationalRuleTypeForKind('ops_harian', '', detail), 'ops_harian', detail)
   }
 })
 
