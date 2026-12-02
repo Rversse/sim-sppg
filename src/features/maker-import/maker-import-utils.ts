@@ -397,6 +397,28 @@ function makeRow(
                     ? 'pic_posyandu'
                     : 'lain_lain'
 
+  if (kind === 'ops_harian') {
+    const pengawasSalaryType = opsHarianPengawasSalaryRuleType(body || line)
+    if (pengawasSalaryType) {
+      // Maker uses placeholder recipient/account fields for Pengawas salaries.
+      // Keep the actual salary description and classify the row as OPS HARIAN
+      // so the global audit-only guard runs without requiring account mapping.
+      return {
+        ...unrecognized,
+        kind: 'ops_harian',
+        sourceCategory: label,
+        recipientName: '',
+        bank: '',
+        accountNumber: '',
+        details: pengawasSalaryType === 'gaji_akuntan'
+          ? 'Gaji Pengawas Keuangan'
+          : 'Gaji Pengawas Gizi',
+        manualFlow: 'ops_disbursement',
+        operationalType: ''
+      }
+    }
+  }
+
   if (kind === 'ops_harian' && isVirtualAccount) {
     // Virtual Account payouts have no individual recipient name. Keep their
     // bank/account identity and note, but let the disposition layer mark them
