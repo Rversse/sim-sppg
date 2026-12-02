@@ -5,6 +5,7 @@ import {
   parseMakerDate,
   parseMakerDocument,
   operationalRuleTypeForKind,
+  shouldAuditOpsHarianWithoutActiveMapping,
   matchesMakerOperationalAccount,
   matchesMakerAccountRecipient,
   findMappedNeutralAccountForLainLain
@@ -715,6 +716,13 @@ test('OPS HARIAN Pengawas salary details resolve to their dedicated blocked mapp
   ]) {
     assert.equal(operationalRuleTypeForKind('ops_harian', '', detail), 'ops_harian', detail)
   }
+})
+
+test('OPS HARIAN without a matching active Data Rekening mapping is audit-only', () => {
+  assert.equal(shouldAuditOpsHarianWithoutActiveMapping('ops_harian', false), true)
+  assert.equal(shouldAuditOpsHarianWithoutActiveMapping('ops_harian', true), false)
+  assert.equal(shouldAuditOpsHarianWithoutActiveMapping('sppg_rent', false), false)
+  assert.equal(shouldAuditOpsHarianWithoutActiveMapping('pic_school', false), false)
 })
 
 test('OPS HARIAN Virtual Account keeps the free-form note for Allow or audit decisions', () => {

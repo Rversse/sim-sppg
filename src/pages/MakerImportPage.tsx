@@ -10,6 +10,7 @@ import {
   normalizeMakerBank,
   normalizeMakerText,
   opsHarianPengawasSalaryRuleType,
+  shouldAuditOpsHarianWithoutActiveMapping,
   findMappedNeutralAccountForLainLain,
   matchesMakerAccountRecipient,
   matchesMakerOperationalAccount,
@@ -485,15 +486,22 @@ function getRowDisposition(
     operationalRuleMatchesRow(rule, row)
   )
 
-  if (row.kind === 'ops_harian' && matchingRules.length === 0) {
+  const hasActiveMatch = matchingRules.some((rule) => rule.mapping_status === 'active')
+  if (shouldAuditOpsHarianWithoutActiveMapping(row.kind, hasActiveMatch)) {
+    if (matchingRules.length > 0) {
+      return {
+        status: 'excluded',
+        reason: 'Mapping Data Rekening ditandai Dikecualikan. Baris tetap masuk riwayat audit, tetapi tidak dibuat sebagai transaksi SIM-SPPG.'
+      }
+    }
+
     const expectedType = ruleTypes[0] ?? 'ops_harian'
     return {
       status: 'excluded',
-      reason: 'Mapping ' + expectedType + ' untuk rekening ini belum tersedia di Data Rekening. Baris hanya disimpan untuk audit sampai mapping dibuat dan diaktifkan.'
+      reason: 'Mapping ' + expectedType + ' untuk rekening ini belum tersedia atau tidak cocok di Data Rekening. Baris hanya disimpan untuk audit.'
     }
   }
 
-  const hasActiveMatch = matchingRules.some((rule) => rule.mapping_status === 'active')
   if (matchingRules.length > 0 && !hasActiveMatch) {
     return {
       status: 'excluded',
@@ -1571,11 +1579,11 @@ export function MakerImportPage() {
                   ? Boolean(expectedAccount && !accountNameMatchesRecipient(expectedAccount, row.recipientName))
                   : Boolean(expectedOperational && normalizeMakerText(expectedOperational.owner_name) !== normalizeMakerText(row.recipientName))
                 const isVirtualAccount = isOpsHarianVirtualAccount(row)
-                const isPengawasSalaryAudit = isOpsHarianPengawasSalary(row)
                 const needsManualDecision = row.kind === 'lain_lain' || isVirtualAccount
                 const manualRequired = row.kind === 'lain_lain' || hasNameMismatch || validation.confirmations.length > 0
                 const manualDecisionPending = needsManualDecision && row.manualDecision === 'pending'
                 const rowBlocked = disposition.status === 'excluded'
+                const isOpsHarianAudit = row.kind === 'ops_harian' && rowBlocked
                 const rowLocked = rowBlocked && (row.kind !== 'lain_lain' || row.manualDecision === 'block')
                 const rowInvalid = !rowBlocked && (manualDecisionPending ||
                   (row.kind === 'lain_lain' && row.manualDecision === 'allow' && !row.verified) ||
@@ -1592,7 +1600,7 @@ export function MakerImportPage() {
                         <h4>{title}</h4>
                       </div>
                       <span className={'maker-import-row-status' + (rowBlocked ? ' is-blocked' : rowInvalid ? ' is-invalid' : ' is-valid')}>
-                        {manualDecisionPending ? <><AlertTriangle aria-hidden="true" /> Perlu keputusan</> : ((isVirtualAccount && row.manualDecision === 'block') || isPengawasSalaryAudit) ? <><ShieldAlert aria-hidden="true" /> Audit saja</> : rowBlocked ? <><ShieldAlert aria-hidden="true" /> Tidak Valid</> : rowInvalid ? <><AlertTriangle aria-hidden="true" /> Perlu koreksi</> : <><CheckCircle2 aria-hidden="true" /> Valid</>}
+                        {manualDecisionPending ? <><AlertTriangle aria-hidden="true" /> Perlu keputusan</> : isOpsHarianAudit ? <><ShieldAlert aria-hidden="true" /> Audit saja</> : rowBlocked ? <><ShieldAlert aria-hidden="true" /> Tidak Valid</> : rowInvalid ? <><AlertTriangle aria-hidden="true" /> Perlu koreksi</> : <><CheckCircle2 aria-hidden="true" /> Valid</>}
                       </span>
                     </div>
                     {needsManualDecision ? (
