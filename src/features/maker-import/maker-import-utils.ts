@@ -98,6 +98,13 @@ export function opsHarianPengawasSalaryRuleType(
   return null
 }
 
+export function shouldAuditOpsHarianWithoutActiveMapping(
+  kind: MakerImportKind,
+  hasActiveMatch: boolean
+): boolean {
+  return kind === 'ops_harian' && !hasActiveMatch
+}
+
 export function matchesMakerAccountRecipient(
   recipientName: string | null | undefined,
   mapping: {
