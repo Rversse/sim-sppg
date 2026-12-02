@@ -718,6 +718,25 @@ test('OPS HARIAN Pengawas salary details resolve to their dedicated blocked mapp
   }
 })
 
+test('OPS HARIAN Pengawas salary placeholder rows keep their descriptions and are parsed audit-only', () => {
+  const parsed = parseMakerDocument([
+    'Cibaregbeg, 02-Des-2026',
+    'OPS HARIAN : - - - / - - Gaji Pengawas Keuangan · 5.000.000',
+    'OPS HARIAN : - - - / - - Gaji Pengawas Gizi · 5.000.000'
+  ].join('\\n'))
+
+  assert.equal(parsed.error, null)
+  assert.equal(parsed.rows.length, 2)
+  assert.deepEqual(parsed.rows.map((row) => row.kind), ['ops_harian', 'ops_harian'])
+  assert.deepEqual(parsed.rows.map((row) => row.details), [
+    'Gaji Pengawas Keuangan',
+    'Gaji Pengawas Gizi'
+  ])
+  assert.deepEqual(parsed.rows.map((row) => row.recipientName), ['', ''])
+  assert.deepEqual(parsed.rows.map((row) => row.bank), ['', ''])
+  assert.deepEqual(parsed.rows.map((row) => row.accountNumber), ['', ''])
+})
+
 test('OPS HARIAN without a matching active Data Rekening mapping is audit-only', () => {
   assert.equal(shouldAuditOpsHarianWithoutActiveMapping('ops_harian', false), true)
   assert.equal(shouldAuditOpsHarianWithoutActiveMapping('ops_harian', true), false)
