@@ -723,7 +723,7 @@ test('OPS HARIAN Pengawas salary placeholder rows keep their descriptions and ar
     'Cibaregbeg, 02-Des-2026',
     'OPS HARIAN : - - - / - - Gaji Pengawas Keuangan · 5.000.000',
     'OPS HARIAN : - - - / - - Gaji Pengawas Gizi · 5.000.000'
-  ].join('\\n'))
+  ].join('\n'))
 
   assert.equal(parsed.error, null)
   assert.equal(parsed.rows.length, 2)
