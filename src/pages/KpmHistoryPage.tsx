@@ -13,9 +13,31 @@ type KpmDailyRow = {
   transaction_date: string
   jumlah_kpm: number | string | null
   updated_at: string | null
+  incentive_total?: number
+  incentive_status?: 'match' | 'under' | 'over' | 'missing_kpm' | 'pending_payout'
+  incentive_expected?: number | null
+  incentive_difference?: number | null
 }
 
 const numberFormatter = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 })
+
+function renderIncentiveValidation(row: KpmDailyRow) {
+  if (row.incentive_status === 'missing_kpm') return <span className="kpm-incentive-status is-muted">Belum ada data KPM</span>
+  if (row.incentive_status === 'pending_payout') return <span className="kpm-incentive-status is-pending">Menunggu Pencairan<br /><strong>{formatIncentive(row.incentive_expected ?? 0)}</strong></span>
+  if (row.incentive_status === 'match') return <span className="kpm-incentive-status is-match">Sesuai<br /><strong>{formatIncentive(row.incentive_total ?? 0)}</strong></span>
+  const difference = Math.abs(row.incentive_difference ?? 0)
+  return <span className={`kpm-incentive-status ${row.incentive_status === 'under' ? 'is-under' : 'is-over'}`}>
+    {row.incentive_status === 'under' ? 'Pencairan kurang' : 'Pencairan lebih'}<br />
+    SIM-SPPG: {formatIncentive(row.incentive_total ?? 0)}<br />
+    Seharusnya: {formatIncentive(row.incentive_expected ?? 0)}<br />
+    <strong>Selisih {formatIncentive(difference)}</strong>
+  </span>
+}
+
+function formatIncentive(value: number) {
+  return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value)
+}
+
 
 export function KpmHistoryPage() {
   const today = getTodayLocal()
@@ -41,14 +63,50 @@ export function KpmHistoryPage() {
     else setLoading(true)
 
     try {
-      const { data, error: rpcError } = await supabase.rpc('sim_sppg_kpm_daily', {
-        p_kitchen_id: kitchenId || null,
-        p_date_from: dateRange.startDate || null,
-        p_date_to: dateRange.endDate || null
-      })
+      const [kpmResult, incentiveResult] = await Promise.all([
+        supabase.rpc('sim_sppg_kpm_daily', {
+          p_kitchen_id: kitchenId || null,
+          p_date_from: dateRange.startDate || null,
+          p_date_to: dateRange.endDate || null
+        }),
+        supabase
+          .from('transactions')
+          .select('kitchen_id,transaction_date,amount')
+          .eq('operational_type', 'pic_incentive')
+          .eq('flow_type', 'operational_disbursement')
+          .eq('category', 'OPERATIONAL')
+          .gte('transaction_date', dateRange.startDate)
+          .lte('transaction_date', dateRange.endDate)
+      ])
 
-      if (rpcError) throw rpcError
-      setRows((data ?? []) as KpmDailyRow[])
+      if (kpmResult.error) throw kpmResult.error
+      if (incentiveResult.error) throw incentiveResult.error
+
+      const incentiveByDay = new Map<string, number>()
+      for (const transaction of incentiveResult.data ?? []) {
+        if (kitchenId && transaction.kitchen_id !== kitchenId) continue
+        const key = transaction.kitchen_id + '|' + transaction.transaction_date
+        incentiveByDay.set(key, (incentiveByDay.get(key) ?? 0) + Number(transaction.amount ?? 0))
+      }
+
+      const enrichedRows = ((kpmResult.data ?? []) as KpmDailyRow[]).map((row) => {
+        const key = row.kitchen_id + '|' + row.transaction_date
+        const hasIncentive = incentiveByDay.has(key)
+        const incentiveTotal = incentiveByDay.get(key) ?? 0
+        const expected = row.jumlah_kpm === null ? null : Number(row.jumlah_kpm) * 2000
+        const difference = expected === null || !hasIncentive ? null : incentiveTotal - expected
+        const status: KpmDailyRow['incentive_status'] = expected === null
+          ? 'missing_kpm'
+          : !hasIncentive
+            ? 'pending_payout'
+            : difference === 0
+              ? 'match'
+              : difference! < 0
+                ? 'under'
+                : 'over'
+        return { ...row, incentive_total: incentiveTotal, incentive_expected: expected, incentive_difference: difference, incentive_status: status }
+      })
+      setRows(enrichedRows)
       setError('')
     } catch (loadError) {
       console.error('Gagal memuat Riwayat KPM:', loadError)
@@ -168,13 +226,14 @@ export function KpmHistoryPage() {
                 <th>Tanggal</th>
                 <th>Jumlah KPM</th>
                 <th>Pembaruan terakhir</th>
+                <th>Validasi Insentif</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 Array.from({ length: 5 }, (_, index) => (
                   <tr key={index}>
-                    <td colSpan={4}><Skeleton className="kpm-history-skeleton" /></td>
+                    <td colSpan={5}><Skeleton className="kpm-history-skeleton" /></td>
                   </tr>
                 ))
               ) : sortedRows.length ? useKitchenAccordion ? kitchenGroups.flatMap((group) => {
@@ -187,7 +246,7 @@ export function KpmHistoryPage() {
                         <span>{group.name}</span><ChevronDown size={15} aria-hidden="true" />
                       </button>
                     </td>
-                    <td colSpan={3} className="kpm-history-group-hint">{group.rows.length} hari · klik nama dapur untuk lihat rincian</td>
+                    <td colSpan={4} className="kpm-history-group-hint">{group.rows.length} hari · klik nama dapur untuk lihat rincian</td>
                   </tr>
                 )]
                 return group.rows.map((row, index) => (
@@ -203,6 +262,7 @@ export function KpmHistoryPage() {
                       {row.jumlah_kpm === null ? <span className="kpm-history-empty-label">Data Belum Diisi</span> : numberFormatter.format(Number(row.jumlah_kpm))}
                     </td>
                     <td>{row.updated_at ? formatDateTime(row.updated_at) : '—'}</td>
+                    <td>{renderIncentiveValidation(row)}</td>
                   </tr>
                 ))
               }) : sortedRows.map((row) => (
@@ -213,10 +273,11 @@ export function KpmHistoryPage() {
                     {row.jumlah_kpm === null ? <span className="kpm-history-empty-label">Data Belum Diisi</span> : numberFormatter.format(Number(row.jumlah_kpm))}
                   </td>
                   <td>{row.updated_at ? formatDateTime(row.updated_at) : '—'}</td>
+                  <td>{renderIncentiveValidation(row)}</td>
                 </tr>
               )) : (
                 <tr>
-                  <td colSpan={4} className="reports-empty">
+                  <td colSpan={5} className="reports-empty">
                     Tidak ada riwayat KPM pada rentang tanggal ini.
                   </td>
                 </tr>
