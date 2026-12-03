@@ -256,14 +256,7 @@ async function printReport(mode: ReportPrintMode = 'default') {
       .querySelector<HTMLElement>('.reports-header p')
       ?.textContent?.trim() ?? ''
 
-  const period =
-    startDate && endDate
-      ? startDate === endDate
-        ? `Periode: ${formatPrintDate(startDate)}`
-        : `Periode: ${formatPrintDate(startDate)} s/d ${formatPrintDate(endDate)}`
-      : startDate
-        ? `Periode: ${formatPrintDate(startDate)}`
-        : ''
+  const period = formatPrintPeriod(startDate, endDate)
 
   const kitchen =
     mode !== 'belanja' && kitchenName && kitchenName !== 'Semua Dapur'
@@ -649,6 +642,11 @@ async function printReport(mode: ReportPrintMode = 'default') {
       font-size: 14px !important;
     }
 
+    .reports-table-print-summary th,
+    .reports-table-print-summary td {
+      border: 1.5px solid #AEBCCB !important;
+    }
+
     .reports-table-print-summary td {
       padding: 13px 10px !important;
       font-size: 14px !important;
@@ -782,8 +780,8 @@ async function printReport(mode: ReportPrintMode = 'default') {
     .reports-overall-belanja-block .reports-total-row td {
       color: #111827 !important;
       background: #E2E8F0 !important;
-      border-top: 2px solid #334155 !important;
-      border-bottom: 2px solid #334155 !important;
+      border-top: 2.5px solid #334155 !important;
+      border-bottom: 2.5px solid #334155 !important;
       font-weight: 700 !important;
     }
 
@@ -1036,14 +1034,63 @@ function formatPrintCurrency(value: number) {
   return value === 0 ? '—' : new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value)
 }
 
-function formatPrintDate(value: string) {
-  const [year, month, day] = value.split('-')
+function parsePrintDate(value: string) {
+  const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value)
+  if (!match) return null
 
-  if (!year || !month || !day) {
-    return value
+  const [, year, month, day] = match
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)))
+  if (
+    date.getUTCFullYear() !== Number(year) ||
+    date.getUTCMonth() !== Number(month) - 1 ||
+    date.getUTCDate() !== Number(day)
+  ) return null
+
+  return { year, month, day, date }
+}
+
+function formatPrintDate(value: string) {
+  const parsed = parsePrintDate(value)
+  if (!parsed) return value
+  const month = new Intl.DateTimeFormat('id-ID', {
+    month: 'short',
+    timeZone: 'UTC'
+  }).format(parsed.date).replace('.', '')
+  return `${parsed.day}-${month}-${parsed.year}`
+}
+
+function formatPrintPeriod(startDate: string, endDate: string) {
+  if (!startDate) return ''
+  const end = endDate || startDate
+  const startParts = parsePrintDate(startDate)
+  const endParts = parsePrintDate(end)
+
+  if (!startParts || !endParts) {
+    return startDate === end
+      ? `Periode : ${formatPrintDate(startDate)}`
+      : `Periode : ${formatPrintDate(startDate)} s/d ${formatPrintDate(end)}`
   }
 
-  return `${day}/${month}/${year}`
+  if (startDate === end) {
+    return `Periode : ${formatPrintDate(startDate)}`
+  }
+
+  if (startParts.year === endParts.year && startParts.month === endParts.month) {
+    return `Periode : ${formatPrintDate(startDate)} s/d ${formatPrintDate(end)}`
+  }
+
+  const monthName = (date: Date) =>
+    new Intl.DateTimeFormat('id-ID', { month: 'short', timeZone: 'UTC' })
+      .format(date)
+      .replace('.', '')
+  const startMonth = monthName(startParts.date)
+  const endMonth = monthName(endParts.date)
+
+  if (startParts.year === endParts.year) {
+    return `Periode : ${startParts.day} ${startMonth} - ${endParts.day} ${endMonth} ${endParts.year}`
+  }
+
+  return `Periode : ${startParts.day} ${startMonth} ${startParts.year} - ${endParts.day} ${endMonth} ${endParts.year}`
 }
 
 function escapeHtml(value: string) {
