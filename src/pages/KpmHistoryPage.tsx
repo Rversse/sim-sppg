@@ -23,12 +23,11 @@ const numberFormatter = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 
 
 function renderIncentiveValidation(row: KpmDailyRow) {
   if (row.incentive_status === 'missing_kpm') return <span className="kpm-incentive-status is-muted">Belum ada data KPM</span>
-  if (row.incentive_status === 'pending_payout') return <span className="kpm-incentive-status is-pending">Menunggu Pencairan<br /><strong>{formatIncentive(row.incentive_expected ?? 0)}</strong></span>
-  if (row.incentive_status === 'match') return <span className="kpm-incentive-status is-match">Cocok<br /><strong>{formatIncentive(row.incentive_total ?? 0)}</strong></span>
+  if (row.incentive_status === 'pending_payout') return <span className="kpm-incentive-status is-pending">Menunggu Pencairan</span>
+  if (row.incentive_status === 'match') return <span className="kpm-incentive-status is-match">{formatIncentive(row.incentive_total ?? 0)}</span>
   const difference = Math.abs(row.incentive_difference ?? 0)
   return <span className={`kpm-incentive-status ${row.incentive_status === 'under' ? 'is-under' : 'is-over'}`}>
-    Tidak Cocok<br />
-    <strong>Selisih {formatIncentive(difference)}</strong>
+    {formatIncentive(difference)}
   </span>
 }
 
