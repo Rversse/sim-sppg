@@ -175,6 +175,7 @@ export function KpmHistoryPage() {
   }
 
   const totalFilled = rows.reduce((sum, row) => sum + Number(row.jumlah_kpm ?? 0), 0)
+  const kitchenCount = new Set(rows.map((row) => row.kitchen_id)).size
   const filledCount = rows.filter((row) => row.jumlah_kpm !== null).length
   const emptyCount = rows.length - filledCount
 
