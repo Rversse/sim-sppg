@@ -23,6 +23,7 @@ const {
   SalaryCalculationPage,
   MakerImportPage,
   RealImportPage,
+  KpmHistoryPage,
   DefaultRoute
 } = lazyPages
 const pageFallback = createElement(
@@ -108,6 +109,10 @@ export const router = createBrowserRouter(
             {
               element: <RoleRoute permission="real-import.view" />,
               children: [{ path: 'real-import', element: pageElement(RealImportPage) }]
+            },
+            {
+              element: <RoleRoute permission="kpm-history.view" />,
+              children: [{ path: 'kpm-history', element: pageElement(KpmHistoryPage) }]
             },
           ]
         }
