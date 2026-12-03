@@ -61,15 +61,16 @@ export function KpmHistoryPage() {
   useEffect(() => {
     let cancelled = false
 
-    void supabase.from('kitchens').select('id,name').order('name')
-      .then(({ data, error: kitchenError }) => {
+    void (async () => {
+      try {
+        const { data, error: kitchenError } = await supabase.from('kitchens').select('id,name').order('name')
         if (kitchenError) throw kitchenError
         if (!cancelled) setKitchens(data ?? [])
-      })
-      .catch((loadError) => {
+      } catch (loadError) {
         console.error('Gagal memuat daftar dapur:', loadError)
         if (!cancelled) setError('Daftar dapur gagal dimuat.')
-      })
+      }
+    })()
 
     return () => { cancelled = true }
   }, [])
