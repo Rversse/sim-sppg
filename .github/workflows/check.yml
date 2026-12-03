@@ -23,10 +23,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -35,6 +35,7 @@ jobs:
         run: npm ci
 
       - name: Dependency vulnerability report
+        continue-on-error: true
         run: |
           npm audit --json > /tmp/npm-audit.json || true
           node -e 'const r = require("/tmp/npm-audit.json"); const v = r.vulnerabilities || {}; console.log("Dependency vulnerabilities:", JSON.stringify(r.metadata?.vulnerabilities || {})); for (const [name, item] of Object.entries(v)) console.log(JSON.stringify({name, severity:item.severity, isDirect:item.isDirect, range:item.range, fixAvailable:item.fixAvailable, via:(item.via || []).map(x => typeof x === "string" ? x : x.title)}))'
