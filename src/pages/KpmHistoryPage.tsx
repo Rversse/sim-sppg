@@ -110,6 +110,14 @@ export function KpmHistoryPage() {
 
   const useKitchenAccordion = !kitchenId && dateRange.startDate !== dateRange.endDate
 
+  const resetFiltersAndReload = () => {
+    const isDefault = !kitchenId && dateRange.startDate === today && dateRange.endDate === today
+    setKitchenId('')
+    setDateRange({ startDate: today, endDate: today })
+    setExpandedKitchens(new Set())
+    if (isDefault) void loadRows(true)
+  }
+
   const totalFilled = rows.reduce((sum, row) => sum + Number(row.jumlah_kpm ?? 0), 0)
   const filledCount = rows.filter((row) => row.jumlah_kpm !== null).length
   const emptyCount = rows.length - filledCount
@@ -135,7 +143,7 @@ export function KpmHistoryPage() {
           />
           <button
             type="button"
-            onClick={() => void loadRows(true)}
+            onClick={resetFiltersAndReload}
             disabled={loading || refreshing}
           >
             <RefreshCw size={15} className={refreshing ? 'is-spinning' : ''} />
@@ -144,9 +152,9 @@ export function KpmHistoryPage() {
         </div>
 
         <div className="kpm-history-summary" aria-live="polite">
-          <span>{numberFormatter.format(rows.length)} data harian</span>
-          <span>{numberFormatter.format(filledCount)} terisi</span>
-          <span>{numberFormatter.format(emptyCount)} belum diisi</span>
+          <span>{numberFormatter.format(rows.length)} data</span>
+          <span>•</span>
+          <span>{numberFormatter.format(emptyCount)} Tidak ada data</span>
           <strong>Total KPM: {formatNumber(totalFilled)}</strong>
         </div>
 
@@ -216,9 +224,6 @@ export function KpmHistoryPage() {
             </tbody>
           </table>
         </div>
-        <p className="kpm-history-footnote">
-          Data bersifat baca-saja di SIM-SPPG. Perubahan jumlah KPM dilakukan melalui Riwayat KPM di Maker-Pencairan.
-        </p>
       </div>
     </section>
   )
