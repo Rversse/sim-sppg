@@ -170,9 +170,6 @@ async function printReport(mode: ReportPrintMode = 'default') {
     const sewaCard = document.createElement('div')
     sewaCard.className = 'reports-summary-card reports-summary-card--rent'
     sewaCard.innerHTML = `
-      <svg class="reports-summary-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d="M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9 21v-6h6v6M9 11h.01M15 11h.01" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
       <span>Total Sewa SPPG</span>
       <strong>${formatPrintCurrency(sppgRentTotal)}</strong>
       <small>Akumulasi Sewa SPPG</small>
@@ -462,15 +459,24 @@ async function printReport(mode: ReportPrintMode = 'default') {
     }
 
     .reports-summary-grid.reports-summary-belanja .reports-summary-card--rent {
-      border-color: #94A3B8 !important;
-      background: linear-gradient(145deg, #FFFFFF 0%, #F8FAFC 100%) !important;
+      position: relative !important;
+      overflow: hidden !important;
+      border: 1.5px solid #294766 !important;
+      border-top: 4px solid #294766 !important;
+      background: linear-gradient(135deg, #EAF1F8 0%, #F5F8FC 58%, #DCE8F3 100%) !important;
     }
 
-    .reports-summary-grid.reports-summary-belanja .reports-summary-icon {
-      width: 17px !important;
-      height: 17px !important;
-      color: #0F766E !important;
-      margin-bottom: -2px !important;
+    .reports-summary-grid.reports-summary-belanja .reports-summary-card--rent > span {
+      color: #294766 !important;
+      font-size: 9px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.04em !important;
+    }
+
+    .reports-summary-grid.reports-summary-belanja .reports-summary-card--rent > strong {
+      color: #142B45 !important;
+      font-size: 18px !important;
+      font-weight: 700 !important;
     }
 
     .reports-summary-grid.reports-summary-belanja .reports-summary-card > span {
@@ -610,13 +616,13 @@ async function printReport(mode: ReportPrintMode = 'default') {
 
     .reports-table-print-summary {
       table-layout: fixed !important;
-      font-size: 11px !important;
+      font-size: 12.5px !important;
     }
 
     .reports-table-print-summary td {
-      padding: 9px 7px !important;
-      font-size: 11px !important;
-      line-height: 1.35 !important;
+      padding: 11px 8px !important;
+      font-size: 12.5px !important;
+      line-height: 1.4 !important;
       font-weight: 600 !important;
       overflow-wrap: anywhere;
     }
@@ -688,11 +694,11 @@ async function printReport(mode: ReportPrintMode = 'default') {
       vertical-align: middle;
       color: #1D4ED8 !important;
       font-family: inherit !important;
-      font-size: 10px !important;
-      font-weight: 650 !important;
+      font-size: 11.5px !important;
+      font-weight: 700 !important;
       letter-spacing: 0.01em !important;
       text-transform: uppercase;
-      padding: 8px 7px !important;
+      padding: 10px 8px !important;
       border: 1px solid #D2DAEA !important;
       white-space: nowrap;
     }
