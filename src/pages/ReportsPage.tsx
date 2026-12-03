@@ -266,12 +266,12 @@ function ReportActions({
   reportAvailable,
   loading,
   onExport,
-  splitPrint = false
+  printMode = 'default'
 }: {
   reportAvailable: boolean
   loading: boolean
   onExport: () => void
-  splitPrint?: boolean
+  printMode?: 'default' | 'belanja'
 }) {
   return (
     <>
@@ -282,33 +282,13 @@ function ReportActions({
       >
         Export Excel
       </button>
-
-      {splitPrint ? (
-        <div className="reports-print-actions">
-          <button
-            type="button"
-            onClick={() => printReport('belanja')}
-            disabled={!reportAvailable || loading}
-          >
-            Print Belanja + Pemasukan
-          </button>
-          <button
-            type="button"
-            onClick={() => printReport('operational')}
-            disabled={!reportAvailable || loading}
-          >
-            Print operasional
-          </button>
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => printReport()}
-          disabled={!reportAvailable || loading}
-        >
-          Print
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={() => printReport(printMode)}
+        disabled={!reportAvailable || loading}
+      >
+        Print
+      </button>
     </>
   )
 }
@@ -416,7 +396,7 @@ function OverallReportView() {
         <ReportActions
           reportAvailable={Boolean(report)}
           loading={loading}
-          splitPrint
+          printMode="belanja"
           onExport={() => {
             if (!report) return
             void exportOverallReport(report, startDate, endDate).catch(
