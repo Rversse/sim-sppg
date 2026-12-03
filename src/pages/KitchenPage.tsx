@@ -69,10 +69,12 @@ export function KitchenPage() {
     if (!canView) return
 
     let cancelled = false
-    void load().finally(() => {
-      if (!cancelled) setLoading(false)
-    })
-    return () => { cancelled = true }
+    const timer = window.setTimeout(() => {
+      void load().finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    }, 0)
+    return () => { cancelled = true; window.clearTimeout(timer) }
   }, [canView, load])
 
   useEffect(() => {
