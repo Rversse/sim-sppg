@@ -104,7 +104,7 @@ async function printReport(mode: ReportPrintMode = 'default') {
       const sourceRows = Array.from(sourceTable.querySelectorAll<HTMLTableRowElement>('tbody tr'))
       const head = document.createElement('thead')
       const headerRow = document.createElement('tr')
-      ;['Dapur', 'KPM', 'Total RAB', 'Total OPS Dapur', 'Total OPS Arutala', 'Sewa SPPG'].forEach((label) => {
+      ;['Dapur', 'KPM', 'Sewa SPPG', 'Total RAB', 'Total OPS Dapur', 'Total OPS Arutala'].forEach((label) => {
         const th = document.createElement('th')
         th.textContent = label
         headerRow.append(th)
@@ -119,9 +119,7 @@ async function printReport(mode: ReportPrintMode = 'default') {
         const kitchenId = row.dataset.kitchenId ?? ''
         const nextRow = document.createElement('tr')
         if (isTotal) nextRow.className = 'reports-total-row'
-        ;[0, 3, 6, 9].forEach((index) => {
-          if (cells[index]) nextRow.append(cells[index].cloneNode(true))
-        })
+        if (cells[0]) nextRow.append(cells[0].cloneNode(true))
 
         const kpmCell = document.createElement('td')
         if (isTotal) {
@@ -135,13 +133,16 @@ async function printReport(mode: ReportPrintMode = 'default') {
             kpmCell.textContent = '—'
           }
         }
-        nextRow.insertBefore(kpmCell, nextRow.children[1] ?? null)
+        nextRow.append(kpmCell)
 
         const rentCell = document.createElement('td')
         rentCell.textContent = isTotal
           ? formatPrintCurrency(sppgRentTotal)
           : formatPrintCurrency(sppgRentByKitchen.get(kitchenId) ?? 0)
         nextRow.append(rentCell)
+        ;[3, 6, 9].forEach((index) => {
+          if (cells[index]) nextRow.append(cells[index].cloneNode(true))
+        })
         body.append(nextRow)
       })
       sourceTable.replaceChildren(head, body)
@@ -165,6 +166,18 @@ async function printReport(mode: ReportPrintMode = 'default') {
       descriptionElement.textContent = description
       if (!descriptionElement.parentElement) card.append(descriptionElement)
     })
+
+    const sewaCard = document.createElement('div')
+    sewaCard.className = 'reports-summary-card reports-summary-card--rent'
+    sewaCard.innerHTML = `
+      <svg class="reports-summary-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9 21v-6h6v6M9 11h.01M15 11h.01" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Total Sewa SPPG</span>
+      <strong>${formatPrintCurrency(sppgRentTotal)}</strong>
+      <small>Akumulasi Sewa SPPG</small>
+    `
+    summaryGrid?.append(sewaCard)
   }
 
   const operationalBlock = reportClone.querySelector<HTMLElement>(
@@ -424,7 +437,7 @@ async function printReport(mode: ReportPrintMode = 'default') {
 
     .reports-summary-grid.reports-summary-belanja {
       display: grid !important;
-      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
       width: 100% !important;
       max-width: none !important;
       gap: 10px !important;
@@ -446,6 +459,18 @@ async function printReport(mode: ReportPrintMode = 'default') {
       break-inside: avoid;
       page-break-inside: avoid;
       text-align: center !important;
+    }
+
+    .reports-summary-grid.reports-summary-belanja .reports-summary-card--rent {
+      border-color: #94A3B8 !important;
+      background: linear-gradient(145deg, #FFFFFF 0%, #F8FAFC 100%) !important;
+    }
+
+    .reports-summary-grid.reports-summary-belanja .reports-summary-icon {
+      width: 17px !important;
+      height: 17px !important;
+      color: #0F766E !important;
+      margin-bottom: -2px !important;
     }
 
     .reports-summary-grid.reports-summary-belanja .reports-summary-card > span {
@@ -585,19 +610,28 @@ async function printReport(mode: ReportPrintMode = 'default') {
 
     .reports-table-print-summary {
       table-layout: fixed !important;
+      font-size: 11px !important;
+    }
+
+    .reports-table-print-summary td {
+      padding: 9px 7px !important;
+      font-size: 11px !important;
+      line-height: 1.35 !important;
+      font-weight: 600 !important;
+      overflow-wrap: anywhere;
     }
     .reports-table-print-summary th:nth-child(1),
-    .reports-table-print-summary td:nth-child(1) { width: 19% !important; text-align: left !important; }
+    .reports-table-print-summary td:nth-child(1) { width: 18% !important; text-align: left !important; }
     .reports-table-print-summary th:nth-child(2),
-    .reports-table-print-summary td:nth-child(2) { width: 10% !important; }
+    .reports-table-print-summary td:nth-child(2) { width: 9% !important; }
     .reports-table-print-summary th:nth-child(3),
-    .reports-table-print-summary td:nth-child(3) { width: 17% !important; }
+    .reports-table-print-summary td:nth-child(3) { width: 16% !important; }
     .reports-table-print-summary th:nth-child(4),
     .reports-table-print-summary td:nth-child(4) { width: 17% !important; }
     .reports-table-print-summary th:nth-child(5),
-    .reports-table-print-summary td:nth-child(5) { width: 17% !important; }
+    .reports-table-print-summary td:nth-child(5) { width: 18% !important; }
     .reports-table-print-summary th:nth-child(6),
-    .reports-table-print-summary td:nth-child(6) { width: 20% !important; }
+    .reports-table-print-summary td:nth-child(6) { width: 22% !important; }
     .reports-table-print-summary th { white-space: normal !important; }
 
     .reports-table-overall th:nth-child(1),
@@ -654,11 +688,11 @@ async function printReport(mode: ReportPrintMode = 'default') {
       vertical-align: middle;
       color: #1D4ED8 !important;
       font-family: inherit !important;
-      font-size: 8.25px !important;
-      font-weight: 600 !important;
+      font-size: 10px !important;
+      font-weight: 650 !important;
       letter-spacing: 0.01em !important;
       text-transform: uppercase;
-      padding: 6px 6px !important;
+      padding: 8px 7px !important;
       border: 1px solid #D2DAEA !important;
       white-space: nowrap;
     }
@@ -891,7 +925,7 @@ async function printReport(mode: ReportPrintMode = 'default') {
 
       ${firstPageHtml}
 
-      ${!hasOperationalPage ? `
+      ${!hasOperationalPage && mode !== 'belanja' ? `
         <div class="print-footer">
           Dicetak:
           ${printedAtText}
