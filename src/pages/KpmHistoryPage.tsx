@@ -72,7 +72,7 @@ export function KpmHistoryPage() {
         supabase
           .from('transactions')
           .select('kitchen_id,transaction_date,amount')
-          .eq('operational_type', 'pic_incentive')
+          .eq('operational_type', 'sppg_rent')
           .eq('flow_type', 'operational_disbursement')
           .eq('category', 'OPERATIONAL')
           .gte('transaction_date', dateRange.startDate)
