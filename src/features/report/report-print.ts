@@ -2,7 +2,7 @@ import { getBelanjaPrintSummaryDescription, getBelanjaPrintSummaryLabel } from '
 
 type ReportPrintMode = 'default' | 'belanja' | 'operational'
 
-function printReport(mode: ReportPrintMode = 'default') {
+async function printReport(mode: ReportPrintMode = 'default') {
   const reportPage = document.querySelector<HTMLElement>('.reports-page')
 
   if (!reportPage) {
@@ -45,6 +45,25 @@ function printReport(mode: ReportPrintMode = 'default') {
    * V2 memakai class berbeda, jadi kita clone section aktif dan buang
    * elemen yang memang tidak boleh masuk hasil cetak.
    */
+  let kpmByKitchen = new Map<string, number>()
+  if (mode === 'belanja') {
+    const { supabase } = await import('@/lib/supabase')
+    const { data, error } = await supabase.rpc('sim_sppg_kpm_daily', {
+      p_kitchen_id: null,
+      p_date_from: startDate || null,
+      p_date_to: endDate || null
+    })
+    if (error) {
+      console.error('Gagal memuat KPM untuk Print Report:', error)
+      window.alert('Data KPM gagal dimuat. Silakan coba cetak kembali.')
+      return
+    }
+    for (const row of (data ?? []) as Array<{ kitchen_id: string; jumlah_kpm: number | string | null }>) {
+      if (row.jumlah_kpm === null) continue
+      kpmByKitchen.set(row.kitchen_id, (kpmByKitchen.get(row.kitchen_id) ?? 0) + Number(row.jumlah_kpm))
+    }
+  }
+
   const reportClone = activeSection.cloneNode(true) as HTMLElement
 
   reportClone
@@ -71,6 +90,62 @@ function printReport(mode: ReportPrintMode = 'default') {
 
     if (summaryGrid && opsDapurCard && opsArutalaCard) {
       summaryGrid.insertBefore(opsDapurCard, opsArutalaCard)
+    }
+
+    const sourceTable = reportClone.querySelector<HTMLTableElement>('.reports-table-overall')
+    const operationalSource = reportClone.querySelector<HTMLElement>('.reports-overall-operational-block')
+    const sppgRentByKitchen = new Map<string, number>()
+    operationalSource?.querySelectorAll<HTMLTableRowElement>('tbody tr[data-kitchen-id]').forEach((row) => {
+      sppgRentByKitchen.set(row.dataset.kitchenId ?? '', Number(row.dataset.sppgRent ?? 0))
+    })
+    const sppgRentTotal = Number(operationalSource?.dataset.sppgRentTotal ?? 0)
+
+    if (sourceTable) {
+      const sourceRows = Array.from(sourceTable.querySelectorAll<HTMLTableRowElement>('tbody tr'))
+      const head = document.createElement('thead')
+      const headerRow = document.createElement('tr')
+      ;['Dapur', 'KPM', 'Total RAB', 'Total OPS Dapur', 'Total OPS Arutala', 'Sewa SPPG'].forEach((label) => {
+        const th = document.createElement('th')
+        th.textContent = label
+        headerRow.append(th)
+      })
+      head.append(headerRow)
+
+      const body = document.createElement('tbody')
+      let totalKpm = 0
+      sourceRows.forEach((row) => {
+        const cells = Array.from(row.children) as HTMLElement[]
+        const isTotal = row.classList.contains('reports-total-row')
+        const kitchenId = row.dataset.kitchenId ?? ''
+        const nextRow = document.createElement('tr')
+        if (isTotal) nextRow.className = 'reports-total-row'
+        ;[0, 3, 6, 9].forEach((index) => {
+          if (cells[index]) nextRow.append(cells[index].cloneNode(true))
+        })
+
+        const kpmCell = document.createElement('td')
+        if (isTotal) {
+          kpmCell.textContent = new Intl.NumberFormat('id-ID').format(totalKpm)
+        } else {
+          const value = kpmByKitchen.get(kitchenId)
+          if (value !== undefined) {
+            totalKpm += value
+            kpmCell.textContent = new Intl.NumberFormat('id-ID').format(value)
+          } else {
+            kpmCell.textContent = '—'
+          }
+        }
+        nextRow.insertBefore(kpmCell, nextRow.children[1] ?? null)
+
+        const rentCell = document.createElement('td')
+        rentCell.textContent = isTotal
+          ? formatPrintCurrency(sppgRentTotal)
+          : formatPrintCurrency(sppgRentByKitchen.get(kitchenId) ?? 0)
+        nextRow.append(rentCell)
+        body.append(nextRow)
+      })
+      sourceTable.replaceChildren(head, body)
+      sourceTable.classList.add('reports-table-print-summary')
     }
 
     summaryCards.forEach((card) => {
@@ -508,6 +583,23 @@ function printReport(mode: ReportPrintMode = 'default') {
       table-layout: fixed !important;
     }
 
+    .reports-table-print-summary {
+      table-layout: fixed !important;
+    }
+    .reports-table-print-summary th:nth-child(1),
+    .reports-table-print-summary td:nth-child(1) { width: 19% !important; text-align: left !important; }
+    .reports-table-print-summary th:nth-child(2),
+    .reports-table-print-summary td:nth-child(2) { width: 10% !important; }
+    .reports-table-print-summary th:nth-child(3),
+    .reports-table-print-summary td:nth-child(3) { width: 17% !important; }
+    .reports-table-print-summary th:nth-child(4),
+    .reports-table-print-summary td:nth-child(4) { width: 17% !important; }
+    .reports-table-print-summary th:nth-child(5),
+    .reports-table-print-summary td:nth-child(5) { width: 17% !important; }
+    .reports-table-print-summary th:nth-child(6),
+    .reports-table-print-summary td:nth-child(6) { width: 20% !important; }
+    .reports-table-print-summary th { white-space: normal !important; }
+
     .reports-table-overall th:nth-child(1),
     .reports-table-overall td:nth-child(1) { width: 9% !important; }
     .reports-table-overall th:nth-child(2),
@@ -869,7 +961,7 @@ function printReport(mode: ReportPrintMode = 'default') {
   }, 400)
 }
 
-function formatPrintDate(value: string) {
+function formatPrintCurrency(value: number) {\n  return value === 0 ? '—' : new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value)\n}\n\nfunction formatPrintDate(value: string) {
   const [year, month, day] = value.split('-')
 
   if (!year || !month || !day) {
