@@ -75,7 +75,8 @@ export function KpmHistoryPage() {
   }, [])
 
   useEffect(() => {
-    void loadRows()
+    const timer = window.setTimeout(() => { void loadRows() }, 0)
+    return () => window.clearTimeout(timer)
   }, [loadRows])
 
   useEffect(() => {
