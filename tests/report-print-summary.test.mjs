@@ -46,10 +46,14 @@ test('belanja print places the OPS Dapur summary before the OPS Arutala summary'
   assert.ok(printSource.includes('summaryGrid.insertBefore(opsDapurCard, opsArutalaCard)'))
 })
 
-test('print report filters summary cards only in belanja print mode', () => {
+test('print report uses four summary cards only in belanja print mode', () => {
   assert.ok(printSource.includes("if (mode === 'belanja')"))
   assert.ok(printSource.includes('getBelanjaPrintSummaryLabel'))
-  assert.ok(printSource.includes('grid-template-columns: repeat(3, minmax(0, 1fr)) !important;'))
+  assert.ok(printSource.includes('grid-template-columns: repeat(4, minmax(0, 1fr)) !important;'))
+  assert.ok(printSource.includes('Total Sewa SPPG'))
+  assert.ok(printSource.includes('Akumulasi Sewa SPPG'))
+  assert.ok(printSource.includes('reports-summary-icon'))
+  assert.ok(printSource.includes("mode !== 'belanja'"))
 })
 
 test('print report uses readable Arial typography and tabular figures for amounts', () => {
