@@ -1535,3 +1535,34 @@
 .kpm-history-table .kpm-history-group-row:hover {
   background: var(--app-bg-soft);
 }
+
+
+/* KPM history: compact centered layout and consistent cell alignment. */
+.kpm-history-page .reports-section {
+  width: 60%;
+  max-width: 60%;
+  margin-inline: auto;
+}
+
+.kpm-history-page .kpm-history-table th,
+.kpm-history-page .kpm-history-table td {
+  text-align: center !important;
+  vertical-align: middle;
+}
+
+.kpm-history-page .kpm-history-table .kpm-history-number {
+  text-align: center !important;
+}
+
+.kpm-history-page .kpm-history-table .kpm-history-kitchen-cell,
+.kpm-history-page .kpm-history-table .kpm-history-date-cell,
+.kpm-history-page .kpm-history-table .kpm-history-empty-value {
+  text-align: center !important;
+}
+
+@media (max-width: 760px) {
+  .kpm-history-page .reports-section {
+    width: 100%;
+    max-width: 100%;
+  }
+}
