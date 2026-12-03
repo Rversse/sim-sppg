@@ -23,7 +23,6 @@ const {
   SalaryCalculationPage,
   MakerImportPage,
   RealImportPage,
-  KpmHistoryPage,
   KpmReportPage,
   DefaultRoute
 } = lazyPages
@@ -113,7 +112,7 @@ export const router = createBrowserRouter(
             },
             {
               element: <RoleRoute permission="kpm-history.view" />,
-              children: [{ path: 'kpm-history', element: pageElement(KpmHistoryPage) }]
+              children: [{ path: 'kpm-history', element: <Navigate to="/kpm-report" replace /> }]
             },
             {
               element: <RoleRoute permission="kpm-history.view" />,

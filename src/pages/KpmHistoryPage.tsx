@@ -108,7 +108,7 @@ export function KpmHistoryPage() {
     return Array.from(groups.entries()).map(([id, groupRows]) => ({ id, name: groupRows[0].kitchen_name, rows: groupRows }))
   }, [sortedRows])
 
-  const useKitchenAccordion = !kitchenId && dateRange.startDate !== dateRange.endDate
+  const useKitchenAccordion = !kitchenId
 
   const totalFilled = rows.reduce((sum, row) => sum + Number(row.jumlah_kpm ?? 0), 0)
   const filledCount = rows.filter((row) => row.jumlah_kpm !== null).length
