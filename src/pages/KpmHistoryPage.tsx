@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { RefreshCw } from 'lucide-react'
+import { ChevronDown, RefreshCw } from 'lucide-react'
 
 import { DateRangePicker, type DateRangeValue } from '@/components/ui/date-range-picker'
 import { AnimatedSelect } from '@/components/ui/animated-select'
@@ -29,6 +29,7 @@ export function KpmHistoryPage() {
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState('')
+  const [expandedKitchens, setExpandedKitchens] = useState<Set<string>>(() => new Set())
 
   const kitchenOptions = useMemo(() => [
     { value: '', label: 'Semua dapur' },
@@ -97,17 +98,17 @@ export function KpmHistoryPage() {
     a.transaction_date.localeCompare(b.transaction_date)
   ), [rows])
 
-  const kitchenRowSpans = useMemo(() => {
-    const spans = new Map<number, number>()
-    let index = 0
-    while (index < sortedRows.length) {
-      let end = index + 1
-      while (end < sortedRows.length && sortedRows[end].kitchen_id === sortedRows[index].kitchen_id) end += 1
-      spans.set(index, end - index)
-      index = end
+  const kitchenGroups = useMemo(() => {
+    const groups = new Map<string, KpmDailyRow[]>()
+    for (const row of sortedRows) {
+      const group = groups.get(row.kitchen_id) ?? []
+      group.push(row)
+      groups.set(row.kitchen_id, group)
     }
-    return spans
+    return Array.from(groups.entries()).map(([id, groupRows]) => ({ id, name: groupRows[0].kitchen_name, rows: groupRows }))
   }, [sortedRows])
+
+  const useKitchenAccordion = !kitchenId && dateRange.startDate !== dateRange.endDate
 
   const totalFilled = rows.reduce((sum, row) => sum + Number(row.jumlah_kpm ?? 0), 0)
   const filledCount = rows.filter((row) => row.jumlah_kpm !== null).length
@@ -168,14 +169,40 @@ export function KpmHistoryPage() {
                     <td colSpan={4}><Skeleton className="kpm-history-skeleton" /></td>
                   </tr>
                 ))
-              ) : sortedRows.length ? sortedRows.map((row, index) => (
+              ) : sortedRows.length ? useKitchenAccordion ? kitchenGroups.flatMap((group) => {
+                const expanded = expandedKitchens.has(group.id)
+                if (!expanded) return [(
+                  <tr key={group.id} className="kpm-history-group-row">
+                    <td className="kpm-history-kitchen-cell">
+                      <button type="button" className="kpm-history-group-toggle" aria-expanded="false"
+                        onClick={() => setExpandedKitchens((current) => new Set(current).add(group.id))}>
+                        <span>{group.name}</span><ChevronDown size={15} aria-hidden="true" />
+                      </button>
+                    </td>
+                    <td colSpan={3} className="kpm-history-group-hint">{group.rows.length} hari · klik nama dapur untuk lihat rincian</td>
+                  </tr>
+                )]
+                return group.rows.map((row, index) => (
+                  <tr key={row.kitchen_id + row.transaction_date + String(row.updated_at ?? '')}>
+                    {index === 0 ? <td rowSpan={group.rows.length} className="kpm-history-kitchen-cell">
+                      <button type="button" className="kpm-history-group-toggle is-expanded" aria-expanded="true"
+                        onClick={() => setExpandedKitchens((current) => { const next = new Set(current); next.delete(group.id); return next })}>
+                        <span>{group.name}</span><ChevronDown size={15} aria-hidden="true" />
+                      </button>
+                    </td> : null}
+                    <td className="kpm-history-date-cell">{formatDate(row.transaction_date)}</td>
+                    <td className={row.jumlah_kpm === null ? 'kpm-history-empty-value' : 'kpm-history-number'}>
+                      {row.jumlah_kpm === null ? <span className="kpm-history-empty-label">Data Belum Diisi</span> : numberFormatter.format(Number(row.jumlah_kpm))}
+                    </td>
+                    <td>{row.updated_at ? formatDateTime(row.updated_at) : '—'}</td>
+                  </tr>
+                ))
+              }) : sortedRows.map((row) => (
                 <tr key={row.kitchen_id + row.transaction_date + String(row.updated_at ?? '')}>
-                  {kitchenRowSpans.has(index) ? <td rowSpan={kitchenRowSpans.get(index)} className="kpm-history-kitchen-cell">{row.kitchen_name}</td> : null}
+                  <td className="kpm-history-kitchen-cell">{row.kitchen_name}</td>
                   <td className="kpm-history-date-cell">{formatDate(row.transaction_date)}</td>
                   <td className={row.jumlah_kpm === null ? 'kpm-history-empty-value' : 'kpm-history-number'}>
-                    {row.jumlah_kpm === null
-                      ? <span className="kpm-history-empty-label">Data Belum Diisi</span>
-                      : numberFormatter.format(Number(row.jumlah_kpm))}
+                    {row.jumlah_kpm === null ? <span className="kpm-history-empty-label">Data Belum Diisi</span> : numberFormatter.format(Number(row.jumlah_kpm))}
                   </td>
                   <td>{row.updated_at ? formatDateTime(row.updated_at) : '—'}</td>
                 </tr>
