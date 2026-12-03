@@ -12,6 +12,7 @@ import {
   ClipboardPaste,
   LayoutDashboard,
   Landmark,
+  History,
   LogOut,
   type LucideIcon
 } from 'lucide-react'
