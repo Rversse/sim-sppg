@@ -124,6 +124,13 @@ const navigationSections: NavigationSection[] = [
         permission: 'salary-calculation.view',
         icon: WalletCards,
         pageTitle: 'Perhitungan Gaji'
+      },
+      {
+        label: 'KPM',
+        to: '/kpm-report',
+        permission: 'kpm-history.view',
+        icon: History,
+        pageTitle: 'Laporan KPM'
       }
     ]
   }
