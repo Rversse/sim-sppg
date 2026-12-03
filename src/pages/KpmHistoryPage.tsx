@@ -92,6 +92,23 @@ export function KpmHistoryPage() {
     }
   }, [loadRows])
 
+  const sortedRows = useMemo(() => [...rows].sort((a, b) =>
+    a.kitchen_name.localeCompare(b.kitchen_name, 'id') ||
+    a.transaction_date.localeCompare(b.transaction_date)
+  ), [rows])
+
+  const kitchenRowSpans = useMemo(() => {
+    const spans = new Map<number, number>()
+    let index = 0
+    while (index < sortedRows.length) {
+      let end = index + 1
+      while (end < sortedRows.length && sortedRows[end].kitchen_id === sortedRows[index].kitchen_id) end += 1
+      spans.set(index, end - index)
+      index = end
+    }
+    return spans
+  }, [sortedRows])
+
   const totalFilled = rows.reduce((sum, row) => sum + Number(row.jumlah_kpm ?? 0), 0)
   const filledCount = rows.filter((row) => row.jumlah_kpm !== null).length
   const emptyCount = rows.length - filledCount
@@ -113,6 +130,7 @@ export function KpmHistoryPage() {
             options={kitchenOptions}
             onChange={setKitchenId}
             placeholder="Semua dapur"
+            className="kpm-history-kitchen-select"
           />
           <button
             type="button"
@@ -137,8 +155,8 @@ export function KpmHistoryPage() {
           <table className="reports-table kpm-history-table">
             <thead>
               <tr>
-                <th>Tanggal</th>
                 <th>Dapur</th>
+                <th>Tanggal</th>
                 <th>Jumlah KPM</th>
                 <th>Pembaruan terakhir</th>
               </tr>
@@ -150,10 +168,10 @@ export function KpmHistoryPage() {
                     <td colSpan={4}><Skeleton className="kpm-history-skeleton" /></td>
                   </tr>
                 ))
-              ) : rows.length ? rows.map((row) => (
+              ) : sortedRows.length ? sortedRows.map((row, index) => (
                 <tr key={row.kitchen_id + row.transaction_date + String(row.updated_at ?? '')}>
-                  <td>{formatDate(row.transaction_date)}</td>
-                  <td>{row.kitchen_name}</td>
+                  {kitchenRowSpans.has(index) ? <td rowSpan={kitchenRowSpans.get(index)} className="kpm-history-kitchen-cell">{row.kitchen_name}</td> : null}
+                  <td className="kpm-history-date-cell">{formatDate(row.transaction_date)}</td>
                   <td className={row.jumlah_kpm === null ? 'kpm-history-empty-value' : 'kpm-history-number'}>
                     {row.jumlah_kpm === null
                       ? <span className="kpm-history-empty-label">Data Belum Diisi</span>

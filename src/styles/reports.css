@@ -1368,6 +1368,37 @@
   min-width: 190px;
 }
 
+.kpm-history-filter .kpm-history-kitchen-select .animated-select__trigger {
+  display: flex;
+  height: 40px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 34px 0 12px;
+}
+
+.kpm-history-filter .kpm-history-kitchen-select .animated-select__label {
+  display: none;
+}
+
+.kpm-history-filter .kpm-history-kitchen-select .animated-select__value {
+  margin: 0;
+  text-align: center;
+}
+
+.kpm-history-filter .kpm-history-kitchen-select .animated-select__chevron {
+  right: 11px;
+}
+
+.kpm-history-filter .reports-date-range-field .date-range-trigger {
+  justify-content: center;
+  text-align: center;
+}
+
+.kpm-history-filter .reports-date-range-field .date-range-trigger > span {
+  text-align: center;
+}
+
 .kpm-history-filter > button {
   display: inline-flex;
   align-items: center;
@@ -1397,6 +1428,15 @@
 .kpm-history-table th,
 .kpm-history-table td {
   white-space: nowrap;
+}
+
+.kpm-history-table .kpm-history-kitchen-cell {
+  vertical-align: middle;
+  font-weight: var(--ui-weight-strong);
+}
+
+.kpm-history-table .kpm-history-date-cell {
+  text-align: center !important;
 }
 
 .kpm-history-number {
