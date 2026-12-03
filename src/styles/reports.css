@@ -1356,3 +1356,102 @@
     border-color: #D2DAEA !important;
   }
 }
+
+/* =========================================================
+   KPM HISTORY — READ ONLY
+   ========================================================= */
+.kpm-history-filter {
+  grid-template-columns: minmax(220px, 260px) minmax(190px, 230px) auto;
+}
+
+.kpm-history-filter .animated-select {
+  min-width: 190px;
+}
+
+.kpm-history-filter > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.kpm-history-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 10px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  background: var(--app-surface);
+  color: var(--app-text-muted);
+  font-size: var(--ui-text-xs);
+}
+
+.kpm-history-summary strong {
+  margin-left: auto;
+  color: var(--app-primary);
+  font-weight: var(--ui-weight-strong);
+}
+
+.kpm-history-table th,
+.kpm-history-table td {
+  white-space: nowrap;
+}
+
+.kpm-history-number {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--ui-weight-strong);
+  text-align: right !important;
+}
+
+.kpm-history-empty-value {
+  text-align: center !important;
+}
+
+.kpm-history-empty-label {
+  display: inline-flex;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--app-bg-soft);
+  color: var(--app-text-muted);
+  font-size: var(--ui-text-xs);
+  font-weight: var(--ui-weight-medium);
+}
+
+.kpm-history-skeleton {
+  width: 100%;
+  height: 18px;
+}
+
+.kpm-history-footnote {
+  margin: 0;
+  color: var(--app-text-muted);
+  font-size: var(--ui-text-xs);
+}
+
+@media (max-width: 760px) {
+  .kpm-history-filter {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kpm-history-filter .reports-date-range-field,
+  .kpm-history-filter .animated-select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .kpm-history-filter > button {
+    width: 100%;
+  }
+
+  .kpm-history-summary strong {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .kpm-history-table {
+    min-width: 680px;
+  }
+}
