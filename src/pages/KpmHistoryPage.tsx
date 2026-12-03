@@ -24,12 +24,10 @@ const numberFormatter = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 
 function renderIncentiveValidation(row: KpmDailyRow) {
   if (row.incentive_status === 'missing_kpm') return <span className="kpm-incentive-status is-muted">Belum ada data KPM</span>
   if (row.incentive_status === 'pending_payout') return <span className="kpm-incentive-status is-pending">Menunggu Pencairan<br /><strong>{formatIncentive(row.incentive_expected ?? 0)}</strong></span>
-  if (row.incentive_status === 'match') return <span className="kpm-incentive-status is-match">Sesuai<br /><strong>{formatIncentive(row.incentive_total ?? 0)}</strong></span>
+  if (row.incentive_status === 'match') return <span className="kpm-incentive-status is-match">Cocok<br /><strong>{formatIncentive(row.incentive_total ?? 0)}</strong></span>
   const difference = Math.abs(row.incentive_difference ?? 0)
   return <span className={`kpm-incentive-status ${row.incentive_status === 'under' ? 'is-under' : 'is-over'}`}>
-    {row.incentive_status === 'under' ? 'Pencairan kurang' : 'Pencairan lebih'}<br />
-    SIM-SPPG: {formatIncentive(row.incentive_total ?? 0)}<br />
-    Seharusnya: {formatIncentive(row.incentive_expected ?? 0)}<br />
+    Tidak Cocok<br />
     <strong>Selisih {formatIncentive(difference)}</strong>
   </span>
 }
@@ -210,9 +208,9 @@ export function KpmHistoryPage() {
         </div>
 
         <div className="kpm-history-summary" aria-live="polite">
-          <span>{numberFormatter.format(rows.length)} data</span>
+          <span>{numberFormatter.format(kitchenCount)} Dapur</span>
           <span>•</span>
-          <span>{numberFormatter.format(emptyCount)} Tidak ada data</span>
+          <span>{numberFormatter.format(emptyCount)} Data Belum Diisi</span>
           <strong>Total KPM: {formatNumber(totalFilled)}</strong>
         </div>
 
