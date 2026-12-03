@@ -77,7 +77,6 @@ export function KpmHistoryPage() {
           .eq('category', 'OPERATIONAL')
           .gte('transaction_date', dateRange.startDate)
           .lte('transaction_date', dateRange.endDate)
-          .then((result) => kitchenId ? result : result)
       ])
 
       if (kpmResult.error) throw kpmResult.error
