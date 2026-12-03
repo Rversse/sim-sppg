@@ -1627,10 +1627,12 @@
 }
 .kpm-history-page .kpm-history-table td:last-child .kpm-incentive-status {
   display: block;
+  width: 100%;
   max-width: 100%;
   white-space: normal !important;
   overflow-wrap: anywhere;
   word-break: normal;
+  text-align: center;
 }
 .kpm-history-page .kpm-incentive-status.is-match { color: #34d399; }
 .kpm-history-page .kpm-incentive-status.is-pending { color: #93c5fd; }
