@@ -45,7 +45,7 @@ async function printReport(mode: ReportPrintMode = 'default') {
    * V2 memakai class berbeda, jadi kita clone section aktif dan buang
    * elemen yang memang tidak boleh masuk hasil cetak.
    */
-  let kpmByKitchen = new Map<string, number>()
+  const kpmByKitchen = new Map<string, number>()
   if (mode === 'belanja') {
     const { supabase } = await import('@/lib/supabase')
     const { data, error } = await supabase.rpc('sim_sppg_kpm_daily', {
