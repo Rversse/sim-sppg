@@ -4,7 +4,6 @@ import { RefreshCw } from 'lucide-react'
 import { DateRangePicker, type DateRangeValue } from '@/components/ui/date-range-picker'
 import { AnimatedSelect } from '@/components/ui/animated-select'
 import { Skeleton } from '@/components/ui/skeleton'
-import { getActiveKitchens, type DashboardKitchen } from '@/features/dashboard/dashboard-service'
 import { supabase } from '@/lib/supabase'
 import { formatDate, formatDateTime, formatNumber, getTodayLocal } from '@/lib/formatters'
 
@@ -24,7 +23,7 @@ export function KpmHistoryPage() {
     startDate: today,
     endDate: today
   })
-  const [kitchens, setKitchens] = useState<DashboardKitchen[]>([])
+  const [kitchens, setKitchens] = useState<Array<{ id: string; name: string }>>([])
   const [kitchenId, setKitchenId] = useState('')
   const [rows, setRows] = useState<KpmDailyRow[]>([])
   const [loading, setLoading] = useState(true)
@@ -62,9 +61,10 @@ export function KpmHistoryPage() {
   useEffect(() => {
     let cancelled = false
 
-    void getActiveKitchens()
-      .then((result) => {
-        if (!cancelled) setKitchens(result)
+    void supabase.from('kitchens').select('id,name').order('name')
+      .then(({ data, error: kitchenError }) => {
+        if (kitchenError) throw kitchenError
+        if (!cancelled) setKitchens(data ?? [])
       })
       .catch((loadError) => {
         console.error('Gagal memuat daftar dapur:', loadError)
@@ -162,7 +162,7 @@ export function KpmHistoryPage() {
               )) : (
                 <tr>
                   <td colSpan={4} className="reports-empty">
-                    Tidak ada data pencairan pada rentang tanggal ini.
+                    Tidak ada riwayat KPM pada rentang tanggal ini.
                   </td>
                 </tr>
               )}
