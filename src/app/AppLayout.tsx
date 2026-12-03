@@ -1,21 +1,7 @@
 import { useState } from 'react'
 import appBrandIcon from '../../fav.svg'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import {
-  ArrowLeftRight,
-  Building2,
-  Car,
-  ChefHat,
-  ChevronDown,
-  FileText,
-  WalletCards,
-  ClipboardPaste,
-  LayoutDashboard,
-  Landmark,
-  History,
-  LogOut,
-  type LucideIcon
-} from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import { VehicleExpiryNotification } from '@/components/ui/VehicleExpiryNotification'
 import { preloadPage } from '@/app/lazy-pages'
 import { supabase } from '@/lib/supabase'
@@ -27,7 +13,6 @@ type NavigationItem = {
   label: string
   to: string
   permission: Permission
-  icon: LucideIcon
   pageTitle: string
 }
 type NavigationSection = { label: string; items: NavigationItem[] }
@@ -39,7 +24,6 @@ const navigationSections: NavigationSection[] = [
         label: 'Dashboard',
         to: '/dashboard',
         permission: 'dashboard.view',
-        icon: LayoutDashboard,
         pageTitle: 'Dashboard'
       }
     ]
@@ -51,28 +35,24 @@ const navigationSections: NavigationSection[] = [
         label: 'Data Dapur',
         to: '/master/kitchen',
         permission: 'kitchen.view',
-        icon: ChefHat,
         pageTitle: 'Data Dapur'
       },
       {
         label: 'Data Rekening',
         to: '/master/disbursement-accounts',
         permission: 'disbursement-accounts.view',
-        icon: Landmark,
         pageTitle: 'Data Rekening'
       },
       {
         label: 'Data Kendaraan',
         to: '/master/vehicle',
         permission: 'vehicle.view',
-        icon: Car,
         pageTitle: 'Data Kendaraan'
       },
       {
         label: 'Data Supplier',
         to: '/master/supplier',
         permission: 'supplier.view',
-        icon: Building2,
         pageTitle: 'Data Supplier'
       }
     ]
@@ -84,14 +64,12 @@ const navigationSections: NavigationSection[] = [
         label: 'Transaksi Bank',
         to: '/bank',
         permission: 'bank.view',
-        icon: ArrowLeftRight,
         pageTitle: 'Transaksi Bank'
       },
       {
         label: 'Import Maker',
         to: '/maker-import',
         permission: 'maker-import.view',
-        icon: ClipboardPaste,
         pageTitle: 'Import Maker'
       },
     ]
@@ -103,21 +81,18 @@ const navigationSections: NavigationSection[] = [
         label: 'Laporan',
         to: '/reports',
         permission: 'reports.view',
-        icon: FileText,
         pageTitle: 'Laporan'
       },
       {
         label: 'Perhitungan Gaji',
         to: '/salary-calculation',
         permission: 'salary-calculation.view',
-        icon: WalletCards,
         pageTitle: 'Perhitungan Gaji'
       },
       {
         label: 'KPM',
         to: '/kpm-report',
         permission: 'kpm-history.view',
-        icon: History,
         pageTitle: 'Laporan KPM'
       }
     ]
@@ -157,7 +132,6 @@ export function AppLayout() {
     label: 'Belanja Harian Real',
     to: '/real-import',
     permission: 'real-import.view',
-    icon: ClipboardPaste,
     pageTitle: 'Belanja Harian Real'
   }
   const visibleSections = user?.role === 'koperasi'
@@ -165,9 +139,9 @@ export function AppLayout() {
     : navigationSections
         .map((section) => ({
           ...section,
-          items: section.items.filter((item) =>
-            canAccess(user?.role, item.permission)
-          )
+          items: section.items
+            .filter((item) => canAccess(user?.role, item.permission))
+            .sort((a, b) => a.label.localeCompare(b.label, 'id', { sensitivity: 'base' }))
         }))
         .filter((section) => section.items.length > 0)
   const visibleNavigation = visibleSections.flatMap((section) => section.items)
@@ -244,10 +218,7 @@ export function AppLayout() {
                   )}
                 >
                   <span className="app-nav-section-label">{section.label}</span>
-                  <ChevronDown
-                    className="app-nav-section-chevron"
-                    aria-hidden="true"
-                  />
+
                 </button>
               ) : null}
               {(!section.label || !collapsedSections.includes(section.label)) ? (
@@ -256,7 +227,6 @@ export function AppLayout() {
                   id={section.label ? `nav-section-${section.label.toLowerCase().replace(/\s+/g, '-')}` : undefined}
                 >
                   {section.items.map((item) => {
-                    const Icon = item.icon
                     return (
                       <NavLink
                         key={item.to}
@@ -269,9 +239,6 @@ export function AppLayout() {
                         }
                         aria-label={item.label}
                       >
-                        <span className="app-nav-icon" aria-hidden="true">
-                          <Icon />
-                        </span>
                         <span className="app-nav-label">{item.label}</span>
                       </NavLink>
                     )
@@ -309,7 +276,6 @@ export function AppLayout() {
       </div>
       {user?.role !== 'koperasi' ? <nav className="app-mobile-nav" aria-label="Navigasi mobile">
         {visibleNavigation.map((item) => {
-          const Icon = item.icon
           return (
             <NavLink
               key={item.to}
@@ -324,7 +290,6 @@ export function AppLayout() {
               aria-label={item.label}
               title={item.label}
             >
-              <Icon aria-hidden="true" />
               <small>{item.label}</small>
             </NavLink>
           )
