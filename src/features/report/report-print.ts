@@ -722,7 +722,7 @@ async function printReport(mode: ReportPrintMode = 'default') {
       font-weight: 800 !important;
       letter-spacing: 0.025em !important;
       text-transform: uppercase;
-      padding: 12px 9px !important;
+      padding: 8px 7px !important;
       border: 1px solid #D2DAEA !important;
       white-space: nowrap;
     }
@@ -877,8 +877,8 @@ async function printReport(mode: ReportPrintMode = 'default') {
       font-variant-numeric: tabular-nums lining-nums !important;
       font-feature-settings: "tnum" 1, "lnum" 1 !important;
       letter-spacing: 0 !important;
-      line-height: 1.45 !important;
-      padding: 12px 9px !important;
+      line-height: 1.3 !important;
+      padding: 7px 8px !important;
       text-align: center;
       vertical-align: middle;
       border: 1px solid #C8D2DE !important;
