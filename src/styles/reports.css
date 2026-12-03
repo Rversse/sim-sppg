@@ -1495,3 +1495,43 @@
     min-width: 680px;
   }
 }
+
+
+/* KPM range report: kitchen names act as accordion controls. */
+.kpm-history-table .kpm-history-group-toggle {
+  display: inline-flex;
+  width: 100%;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--app-text);
+  font: inherit;
+  font-weight: var(--ui-weight-strong);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.kpm-history-table .kpm-history-group-toggle:hover {
+  background: var(--app-bg-soft);
+  color: var(--app-primary);
+}
+.kpm-history-table .kpm-history-group-toggle svg {
+  flex: 0 0 auto;
+  color: var(--app-text-muted);
+  transition: transform 150ms ease;
+}
+.kpm-history-table .kpm-history-group-toggle.is-expanded svg {
+  transform: rotate(180deg);
+}
+.kpm-history-table .kpm-history-group-hint {
+  color: var(--app-text-muted);
+  font-size: var(--ui-text-xs);
+  font-weight: var(--ui-weight-medium);
+}
+.kpm-history-table .kpm-history-group-row:hover {
+  background: var(--app-bg-soft);
+}
