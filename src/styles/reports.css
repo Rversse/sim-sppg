@@ -1575,3 +1575,30 @@
 .kpm-history-page .kpm-incentive-status.is-under, .kpm-history-page .kpm-incentive-status.is-over { color: #fbbf24; }
 .kpm-history-page .kpm-incentive-status.is-pending { color: #93c5fd; }
 .kpm-history-page .kpm-incentive-status.is-muted { color: #94a3b8; }
+
+
+/* KPM history column proportions: compact kitchen, wider incentive validation. */
+.kpm-history-page .kpm-history-table {
+  width: 100%;
+  table-layout: fixed;
+}
+.kpm-history-page .kpm-history-table th:nth-child(1),
+.kpm-history-page .kpm-history-table td:nth-child(1) {
+  width: 15%;
+}
+.kpm-history-page .kpm-history-table th:nth-child(2),
+.kpm-history-page .kpm-history-table td:nth-child(2) {
+  width: 19%;
+}
+.kpm-history-page .kpm-history-table th:nth-child(3),
+.kpm-history-page .kpm-history-table td:nth-child(3) {
+  width: 19%;
+}
+.kpm-history-page .kpm-history-table th:nth-child(4),
+.kpm-history-page .kpm-history-table td:nth-child(4) {
+  width: 20%;
+}
+.kpm-history-page .kpm-history-table th:nth-child(5),
+.kpm-history-page .kpm-history-table td:nth-child(5) {
+  width: 27%;
+}
