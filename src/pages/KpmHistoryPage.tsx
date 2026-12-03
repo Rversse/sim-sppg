@@ -28,6 +28,8 @@ function renderIncentiveValidation(row: KpmDailyRow) {
   const difference = Math.abs(row.incentive_difference ?? 0)
   return <span className={`kpm-incentive-status ${row.incentive_status === 'under' ? 'is-under' : 'is-over'}`}>
     {row.incentive_status === 'under' ? 'Pencairan kurang' : 'Pencairan lebih'}<br />
+    SIM-SPPG: {formatIncentive(row.incentive_total ?? 0)}<br />
+    Seharusnya: {formatIncentive(row.incentive_expected ?? 0)}<br />
     <strong>Selisih {formatIncentive(difference)}</strong>
   </span>
 }
@@ -75,6 +77,7 @@ export function KpmHistoryPage() {
           .eq('category', 'OPERATIONAL')
           .gte('transaction_date', dateRange.startDate)
           .lte('transaction_date', dateRange.endDate)
+          .then((result) => kitchenId ? result : result)
       ])
 
       if (kpmResult.error) throw kpmResult.error
@@ -260,7 +263,6 @@ export function KpmHistoryPage() {
                       {row.jumlah_kpm === null ? <span className="kpm-history-empty-label">Data Belum Diisi</span> : numberFormatter.format(Number(row.jumlah_kpm))}
                     </td>
                     <td>{row.updated_at ? formatDateTime(row.updated_at) : '—'}</td>
-                  <td>{renderIncentiveValidation(row)}</td>
                     <td>{renderIncentiveValidation(row)}</td>
                   </tr>
                 ))
@@ -272,6 +274,7 @@ export function KpmHistoryPage() {
                     {row.jumlah_kpm === null ? <span className="kpm-history-empty-label">Data Belum Diisi</span> : numberFormatter.format(Number(row.jumlah_kpm))}
                   </td>
                   <td>{row.updated_at ? formatDateTime(row.updated_at) : '—'}</td>
+                  <td>{renderIncentiveValidation(row)}</td>
                 </tr>
               )) : (
                 <tr>
