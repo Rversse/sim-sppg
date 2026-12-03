@@ -603,6 +603,7 @@ async function printReport(mode: ReportPrintMode = 'default') {
       font-size: 9px;
       line-height: 1.35;
       color: #637A96;
+      opacity: 0.58;
       margin-top: 5px;
     }
 
@@ -1075,22 +1076,7 @@ function formatPrintPeriod(startDate: string, endDate: string) {
     return `Periode : ${formatPrintDate(startDate)}`
   }
 
-  if (startParts.year === endParts.year && startParts.month === endParts.month) {
-    return `Periode : ${formatPrintDate(startDate)} s/d ${formatPrintDate(end)}`
-  }
-
-  const monthName = (date: Date) =>
-    new Intl.DateTimeFormat('id-ID', { month: 'short', timeZone: 'UTC' })
-      .format(date)
-      .replace('.', '')
-  const startMonth = monthName(startParts.date)
-  const endMonth = monthName(endParts.date)
-
-  if (startParts.year === endParts.year) {
-    return `Periode : ${startParts.day} ${startMonth} - ${endParts.day} ${endMonth} ${endParts.year}`
-  }
-
-  return `Periode : ${startParts.day} ${startMonth} ${startParts.year} - ${endParts.day} ${endMonth} ${endParts.year}`
+  return `Periode : ${formatPrintDate(startDate)} s/d ${formatPrintDate(end)}`
 }
 
 function escapeHtml(value: string) {
