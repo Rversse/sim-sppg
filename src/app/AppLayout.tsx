@@ -97,18 +97,6 @@ const navigationSections: NavigationSection[] = [
     ]
   },
   {
-    label: 'Riwayat',
-    items: [
-      {
-        label: 'Riwayat KPM',
-        to: '/kpm-history',
-        permission: 'kpm-history.view',
-        icon: History,
-        pageTitle: 'Riwayat KPM'
-      }
-    ]
-  },
-  {
     label: 'Laporan',
     items: [
       {
