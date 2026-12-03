@@ -53,7 +53,10 @@ test('print report uses four summary cards only in belanja print mode', () => {
   assert.ok(printSource.includes('Total Sewa SPPG'))
   assert.ok(printSource.includes('Akumulasi Sewa SPPG'))
   assert.ok(!printSource.includes('<svg class="reports-summary-icon"'))
-  assert.ok(printSource.includes('linear-gradient(135deg, #EAF1F8'))
+  assert.ok(printSource.includes('linear-gradient(145deg, #FFFFFF 0%, #F5F8FC 100%)'))
+  assert.ok(printSource.includes('reports-summary-grid.reports-summary-belanja .reports-summary-card::before'))
+  assert.ok(printSource.includes('border-top: 3px solid #294766 !important;'))
+  assert.ok(!printSource.includes('.reports-summary-card--rent'))
   assert.ok(printSource.includes('font-size: 14px !important;'))
   assert.ok(printSource.includes('background: #FFFEFA;'))
   assert.ok(printSource.includes('outline: 1px solid #E0CFAE;'))
@@ -71,10 +74,10 @@ test('print report uses readable Arial typography and tabular figures for amount
   assert.ok(!printSource.includes('font-weight: 900 !important;'))
 })
 
-test('print summary cards use a consistent black border', () => {
-  assert.ok(printSource.includes('border: 1.5px solid #000000 !important;'))
-  assert.ok(!printSource.includes('border-top-color: #93C5FD'))
-  assert.ok(!printSource.includes('border-top-color: #60A5FA'))
-  assert.ok(!printSource.includes('border-top-color: #2563EB'))
-  assert.ok(!printSource.includes('border-left: 5px solid #0f766e'))
+test('all four print summary cards use the same formal styling', () => {
+  assert.ok(printSource.includes('.reports-summary-grid.reports-summary-belanja .reports-summary-card {'))
+  assert.ok(printSource.includes('border-top: 3px solid #294766 !important;'))
+  assert.ok(printSource.includes('background: linear-gradient(145deg, #FFFFFF 0%, #F5F8FC 100%) !important;'))
+  assert.ok(printSource.includes('.reports-summary-grid.reports-summary-belanja .reports-summary-card::before'))
+  assert.ok(!printSource.includes('.reports-summary-card--rent'))
 })

@@ -466,38 +466,44 @@ async function printReport(mode: ReportPrintMode = 'default') {
     }
 
     .reports-summary-grid.reports-summary-belanja .reports-summary-card {
+      position: relative !important;
+      overflow: hidden !important;
       min-width: 0 !important;
-      min-height: 72px !important;
+      min-height: 76px !important;
       display: grid !important;
       align-content: center !important;
       justify-items: center !important;
       gap: 7px !important;
-      padding: 10px 14px !important;
-      border: 1.5px solid #000000 !important;
+      padding: 12px 14px 10px !important;
+      border: 1px solid #B9C8D8 !important;
+      border-top: 3px solid #294766 !important;
       border-radius: 8px !important;
-      background: #FFFFFF !important;
-      box-shadow: none !important;
+      background: linear-gradient(145deg, #FFFFFF 0%, #F5F8FC 100%) !important;
+      box-shadow: 0 2px 5px rgba(26, 45, 68, 0.06) !important;
       break-inside: avoid;
       page-break-inside: avoid;
       text-align: center !important;
     }
 
-    .reports-summary-grid.reports-summary-belanja .reports-summary-card--rent {
-      position: relative !important;
-      overflow: hidden !important;
-      border: 1.5px solid #294766 !important;
-      border-top: 4px solid #294766 !important;
-      background: linear-gradient(135deg, #EAF1F8 0%, #F5F8FC 58%, #DCE8F3 100%) !important;
+    .reports-summary-grid.reports-summary-belanja .reports-summary-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 54px;
+      height: 2px;
+      transform: translateX(-50%);
+      background: #B9965B;
     }
 
-    .reports-summary-grid.reports-summary-belanja .reports-summary-card--rent > span {
+    .reports-summary-grid.reports-summary-belanja .reports-summary-card > span {
       color: #294766 !important;
       font-size: 9px !important;
       font-weight: 700 !important;
       letter-spacing: 0.04em !important;
     }
 
-    .reports-summary-grid.reports-summary-belanja .reports-summary-card--rent > strong {
+    .reports-summary-grid.reports-summary-belanja .reports-summary-card > strong {
       color: #142B45 !important;
       font-size: 18px !important;
       font-weight: 700 !important;
