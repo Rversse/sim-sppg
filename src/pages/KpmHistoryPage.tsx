@@ -155,7 +155,7 @@ export function KpmHistoryPage() {
                   <td className={row.jumlah_kpm === null ? 'kpm-history-empty-value' : 'kpm-history-number'}>
                     {row.jumlah_kpm === null
                       ? <span className="kpm-history-empty-label">Data Belum Diisi</span>
-                      : numberFormatter.format(row.jumlah_kpm)}
+                      : numberFormatter.format(Number(row.jumlah_kpm))}
                   </td>
                   <td>{row.updated_at ? formatDateTime(row.updated_at) : '—'}</td>
                 </tr>
