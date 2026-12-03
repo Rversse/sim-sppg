@@ -961,7 +961,11 @@ async function printReport(mode: ReportPrintMode = 'default') {
   }, 400)
 }
 
-function formatPrintCurrency(value: number) {\n  return value === 0 ? '—' : new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value)\n}\n\nfunction formatPrintDate(value: string) {
+function formatPrintCurrency(value: number) {
+  return value === 0 ? '—' : new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value)
+}
+
+function formatPrintDate(value: string) {
   const [year, month, day] = value.split('-')
 
   if (!year || !month || !day) {
