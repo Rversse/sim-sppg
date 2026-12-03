@@ -54,7 +54,8 @@ export function KitchenPage() {
       ])
       if (kpmResult.error) throw kpmResult.error
       setKitchens(kitchenRows)
-      setLatestKpm(Object.fromEntries((kpmResult.data ?? []).filter(row => row.kpm_date && row.jumlah_kpm !== null).map(row => [row.kitchen_id, { value: Number(row.jumlah_kpm), date: row.kpm_date }])))
+      const latestRows = (kpmResult.data ?? []) as Array<{ kitchen_id: string; kpm_date: string | null; jumlah_kpm: number | string | null }>
+      setLatestKpm(Object.fromEntries(latestRows.filter(row => row.kpm_date && row.jumlah_kpm !== null).map(row => [row.kitchen_id, { value: Number(row.jumlah_kpm), date: row.kpm_date as string }])))
     } catch (err) {
       console.error(err)
       setError('Gagal memuat data dapur.')
