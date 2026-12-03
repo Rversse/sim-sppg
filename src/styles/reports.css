@@ -1602,3 +1602,18 @@
 .kpm-history-page .kpm-history-table td:nth-child(5) {
   width: 27%;
 }
+
+
+/* KPM report: compact cell padding and allow incentive validation to wrap. */
+.kpm-history-page .kpm-history-table th,
+.kpm-history-page .kpm-history-table td {
+  padding: 6px !important;
+}
+
+.kpm-history-page .kpm-history-table th:nth-child(5),
+.kpm-history-page .kpm-history-table td:nth-child(5) {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-height: 1.35;
+}
