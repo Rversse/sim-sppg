@@ -54,7 +54,11 @@ test('print report uses four summary cards only in belanja print mode', () => {
   assert.ok(printSource.includes('Akumulasi Sewa SPPG'))
   assert.ok(!printSource.includes('<svg class="reports-summary-icon"'))
   assert.ok(printSource.includes('linear-gradient(135deg, #EAF1F8'))
-  assert.ok(printSource.includes('font-size: 12.5px !important;'))
+  assert.ok(printSource.includes('font-size: 14px !important;'))
+  assert.ok(printSource.includes('background: #FFFEFA;'))
+  assert.ok(printSource.includes('outline: 1px solid #E0CFAE;'))
+  assert.ok(printSource.includes('font-size: 25px;'))
+  assert.ok(printSource.includes('font-weight: 800;'))
   assert.ok(printSource.includes("mode !== 'belanja'"))
 })
 

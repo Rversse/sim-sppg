@@ -298,7 +298,7 @@ async function printReport(mode: ReportPrintMode = 'default') {
   <style>
     @page {
       size: A4 landscape;
-      margin: 10mm;
+      margin: 7mm;
     }
 
     * {
@@ -311,20 +311,20 @@ async function printReport(mode: ReportPrintMode = 'default') {
     body {
       width: 100%;
       min-height: 100%;
-      background: white;
+      background: #E9EEF4;
     }
 
     body {
       font-family: Arial, Helvetica, sans-serif;
-      color: #18293F;
+      color: #1B2E45;
       padding: 0;
-      font-size: 10.5px;
+      font-size: 12px;
       font-weight: 400;
       line-height: 1.45;
       letter-spacing: 0;
       font-kerning: normal;
       font-feature-settings: "kern" 1, "liga" 1;
-      background: white;
+      background: #E9EEF4;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
@@ -342,16 +342,24 @@ async function printReport(mode: ReportPrintMode = 'default') {
 
     .reports-print-document {
       width: 100%;
+      padding: 0;
     }
 
     .reports-print-page {
+      position: relative;
       width: 100%;
       min-height: 190mm;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      align-items: center;
+      align-items: stretch;
       gap: 0;
+      padding: 12mm 13mm;
+      border: 1.5px solid #C5D0DC;
+      outline: 1px solid #E0CFAE;
+      outline-offset: -5px;
+      background: #FFFEFA;
+      box-shadow: 0 5px 18px rgba(26, 45, 68, 0.08);
     }
 
     .reports-print-page-first {
@@ -373,32 +381,48 @@ async function printReport(mode: ReportPrintMode = 'default') {
 
     .reports-header {
       display: block;
-      margin-bottom: 18px;
-      border-bottom: 2px solid #0D2137;
-      padding-bottom: 10px;
+      margin-bottom: 22px;
+      border-bottom: 2px solid #294766;
+      padding: 0 0 13px;
+      text-align: center;
+      position: relative;
+    }
+
+    .reports-header::after {
+      content: "";
+      display: block;
+      width: 72px;
+      height: 3px;
+      margin: 10px auto -15px;
+      background: #B9965B;
     }
 
     .reports-header h1 {
-      font-size: 20px;
-      font-weight: 700;
-      line-height: 1.2;
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1.25;
       margin: 0;
-      color: #18293F;
+      color: #172D46;
+      letter-spacing: 0.035em;
+      text-transform: uppercase;
+      overflow-wrap: anywhere;
     }
 
     .reports-header p {
-      font-size: 12px;
-      color: #637A96;
-      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #60758C;
+      margin-top: 7px;
     }
 
     .print-meta {
       display: flex;
       gap: 18px;
       flex-wrap: wrap;
-      margin-top: 5px;
-      color: #637A96;
-      font-size: 11px;
+      margin-top: 9px;
+      color: #60758C;
+      font-size: 12px;
+      font-weight: 600;
     }
 
     .reports-section {
@@ -616,13 +640,13 @@ async function printReport(mode: ReportPrintMode = 'default') {
 
     .reports-table-print-summary {
       table-layout: fixed !important;
-      font-size: 12.5px !important;
+      font-size: 14px !important;
     }
 
     .reports-table-print-summary td {
-      padding: 11px 8px !important;
-      font-size: 12.5px !important;
-      line-height: 1.4 !important;
+      padding: 13px 10px !important;
+      font-size: 14px !important;
+      line-height: 1.45 !important;
       font-weight: 600 !important;
       overflow-wrap: anywhere;
     }
@@ -694,11 +718,11 @@ async function printReport(mode: ReportPrintMode = 'default') {
       vertical-align: middle;
       color: #1D4ED8 !important;
       font-family: inherit !important;
-      font-size: 11.5px !important;
-      font-weight: 700 !important;
-      letter-spacing: 0.01em !important;
+      font-size: 13px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.025em !important;
       text-transform: uppercase;
-      padding: 10px 8px !important;
+      padding: 12px 9px !important;
       border: 1px solid #D2DAEA !important;
       white-space: nowrap;
     }
@@ -848,17 +872,18 @@ async function printReport(mode: ReportPrintMode = 'default') {
 
     .reports-table td {
       font-family: inherit !important;
-      font-size: 9.5px !important;
-      font-weight: 500 !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
       font-variant-numeric: tabular-nums lining-nums !important;
       font-feature-settings: "tnum" 1, "lnum" 1 !important;
       letter-spacing: 0 !important;
-      line-height: 1.35 !important;
-      padding: 6px 5px !important;
+      line-height: 1.45 !important;
+      padding: 12px 9px !important;
       text-align: center;
       vertical-align: middle;
-      border: 1px solid #D2DAEA !important;
-      white-space: nowrap;
+      border: 1px solid #C8D2DE !important;
+      white-space: normal;
+      overflow-wrap: anywhere;
       color: #18293F !important;
     }
 
