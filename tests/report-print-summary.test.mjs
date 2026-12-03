@@ -52,7 +52,9 @@ test('print report uses four summary cards only in belanja print mode', () => {
   assert.ok(printSource.includes('grid-template-columns: repeat(4, minmax(0, 1fr)) !important;'))
   assert.ok(printSource.includes('Total Sewa SPPG'))
   assert.ok(printSource.includes('Akumulasi Sewa SPPG'))
-  assert.ok(printSource.includes('reports-summary-icon'))
+  assert.ok(!printSource.includes('<svg class="reports-summary-icon"'))
+  assert.ok(printSource.includes('linear-gradient(135deg, #EAF1F8'))
+  assert.ok(printSource.includes('font-size: 12.5px !important;'))
   assert.ok(printSource.includes("mode !== 'belanja'"))
 })
 
