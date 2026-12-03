@@ -458,7 +458,7 @@ function OverallReportView() {
                 {[...report.kitchens]
                   .sort((a, b) => a.totalRAB - b.totalRAB)
                   .map((item) => (
-                    <tr key={item.kitchenId}>
+                    <tr key={item.kitchenId} data-kitchen-id={item.kitchenId}>
                       <td>
                         <span className="reports-kitchen-name">
                           {item.kitchenName}
@@ -555,7 +555,7 @@ function OverallReportView() {
             </div>
           ) : null}
 
-          <div className="reports-disbursement-block reports-overall-operational-block">
+          <div className="reports-disbursement-block reports-overall-operational-block" data-sppg-rent-total={report.totals.sppgRent}>
             <h2 className="reports-subsection-title">
               Pencairan operasional harian
             </h2>
@@ -576,7 +576,7 @@ function OverallReportView() {
                   {[...report.kitchens]
                     .sort((a, b) => a.kitchenName.localeCompare(b.kitchenName, 'id'))
                     .map((item) => (
-                      <tr key={item.kitchenId}>
+                      <tr key={item.kitchenId} data-kitchen-id={item.kitchenId} data-sppg-rent={item.sppgRent}>
                         <td>
                           {getOperationalKitchenLabel(
                             item.kitchenName,
