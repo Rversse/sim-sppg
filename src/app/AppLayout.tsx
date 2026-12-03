@@ -12,6 +12,7 @@ import {
   ClipboardPaste,
   LayoutDashboard,
   Landmark,
+  History,
   LogOut,
   type LucideIcon
 } from 'lucide-react'
@@ -93,6 +94,18 @@ const navigationSections: NavigationSection[] = [
         icon: ClipboardPaste,
         pageTitle: 'Import Maker'
       },
+    ]
+  },
+  {
+    label: 'Riwayat',
+    items: [
+      {
+        label: 'Riwayat KPM',
+        to: '/kpm-history',
+        permission: 'kpm-history.view',
+        icon: History,
+        pageTitle: 'Riwayat KPM'
+      }
     ]
   },
   {
