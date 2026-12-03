@@ -31,6 +31,7 @@ export function KitchenPage() {
   const canView = canAccess(user?.role, 'kitchen.view')
   const canManage = canAccess(user?.role, 'kitchen.manage')
   const [kitchens, setKitchens] = useState<Kitchen[]>([])
+  const [latestKpm, setLatestKpm] = useState<Record<string, { value: number; date: string }>>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
@@ -47,7 +48,13 @@ export function KitchenPage() {
     setError('')
 
     try {
-      setKitchens(await getKitchens())
+      const [kitchenRows, kpmResult] = await Promise.all([
+        getKitchens(),
+        supabase.rpc('sim_sppg_kpm_latest')
+      ])
+      if (kpmResult.error) throw kpmResult.error
+      setKitchens(kitchenRows)
+      setLatestKpm(Object.fromEntries((kpmResult.data ?? []).filter(row => row.kpm_date && row.jumlah_kpm !== null).map(row => [row.kitchen_id, { value: Number(row.jumlah_kpm), date: row.kpm_date }])))
     } catch (err) {
       console.error(err)
       setError('Gagal memuat data dapur.')
@@ -62,27 +69,11 @@ export function KitchenPage() {
     if (!canView) return
 
     let cancelled = false
-
-    void getKitchens()
-      .then((data) => {
-        if (!cancelled) {
-          setKitchens(data)
-          setError('')
-          setLoading(false)
-        }
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) {
-          console.error(err)
-          setError('Gagal memuat data dapur.')
-          setLoading(false)
-        }
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [canView])
+    void load().finally(() => {
+      if (!cancelled) setLoading(false)
+    })
+    return () => { cancelled = true }
+  }, [canView, load])
 
   useEffect(() => {
     if (!canView) {
@@ -297,7 +288,7 @@ export function KitchenPage() {
                 'Yayasan',
                 'Perwakilan',
                 'Alamat',
-                'Penerima Operasional',
+                'Jumlah KPM',
                 'Status'
               ].map((label) => (
                 <span key={label}>{label}</span>
@@ -341,7 +332,7 @@ export function KitchenPage() {
                 <th>Yayasan</th>
                 <th>Perwakilan</th>
                 <th>Alamat</th>
-                <th>Penerima operasional</th>
+                <th>Jumlah KPM (terakhir)</th>
                 <th>Status</th>
                 {canManage ? (
                   <th className="kitchen-action-column">Aksi</th>
@@ -358,7 +349,7 @@ export function KitchenPage() {
                   <td>{kitchen.foundation || '-'}</td>
                   <td>{kitchen.pic || '-'}</td>
                   <td>{kitchen.address || '-'}</td>
-                  <td>{kitchen.operational_recipient_name || '-'}</td>
+                  <td>{latestKpm[kitchen.id] ? new Intl.NumberFormat('id-ID').format(latestKpm[kitchen.id].value) + ' · ' + latestKpm[kitchen.id].date : 'Belum ada data'}</td>
                   <td>
                     <span
                       className={`kitchen-badge ${
