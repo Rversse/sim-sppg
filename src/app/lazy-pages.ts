@@ -24,7 +24,8 @@ const pageLoaders = {
   '/reports': () => import('@/pages/ReportsPage'),
   '/salary-calculation': () => import('@/pages/SalaryCalculationPage'),
   '/maker-import': () => import('@/pages/MakerImportPage'),
-  '/real-import': () => import('@/pages/RealImportPage')
+  '/real-import': () => import('@/pages/RealImportPage'),
+  '/kpm-history': () => import('@/pages/KpmHistoryPage')
 } as const
 
 type AppRoutePath = keyof typeof pageLoaders
@@ -63,5 +64,6 @@ export const lazyPages = {
   SalaryCalculationPage: lazyNamed(() => import('@/pages/SalaryCalculationPage'), 'SalaryCalculationPage'),
   MakerImportPage: lazyNamed(() => import('@/pages/MakerImportPage'), 'MakerImportPage'),
   RealImportPage: lazyNamed(() => import('@/pages/RealImportPage'), 'RealImportPage'),
+  KpmHistoryPage: lazyNamed(() => import('@/pages/KpmHistoryPage'), 'KpmHistoryPage'),
   DefaultRoute: lazyNamed(() => import('@/pages/DefaultRoute'), 'DefaultRoute')
 } as const
