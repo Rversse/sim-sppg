@@ -12,7 +12,7 @@ type KpmDailyRow = {
   kitchen_id: string
   kitchen_name: string
   transaction_date: string
-  jumlah_kpm: number | null
+  jumlah_kpm: number | string | null
   updated_at: string | null
 }
 
@@ -90,7 +90,7 @@ export function KpmHistoryPage() {
     }
   }, [loadRows])
 
-  const totalFilled = rows.reduce((sum, row) => sum + (row.jumlah_kpm ?? 0), 0)
+  const totalFilled = rows.reduce((sum, row) => sum + Number(row.jumlah_kpm ?? 0), 0)
   const filledCount = rows.filter((row) => row.jumlah_kpm !== null).length
   const emptyCount = rows.length - filledCount
 
@@ -149,7 +149,7 @@ export function KpmHistoryPage() {
                   </tr>
                 ))
               ) : rows.length ? rows.map((row) => (
-                <tr key={row.kitchen_id + row.transaction_date}>
+                <tr key={row.kitchen_id + row.transaction_date + String(row.updated_at ?? '')}>
                   <td>{formatDate(row.transaction_date)}</td>
                   <td>{row.kitchen_name}</td>
                   <td className={row.jumlah_kpm === null ? 'kpm-history-empty-value' : 'kpm-history-number'}>
