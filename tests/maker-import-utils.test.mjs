@@ -622,7 +622,7 @@ test('Maker GAS output accepts the mapped BRI Arutala account identity', () => {
   const parsed = parseMakerDocument([
     'Cihaur, 04-Des-2026',
     'GAS : Koperasi Arutala (Cecep) / Gas 12kg (3 tabung) - BRI / 010501010432568 · 810.000'
-  ].join('\\n'))
+  ].join('\n'))
 
   assert.equal(parsed.error, null)
   assert.equal(parsed.rows.length, 1)
