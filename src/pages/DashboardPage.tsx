@@ -1963,7 +1963,7 @@ export function DashboardPage() {
               Menampilkan {transactions.length} dari {totalTransactions} transaksi sesuai filter.
             </div>
   
-            <div className="dashboard-history">
+            <div className={`dashboard-history${transactions.length === 0 ? ' is-empty' : ''}`}>
               {transactions.length ? (
                 transactions.map((transaction) => {
                   const kitchen = kitchens.find(
@@ -2156,7 +2156,7 @@ export function DashboardPage() {
                 })
               ) : (
                 <div className="dashboard-empty">
-                  Tidak ada transaksi yang cocok dengan filter.
+                  Belum ada transaksi
                 </div>
               )}
             </div>

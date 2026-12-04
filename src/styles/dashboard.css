@@ -2738,3 +2738,18 @@
     max-height: min(48dvh, 360px);
   }
 }
+
+
+/* Center the dashboard's initial empty transaction state across the full panel. */
+.dashboard-history.is-empty {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-content: stretch;
+}
+
+.dashboard-history.is-empty > .dashboard-empty {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
