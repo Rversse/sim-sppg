@@ -138,7 +138,7 @@ function flowClass(flow: DashboardFlow, category?: string | null) {
 }
 
 function getAvailableFlowsForKitchen(
-  kitchenName: string | null | undefined,
+  _kitchenName: string | null | undefined,
   includeOperationalDisbursements = false
 ): DashboardFlow[] {
   const flows: DashboardFlow[] = ['income', 'expense', 'ops_real', 'gas']
