@@ -572,15 +572,17 @@ function getValidation(
     )
 
     if (flow === 'gas') {
-      // GAS uses the kitchen's single Koperasi Arutala BNI mapping; no manual dropdown.
+      // GAS resolves against the selected kitchen's mapped Neutral Arutala account (BNI or BRI).
       const automaticMatches = refs.accounts.filter((account) =>
-        ruleAccountIds.has(account.id) && accountMatchesRow(account, row)
+        ruleAccountIds.has(account.id) &&
+        normalizeMakerText(account.name) === 'koperasi arutala' &&
+        accountMatchesRow(account, row)
       )
       matchedAccount = automaticMatches.length === 1 ? automaticMatches[0] : undefined
       if (!matchedAccount) {
         errors.push(automaticMatches.length === 0
-          ? 'Rekening GAS otomatis tidak cocok dengan mapping Koperasi Arutala — BNI untuk dapur ini.'
-          : 'Mapping GAS tidak tunggal untuk dapur ini. Periksa mapping Koperasi Arutala di database.')
+          ? 'Rekening GAS tidak cocok dengan mapping Neutral Koperasi Arutala untuk dapur ini.'
+          : 'Mapping GAS Arutala tidak tunggal untuk dapur ini. Periksa mapping Neutral di database.')
       }
     } else {
       matchedAccount = refs.accounts.find((account) => account.id === row.accountId)
@@ -604,9 +606,6 @@ function getValidation(
       confirmations.push('Nama penerima berbeda dari nama rekening di database.')
     }
 
-    if (flow === 'gas' && kitchen && ['sukaraja', 'cihaur'].includes(normalizeMakerText(kitchen.name))) {
-      errors.push('GAS tidak tersedia untuk dapur Sukaraja dan Cihaur.')
-    }
   } else if (flow === 'operational_disbursement') {
     if (row.kind === 'lain_lain' && ['sppg_rent', 'relawan_salary', 'pic_incentive'].includes(operationalType)) {
       const expectedPic = kitchen?.operational_recipient_name?.trim() ?? ''
