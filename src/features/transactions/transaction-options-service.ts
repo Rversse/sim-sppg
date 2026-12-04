@@ -454,13 +454,11 @@ export function getDefaultGasAccount(
     return accounts[0].value
   }
 
-  const arutalaBni = accounts.find((account) =>
-    /^KOPERASI ARUTALA(?:\s*\/.*)?\s*\(BNI\s*-\s*/i.test(
-      account.label
-    )
+  const arutala = accounts.find((account) =>
+    account.label.trim().toLocaleLowerCase('id-ID').startsWith('koperasi arutala')
   )
 
-  return arutalaBni?.value ?? ''
+  return arutala?.value ?? ''
 }
 
 export function getDefaultSupplier(suppliers: TransactionOption[]): string {
