@@ -618,6 +618,22 @@ test('Maker OPS HARIAN supports custom recipient plus optional note', () => {
   assert.equal(mapped.amount, 1000000)
 })
 
+test('Maker GAS output accepts the mapped BRI Arutala account identity', () => {
+  const parsed = parseMakerDocument([
+    'Cihaur, 04-Des-2026',
+    'GAS : Koperasi Arutala (Cecep) / Gas 12kg (3 tabung) - BRI / 010501010432568 · 810.000'
+  ].join('\n'))
+
+  assert.equal(parsed.error, null)
+  assert.equal(parsed.rows.length, 1)
+  assert.equal(parsed.rows[0].kind, 'gas')
+  assert.equal(parsed.rows[0].recipientName, 'Koperasi Arutala (Cecep)')
+  assert.equal(parsed.rows[0].bank, 'BRI')
+  assert.equal(parsed.rows[0].accountNumber, '010501010432568')
+  assert.equal(parsed.rows[0].details, 'Gas 12kg (3 tabung)')
+  assert.equal(parsed.rows[0].amount, 810000)
+})
+
 test('Maker GAS cylinder output with supplier-owner suffix imports consistently with both sizes', () => {
   const parsed = parseMakerDocument([
     'Cipetir, 23-Okt-2026',
