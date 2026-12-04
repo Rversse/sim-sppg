@@ -1,5 +1,6 @@
 -- Use each kitchen's mapped Koperasi Arutala account (BNI or BRI) for OPS - Arutala.
--- GAS and OPS neutral transactions must use an account mapped as Neutral for that kitchen.
+-- Retain the BNI-specific guard for unrelated Lain-lain neutral routing.
+-- Cihaur and Sukaraja continue to require the exact Koperasi Arutala BRI Neutral mapping.
 
 CREATE OR REPLACE FUNCTION public.validate_transaction_flow()
  RETURNS trigger
@@ -864,9 +865,6 @@ begin
       ) then
         raise exception 'Rekening netral baris % tidak cocok dengan mapping bank/nomor rekening di database.', v_line_number;
       end if;
-      if v_kind = 'gas' and lower(v_kitchen.name) in ('cihaur','sukaraja') then
-        raise exception 'GAS tidak tersedia untuk dapur %.', v_kitchen.name;
-      end if;
     elsif v_flow = 'expense' then
       if v_kind <> 'real_ops'
          or v_category <> 'OPS'
@@ -1006,8 +1004,6 @@ end;
 $function$
 ;
 
-
--- Keep Cihaur and Sukaraja locked to the mapped Arutala BRI neutral account.
 CREATE OR REPLACE FUNCTION public.validate_kitchen_account_rule_flow()
  RETURNS trigger
  LANGUAGE plpgsql
