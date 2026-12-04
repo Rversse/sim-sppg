@@ -51,14 +51,14 @@ begin
       raise exception 'Dapur transaksi tidak ditemukan';
     end if;
 
-    if new.category in ('GAS', 'OPS') and not exists (
+    if new.category = 'OPS' and not exists (
       select 1
       from public.kitchen_account_rules kar
       where kar.kitchen_id = new.kitchen_id
         and kar.account_id = new.account_id
         and kar.flow_type = 'neutral'
     ) then
-      raise exception 'Transaksi netral harus memakai rekening yang dimapping netral untuk dapur ini';
+      raise exception 'OPS netral harus memakai rekening yang dimapping netral untuk dapur ini';
     end if;
 
     if new.category = 'LAIN_LAIN' and not exists (
