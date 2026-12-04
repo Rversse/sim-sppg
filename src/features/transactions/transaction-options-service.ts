@@ -40,7 +40,6 @@ type KitchenAccountRuleRow = {
 }
 
 const SUKARAJA_NAME = 'Sukaraja'
-const CIHAUR_NAME = 'Cihaur'
 const TRANSACTION_OPTIONS_CACHE_TTL_MS = 30_000
 
 type CacheEntry<T> = {
@@ -99,12 +98,6 @@ async function withTransactionOptionsCache<T>(
 
 export function clearTransactionOptionsCache(): void {
   transactionOptionsCache.clear()
-}
-
-function isGasExcludedKitchen(name: string | null | undefined): boolean {
-  const normalized = name?.trim().toLowerCase() ?? ''
-  return normalized === SUKARAJA_NAME.toLowerCase() ||
-    normalized === CIHAUR_NAME.toLowerCase()
 }
 
 async function getKitchenName(
@@ -280,11 +273,7 @@ export async function getTransactionAccounts(
 
         if (
           flowType === 'gas' &&
-          (
-            account.name.trim().toLowerCase() !== 'koperasi arutala' ||
-            account.bank.trim().toUpperCase() !== 'BNI' ||
-            account.account_number.replace(/\s+/g, '') !== '1985322260'
-          )
+          account.name.trim().toLowerCase() !== 'koperasi arutala'
         ) {
           continue
         }
@@ -339,11 +328,7 @@ export async function getAvailableTransactionFlows(
 
   const flows: TransactionFlow[] = ['income', 'expense']
 
-  if (!isGasExcludedKitchen(kitchenName)) {
-    flows.push('gas')
-  }
-
-  flows.push('ops_disbursement', 'operational_disbursement')
+  flows.push('gas', 'ops_disbursement', 'operational_disbursement')
 
   return flows
 }
