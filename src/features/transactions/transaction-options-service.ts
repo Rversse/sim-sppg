@@ -39,6 +39,7 @@ type KitchenAccountRuleRow = {
   accounts: TransactionAccount | TransactionAccount[] | null
 }
 
+const SUKARAJA_NAME = 'Sukaraja'
 const TRANSACTION_OPTIONS_CACHE_TTL_MS = 30_000
 
 type CacheEntry<T> = {
