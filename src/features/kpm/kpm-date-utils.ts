@@ -1,7 +1,7 @@
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000
 
 function parseDateAsUtc(value: string | null | undefined): number | null {
-  const match = String(value ?? '').match(/^(\\d{4})-(\\d{2})-(\\d{2})$/)
+  const match = String(value ?? '').match(/^(\d{4})-(\d{2})-(\d{2})$/)
   if (!match) return null
 
   const year = Number(match[1])
