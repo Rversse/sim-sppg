@@ -6,6 +6,7 @@ import { AnimatedSelect } from '@/components/ui/animated-select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { supabase } from '@/lib/supabase'
 import { formatDate, formatDateTime, formatNumber, getTodayLocal } from '@/lib/formatters'
+import { isWeekendOnlyDateRange } from '@/features/kpm/kpm-date-utils'
 
 type KpmDailyRow = {
   kitchen_id: string
@@ -164,6 +165,10 @@ export function KpmHistoryPage() {
   }, [sortedRows])
 
   const useKitchenAccordion = !kitchenId && dateRange.startDate !== dateRange.endDate
+  const weekendOnlyRange = useMemo(() =>
+    isWeekendOnlyDateRange(dateRange.startDate, dateRange.endDate),
+    [dateRange.endDate, dateRange.startDate]
+  )
 
   const resetFiltersAndReload = () => {
     const isDefault = !kitchenId && dateRange.startDate === today && dateRange.endDate === today
@@ -275,8 +280,10 @@ export function KpmHistoryPage() {
                 </tr>
               )) : (
                 <tr>
-                  <td colSpan={5} className="reports-empty">
-                    Tidak ada riwayat KPM pada rentang tanggal ini.
+                  <td colSpan={5} className="reports-empty kpm-history-empty-state">
+                    {weekendOnlyRange
+                      ? <span className="kpm-history-holiday-label">Libur Operasional</span>
+                      : 'Tidak ada riwayat KPM pada rentang tanggal ini.'}
                   </td>
                 </tr>
               )}
