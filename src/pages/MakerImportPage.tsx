@@ -178,13 +178,12 @@ function isKoperasiArutalaBniAccount(account: AccountRef): boolean {
 }
 
 function isOpsHarianArutalaAccount(account: AccountRef, row: MakerImportDraftRow): boolean {
-  // Resolve using the selected kitchen's actual Neutral account mapping.
-  // Keep bank/account identity checks strict, but allow the optional note to be empty.
-  return isKoperasiArutalaBniAccount(account) &&
+  // Resolve only against the selected kitchen's Neutral mapping; the mapped bank
+  // may be BNI or BRI depending on the kitchen.
+  return normalizeMakerText(account.name) === 'koperasi arutala' &&
     normalizeMakerAccountNumber(account.account_number) === normalizeMakerAccountNumber(row.accountNumber) &&
     normalizeMakerText(row.recipientName) === 'koperasi arutala' &&
-    normalizeMakerBank(row.bank) === 'BNI' &&
-    normalizeMakerAccountNumber(row.accountNumber) === normalizeMakerAccountNumber(account.account_number)
+    normalizeMakerBank(row.bank) === normalizeMakerBank(account.bank)
 }
 
 function operationalTargetRoleLabel(role: OperationalAccountRule['target_role']): string {

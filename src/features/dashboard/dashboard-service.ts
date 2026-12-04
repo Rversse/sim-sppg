@@ -318,7 +318,7 @@ export async function getSupplierOptions(
       .select(
         `
         account_id,
-        accounts(
+        accounts!inner(
           id,
           name,
           bank,
@@ -327,6 +327,7 @@ export async function getSupplierOptions(
         `
       )
       .eq('flow_type', 'neutral')
+      .eq('accounts.name', 'KOPERASI ARUTALA')
 
     if (filters.kitchenId) {
       query = query.eq('kitchen_id', filters.kitchenId)
@@ -344,11 +345,7 @@ export async function getSupplierOptions(
         : row.accounts
 
       if (!account) continue
-      if (
-        account.name?.trim().toLowerCase() !== 'koperasi arutala' ||
-        account.bank?.trim().toUpperCase() !== 'BNI' ||
-        account.account_number?.replace(/\s+/g, '') !== '1985322260'
-      ) continue
+      if (account.name?.trim().toLowerCase() !== 'koperasi arutala') continue
 
       options.set(account.id, {
         value: account.id,
@@ -513,16 +510,24 @@ export async function getDashboardTransactionPage(
     } else if (filters.flowType === 'ops_disbursement_real') {
       query = query.eq('flow_type', 'ops_disbursement_real')
     } else if (filters.flowType === 'gas') {
-      const { data: arutalaAccount, error: arutalaError } = await client
-        .from('accounts')
-        .select('id')
-        .eq('name', 'KOPERASI ARUTALA')
-        .eq('bank', 'BNI')
-        .eq('account_number', '1985322260')
-        .maybeSingle()
-      if (arutalaError) throw arutalaError
-      query = arutalaAccount
-        ? query.eq('flow_type', 'neutral').eq('account_id', arutalaAccount.id)
+      let mappedAccountsQuery = client
+        .from('kitchen_account_rules')
+        .select('account_id, accounts!inner(name)')
+        .eq('flow_type', 'neutral')
+        .eq('accounts.name', 'KOPERASI ARUTALA')
+
+      if (filters.kitchenId) {
+        mappedAccountsQuery = mappedAccountsQuery.eq('kitchen_id', filters.kitchenId)
+      }
+
+      const { data: mappedAccounts, error: mappedAccountsError } = await mappedAccountsQuery
+      if (mappedAccountsError) throw mappedAccountsError
+
+      const arutalaAccountIds = [...new Set(
+        (mappedAccounts ?? []).map((rule) => rule.account_id).filter(Boolean)
+      )]
+      query = arutalaAccountIds.length
+        ? query.eq('flow_type', 'neutral').in('account_id', arutalaAccountIds)
         : query.eq('flow_type', 'neutral').eq('account_id', '__no_arutala_account__')
     } else if (filters.flowType === 'expense') {
       query = query.eq('flow_type', 'expense').eq('category', 'Supplier')

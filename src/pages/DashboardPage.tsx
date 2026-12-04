@@ -82,9 +82,7 @@ const FLOW_OPTIONS: { value: DashboardFlow | ''; label: string }[] = [
 
 function isKoperasiArutalaAccount(account: DashboardTransaction['accounts'] | undefined) {
   const value = Array.isArray(account) ? account[0] : account
-  return value?.name?.trim().toLowerCase() === 'koperasi arutala' &&
-    value.bank?.trim().toUpperCase() === 'BNI' &&
-    value.account_number?.replace(/\s+/g, '') === '1985322260'
+  return value?.name?.trim().toLowerCase() === 'koperasi arutala'
 }
 
 function flowLabel(
@@ -143,12 +141,7 @@ function getAvailableFlowsForKitchen(
   kitchenName: string | null | undefined,
   includeOperationalDisbursements = false
 ): DashboardFlow[] {
-  const normalized = kitchenName?.trim().toLowerCase() ?? ''
-  const flows: DashboardFlow[] = ['income', 'expense', 'ops_real']
-
-  if (normalized !== 'sukaraja' && normalized !== 'cihaur') {
-    flows.push('gas')
-  }
+  const flows: DashboardFlow[] = ['income', 'expense', 'ops_real', 'gas']
 
   flows.push('ops_disbursement', 'ops_disbursement_real')
 
