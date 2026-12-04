@@ -158,9 +158,6 @@ button:focus-visible, [role='button']:focus-visible, a:focus-visible { outline: 
   .dashboard-kpi { min-height: 92px; padding: 13px 14px; }
   .dashboard-kpi > strong { font-size: 20px; }
   .reports-table, .bank-account-table, .supplier-table, .kitchen-table, .vehicle-table { font-size: 11px; }
-  .app-mobile-nav { border-top: 1px solid var(--theme-border); background: var(--theme-header-bg); box-shadow: 0 -6px 18px rgb(0 0 0 / 5%); backdrop-filter: blur(12px); }
-  .app-mobile-link { color: var(--theme-text-muted); }
-  .app-mobile-link.is-active { color: var(--theme-primary); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -168,11 +165,6 @@ button:focus-visible, [role='button']:focus-visible, a:focus-visible { outline: 
 
 
 /* Remaining audit fixes: mobile navigation, importer and authentication. */
-.app-mobile-link small,
-.app-mobile-link span {
-  font-size: 11px;
-  font-weight: 500;
-}
 
 .app-action-button {
   min-height: 38px;
@@ -375,11 +367,6 @@ button:focus-visible, [role='button']:focus-visible, a:focus-visible { outline: 
   .modal
 )::before {
   display: none;
-}
-
-.app-mobile-link small {
-  font-size: 11px;
-  line-height: 1.25;
 }
 
 
@@ -1038,7 +1025,6 @@ button:focus-visible, [role='button']:focus-visible, a:focus-visible { outline: 
 
 
 /* Final consistency pass: eliminate micro-type and attention-seeking effects. */
-.app-mobile-link span, .app-mobile-link small { font-size: 11px; font-weight: 500; }
 .app-action-button { min-height: 36px; border-radius: 8px; font-size: 12px; font-weight: 600; letter-spacing: 0; }
 .app-action-button:hover:not(:disabled) { transform: none; box-shadow: none; }
 .dashboard-status-flags span:hover, .dashboard-flow:hover, .dashboard-history-actions button:hover, .dashboard-kpi > .dashboard-kpi-icon:hover { transform: none; filter: none; box-shadow: none; }

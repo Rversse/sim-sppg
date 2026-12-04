@@ -1571,10 +1571,10 @@
 /* KPM incentive reconciliation column */
 .kpm-history-page .kpm-incentive-status { display: inline-block; line-height: 1.45; font-size: 0.78rem; font-weight: 600; }
 .kpm-history-page .kpm-incentive-status strong { display: inline-block; margin-top: 2px; font-weight: 700; }
-.kpm-history-page .kpm-incentive-status.is-match { color: #34d399; }
-.kpm-history-page .kpm-incentive-status.is-under, .kpm-history-page .kpm-incentive-status.is-over { color: #fbbf24; }
-.kpm-history-page .kpm-incentive-status.is-pending { color: #93c5fd; }
-.kpm-history-page .kpm-incentive-status.is-muted { color: #94a3b8; }
+.kpm-history-page .kpm-incentive-status.is-match { color: var(--theme-success); }
+.kpm-history-page .kpm-incentive-status.is-under, .kpm-history-page .kpm-incentive-status.is-over { color: var(--theme-warning); }
+.kpm-history-page .kpm-incentive-status.is-pending { color: var(--theme-primary); }
+.kpm-history-page .kpm-incentive-status.is-muted { color: var(--theme-text-muted); }
 
 
 /* KPM history column proportions: compact kitchen, wider incentive validation. */
@@ -1634,10 +1634,10 @@
   word-break: normal;
   text-align: center;
 }
-.kpm-history-page .kpm-incentive-status.is-match { color: #34d399; }
-.kpm-history-page .kpm-incentive-status.is-pending { color: #93c5fd; }
+.kpm-history-page .kpm-incentive-status.is-match { color: var(--theme-success); }
+.kpm-history-page .kpm-incentive-status.is-pending { color: var(--theme-primary); }
 .kpm-history-page .kpm-incentive-status.is-under,
-.kpm-history-page .kpm-incentive-status.is-over { color: #f87171; }
+.kpm-history-page .kpm-incentive-status.is-over { color: var(--theme-danger); }
 
 
 /* KPM empty state spans the full table width, not only the first column. */

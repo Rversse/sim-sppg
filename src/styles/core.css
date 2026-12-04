@@ -45,58 +45,58 @@
    ========================================================= */
 
 /* =========================================================
-   SIM SPPG — MIDNIGHT SHADOWS DARK THEME
+   SIM SPPG — LIGHT CLEAN THEME
    One canonical palette for the entire application.
    ========================================================= */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --theme-page-bg: #1A1A2E;
-  --theme-surface: #16213E;
-  --theme-surface-soft: #1C2948;
-  --theme-surface-raised: #223454;
+  --theme-page-bg: #F5F6F8;
+  --theme-surface: #FFFFFF;
+  --theme-surface-soft: #F0F2F5;
+  --theme-surface-raised: #FFFFFF;
 
-  --theme-text-primary: #F9F9F9;
-  --theme-text-secondary: #C8D1E1;
-  --theme-text-muted: #9EABC2;
+  --theme-text-primary: #111827;
+  --theme-text-secondary: #374151;
+  --theme-text-muted: #667085;
 
-  --theme-border: rgb(200 215 240 / 13%);
-  --theme-border-strong: rgb(200 215 240 / 24%);
+  --theme-border: rgb(15 23 42 / 10%);
+  --theme-border-strong: rgb(15 23 42 / 18%);
 
-  --theme-primary: #E94560;
-  --theme-primary-hover: #F15B73;
-  --theme-primary-soft: rgb(233 69 96 / 16%);
-  --theme-primary-foreground: #F9F9F9;
+  --theme-primary: #2457D6;
+  --theme-primary-hover: #1B45B0;
+  --theme-primary-soft: rgb(36 87 214 / 10%);
+  --theme-primary-foreground: #FFFFFF;
 
-  --theme-success: #72CDA4;
-  --theme-success-hover: #8AD9B5;
-  --theme-success-soft: rgb(114 205 164 / 15%);
+  --theme-success: #177A4B;
+  --theme-success-hover: #12643D;
+  --theme-success-soft: rgb(23 122 75 / 11%);
 
-  --theme-warning: #F0C96D;
-  --theme-warning-hover: #F6D888;
-  --theme-warning-soft: rgb(240 201 109 / 15%);
+  --theme-warning: #A8660A;
+  --theme-warning-hover: #8C5508;
+  --theme-warning-soft: rgb(168 102 10 / 12%);
 
-  --theme-danger: #E94560;
-  --theme-danger-soft: rgb(233 69 96 / 16%);
-  --theme-danger-foreground: #F9F9F9;
+  --theme-danger: #C6283D;
+  --theme-danger-soft: rgb(198 40 61 / 10%);
+  --theme-danger-foreground: #FFFFFF;
 
-  --theme-focus-ring: 0 0 0 3px rgb(233 69 96 / 30%);
+  --theme-focus-ring: 0 0 0 3px rgb(36 87 214 / 28%);
 
-  --theme-shadow-card: 0 8px 24px rgb(4 10 28 / 22%);
-  --theme-shadow-hover: 0 12px 30px rgb(4 10 28 / 32%);
-  --theme-shadow-modal: 0 28px 72px rgb(0 0 0 / 58%);
+  --theme-shadow-card: 0 1px 2px rgb(15 23 42 / 6%), 0 1px 1px rgb(15 23 42 / 4%);
+  --theme-shadow-hover: 0 8px 24px rgb(15 23 42 / 10%);
+  --theme-shadow-modal: 0 24px 64px rgb(15 23 42 / 24%);
 
-  --theme-sidebar-bg: #171B32;
-  --theme-sidebar-text: #C8D1E1;
-  --theme-sidebar-text-muted: #9EABC2;
-  --theme-sidebar-text-active: #F9F9F9;
-  --theme-sidebar-hover: #202C49;
-  --theme-sidebar-active: #0F3460;
+  --theme-sidebar-bg: #FFFFFF;
+  --theme-sidebar-text: #374151;
+  --theme-sidebar-text-muted: #667085;
+  --theme-sidebar-text-active: #1B45B0;
+  --theme-sidebar-hover: #F0F2F5;
+  --theme-sidebar-active: rgb(36 87 214 / 10%);
 
-  --theme-header-bg: rgb(22 33 62 / 94%);
-  --theme-header-shadow: 0 1px 0 rgb(249 249 249 / 6%);
-  --theme-overlay: rgb(5 9 22 / 72%);
+  --theme-header-bg: rgb(255 255 255 / 92%);
+  --theme-header-shadow: 0 1px 0 rgb(15 23 42 / 8%);
+  --theme-overlay: rgb(15 23 42 / 48%);
 
   --theme-motion-fast: 150ms;
   --theme-motion: 220ms;
@@ -150,7 +150,7 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html.theme-transitioning,
@@ -669,10 +669,6 @@ textarea {
   animation: app-page-in 180ms var(--app-ease) both;
 }
 
-.app-mobile-nav {
-  display: none;
-}
-
 /* =========================================================
    SHELL ANIMATION
    ========================================================= */
@@ -1030,52 +1026,6 @@ textarea:disabled {
 
   .app-main {
     padding: 17px 14px 124px;
-  }
-
-  .app-mobile-nav {
-    position: fixed;
-    right: 10px;
-    bottom: 10px;
-    left: 10px;
-    z-index: 30;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
-    gap: 2px;
-    padding: 6px;
-    border: 1px solid var(--app-border-strong);
-    border-radius: 16px;
-    background: color-mix(in srgb, var(--theme-sidebar-bg) 96%, transparent);
-    box-shadow: var(--theme-shadow-hover);
-    backdrop-filter: blur(12px);
-  }
-
-  .app-mobile-link {
-    display: grid;
-    min-width: 0;
-    place-items: center;
-    gap: 2px;
-    padding: 7px 2px;
-    border-radius: 12px;
-    color: var(--theme-sidebar-text);
-    text-decoration: none;
-  }
-
-  .app-mobile-link.is-active {
-    background: var(--theme-sidebar-active);
-    color: var(--theme-primary);
-  }
-
-  .app-mobile-link span {
-    font-size: 11px;
-    font-weight: 600;
-  }
-
-  .app-mobile-link small {
-    overflow: hidden;
-    max-width: 100%;
-    font-size: 11px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 }
 

@@ -1318,17 +1318,17 @@ section.bank-history-modal {
   padding: 8px 12px;
   box-sizing: border-box;
   overflow: visible;
-  border: 1px solid rgb(255 255 255 / 0.16);
+  border: 1px solid var(--theme-border);
   border-radius: 10px;
-  background: rgb(255 255 255 / 0.045);
+  background: var(--theme-surface-soft);
   transition:
     background 150ms ease,
     border-color 150ms ease;
 }
 
 .bank-history-stat:hover {
-  border-color: color-mix(in srgb, var(--theme-surface) 30%, transparent);
-  background: rgb(255 255 255 / 0.08);
+  border-color: var(--theme-border-strong);
+  background: var(--theme-primary-soft);
 }
 
 /* Lift the active summary card above its siblings so overflow tooltips are visible. */

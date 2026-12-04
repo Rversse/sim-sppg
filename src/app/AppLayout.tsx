@@ -1,7 +1,24 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import appBrandIcon from '../../fav.svg'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { LogOut } from 'lucide-react'
+import {
+  Calculator,
+  CreditCard,
+  ExternalLink,
+  FileBarChart,
+  FileUp,
+  Landmark,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  ShoppingBasket,
+  Store,
+  Truck,
+  UtensilsCrossed,
+  Users,
+  X,
+  type LucideIcon
+} from 'lucide-react'
 import { VehicleExpiryNotification } from '@/components/ui/VehicleExpiryNotification'
 import { preloadPage } from '@/app/lazy-pages'
 import { supabase } from '@/lib/supabase'
@@ -98,6 +115,28 @@ const navigationSections: NavigationSection[] = [
     ]
   }
 ]
+const navIcons: Record<string, LucideIcon> = {
+  '/dashboard': LayoutDashboard,
+  '/master/kitchen': UtensilsCrossed,
+  '/master/disbursement-accounts': CreditCard,
+  '/master/vehicle': Truck,
+  '/master/supplier': Store,
+  '/bank': Landmark,
+  '/maker-import': FileUp,
+  '/reports': FileBarChart,
+  '/salary-calculation': Calculator,
+  '/kpm-report': Users,
+  '/real-import': ShoppingBasket
+}
+const mobileLabels: Record<string, string> = {
+  '/bank': 'Bank',
+  '/maker-import': 'Import'
+}
+const primaryMobilePaths = ['/dashboard', '/bank', '/reports', '/maker-import']
+const externalLinks = [
+  { label: 'Maker-Pencairan', href: 'https://rversse.github.io/maker-pencairan/' },
+  { label: 'Pencairan-Gen', href: 'https://rversse.github.io/catatan-pencairan-gen/' }
+]
 function getPageTitle(pathname: string) {
   return (
     navigationSections
@@ -128,6 +167,13 @@ export function AppLayout() {
   const { success, error } = useToast()
   const { pathname } = useLocation()
   const [collapsedSections, setCollapsedSections] = useState<string[]>([])
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuTriggerRef = useRef<HTMLButtonElement>(null)
+  const menuWasOpenRef = useRef(false)
+  useEffect(() => {
+    if (menuWasOpenRef.current && !menuOpen) menuTriggerRef.current?.focus()
+    menuWasOpenRef.current = menuOpen
+  }, [menuOpen])
   const koperasiRealNavigationItem: NavigationItem = {
     label: 'Belanja Harian Real',
     to: '/real-import',
@@ -145,6 +191,13 @@ export function AppLayout() {
         }))
         .filter((section) => section.items.length > 0)
   const visibleNavigation = visibleSections.flatMap((section) => section.items)
+  const hasOverflow = visibleNavigation.length > 5
+  const mobileNavItems = hasOverflow
+    ? primaryMobilePaths
+        .map((path) => visibleNavigation.find((item) => item.to === path))
+        .filter((item): item is NavigationItem => Boolean(item))
+    : visibleNavigation
+  const overflowActive = hasOverflow && !mobileNavItems.some((item) => item.to === pathname)
   async function handleLogout() {
     const { error: signOutError } = await supabase.auth.signOut()
     if (signOutError) {
@@ -274,27 +327,140 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
-      {user?.role !== 'koperasi' ? <nav className="app-mobile-nav" aria-label="Navigasi mobile">
-        {visibleNavigation.map((item) => {
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              viewTransition
-              onTouchStart={() => preloadPage(item.to)}
-              onMouseEnter={() => preloadPage(item.to)}
-              onFocus={() => preloadPage(item.to)}
-              className={({ isActive }) =>
-                `app-mobile-link${isActive ? ' is-active' : ''}`
-              }
-              aria-label={item.label}
-              title={item.label}
+      {user?.role !== 'koperasi' ? (
+        <>
+          <nav className="app-mobile-nav" aria-label="Navigasi mobile">
+            {mobileNavItems.map((item) => {
+              const Icon = navIcons[item.to] ?? LayoutDashboard
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  viewTransition
+                  onTouchStart={() => preloadPage(item.to)}
+                  onFocus={() => preloadPage(item.to)}
+                  className={({ isActive }) =>
+                    `app-mobile-link${isActive ? ' is-active' : ''}`
+                  }
+                  aria-label={item.label}
+                >
+                  <Icon aria-hidden="true" />
+                  <span>{mobileLabels[item.to] ?? item.label}</span>
+                </NavLink>
+              )
+            })}
+            {hasOverflow ? (
+              <button
+                type="button"
+                className={`app-mobile-link${overflowActive ? ' is-active' : ''}`}
+                aria-haspopup="dialog"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen(true)}
+                ref={menuTriggerRef}
+                aria-controls="app-menu-dialog"
+              >
+                <Menu aria-hidden="true" />
+                <span>Menu</span>
+              </button>
+            ) : null}
+          </nav>
+          {menuOpen ? (
+            <div
+              className="app-menu-sheet"
+              id="app-menu-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu"
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  setMenuOpen(false)
+                  return
+                }
+                if (event.key !== 'Tab') return
+                const focusable = Array.from(
+                  event.currentTarget.querySelectorAll<HTMLElement>(
+                    'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+                  )
+                )
+                if (focusable.length === 0) {
+                  event.preventDefault()
+                  return
+                }
+                const first = focusable[0]
+                const last = focusable[focusable.length - 1]
+                if (event.shiftKey && document.activeElement === first) {
+                  event.preventDefault()
+                  last.focus()
+                } else if (!event.shiftKey && document.activeElement === last) {
+                  event.preventDefault()
+                  first.focus()
+                }
+              }}
             >
-              <small>{item.label}</small>
-            </NavLink>
-          )
-        })}
-      </nav> : null}
+              <button
+                type="button"
+                className="app-menu-backdrop"
+                aria-label="Tutup menu"
+                tabIndex={-1}
+                onClick={() => setMenuOpen(false)}
+              />
+              <div className="app-menu-panel">
+                <div className="app-menu-head">
+                  <strong>Menu</strong>
+                  <button
+                    type="button"
+                    className="app-menu-close"
+                    aria-label="Tutup menu"
+                    autoFocus
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <X aria-hidden="true" />
+                  </button>
+                </div>
+                {visibleSections.map((section) => (
+                  <section className="app-menu-section" key={section.label || 'main'}>
+                    {section.label ? <h2>{section.label}</h2> : null}
+                    {section.items.map((item) => {
+                      const Icon = navIcons[item.to] ?? LayoutDashboard
+                      return (
+                        <NavLink
+                          key={item.to}
+                          to={item.to}
+                          viewTransition
+                          onClick={() => setMenuOpen(false)}
+                          className={({ isActive }) =>
+                            `app-menu-link${isActive ? ' is-active' : ''}`
+                          }
+                        >
+                          <Icon aria-hidden="true" />
+                          <span>{item.label}</span>
+                        </NavLink>
+                      )
+                    })}
+                  </section>
+                ))}
+                {user?.role === 'admin' ? (
+                  <section className="app-menu-section">
+                    <h2>Aplikasi lain</h2>
+                    {externalLinks.map((link) => (
+                      <a
+                        key={link.href}
+                        className="app-menu-link"
+                        href={link.href}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <ExternalLink aria-hidden="true" />
+                        <span>{link.label}</span>
+                      </a>
+                    ))}
+                  </section>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+        </>
+      ) : null}
     </div>
   )
 }

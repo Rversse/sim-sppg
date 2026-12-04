@@ -5,18 +5,18 @@
  */
 
 :root {
-  color-scheme: dark;
-  --theme-inverse-surface: #0F3460;
-  --theme-inverse-text: #1A1A2E;
-  --theme-data-neutral: #F9F9F9;
-  --theme-data-teal: #69D6CF;
-  --theme-data-red: #F08EA0;
-  --theme-data-purple: #B7A7E8;
-  --theme-data-blue: #87B9F0;
-  --theme-data-cyan: #71D6E8;
-  --theme-data-amber: #F0C96D;
-  --theme-data-green: #72CDA4;
-  --theme-data-orange: #D6A5E8;
+  color-scheme: light;
+  --theme-inverse-surface: #111827;
+  --theme-inverse-text: #F9FAFB;
+  --theme-data-neutral: #111827;
+  --theme-data-teal: #0B7A72;
+  --theme-data-red: #C6283D;
+  --theme-data-purple: #6040B5;
+  --theme-data-blue: #2457D6;
+  --theme-data-cyan: #0A7390;
+  --theme-data-amber: #A8660A;
+  --theme-data-green: #177A4B;
+  --theme-data-orange: #9345AE;
 
   --color-background: var(--theme-page-bg);
   --color-foreground: var(--theme-text-primary);

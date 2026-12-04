@@ -455,7 +455,7 @@
 }
 
 .koperasi-real-input-panel.is-ops {
-  border-top: 2px solid color-mix(in srgb, #49cdb9 52%, var(--theme-border));
+  border-top: 2px solid color-mix(in srgb, var(--theme-success) 52%, var(--theme-border));
 }
 
 .koperasi-real-history-panel.is-rab {
@@ -463,7 +463,7 @@
 }
 
 .koperasi-real-history-panel.is-ops {
-  border-top: 2px solid color-mix(in srgb, #49cdb9 52%, var(--theme-border));
+  border-top: 2px solid color-mix(in srgb, var(--theme-success) 52%, var(--theme-border));
 }
 
 .koperasi-real-input-panel .koperasi-real-panel-head,
@@ -596,8 +596,8 @@
 }
 
 .koperasi-real-creator-badge.is-koperasi {
-  border-color: color-mix(in srgb, #49cdb9 30%, var(--theme-border));
-  color: #49cdb9;
+  border-color: color-mix(in srgb, var(--theme-success) 30%, var(--theme-border));
+  color: var(--theme-success);
 }
 
 /* Compact desktop canvas with deliberate tablet and phone breakpoints. */

@@ -149,72 +149,6 @@ canvas {
     display: none !important;
   }
 
-  .app-mobile-nav {
-    position: fixed;
-    z-index: 50;
-    inset: auto 10px max(8px, env(safe-area-inset-bottom, 0px)) 10px;
-    display: flex !important;
-    width: auto;
-    max-width: calc(100vw - 20px);
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 4px;
-    padding: 6px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    border: 1px solid var(--theme-border-strong);
-    border-radius: 16px;
-    background: color-mix(in srgb, var(--theme-sidebar-bg) 97%, transparent);
-    box-shadow: var(--theme-shadow-hover);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    scroll-snap-type: x proximity;
-  }
-
-  .app-mobile-nav::-webkit-scrollbar {
-    display: none;
-    width: 0;
-    height: 0;
-  }
-
-  .app-mobile-link {
-    display: flex;
-    min-width: 64px;
-    min-height: 52px;
-    flex: 0 0 64px;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    padding: 5px 3px;
-    border-radius: 10px;
-    scroll-snap-align: start;
-    touch-action: pan-x;
-  }
-
-  .app-mobile-link svg {
-    display: block;
-    width: 18px;
-    height: 18px;
-    flex: 0 0 18px;
-  }
-
-  .app-mobile-link small {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    overflow: hidden;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1.1;
-    text-align: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
   .app-main {
     width: 100%;
     max-width: 100%;
@@ -654,23 +588,6 @@ canvas {
     padding: 16px 12px calc(94px + env(safe-area-inset-bottom, 0px));
   }
 
-  .app-mobile-nav {
-    right: 8px;
-    left: 8px;
-    gap: 3px;
-    padding: 5px;
-  }
-
-  .app-mobile-link {
-    min-width: 62px;
-    min-height: 50px;
-    flex-basis: 62px;
-  }
-
-  .app-mobile-link small {
-    font-size: 11px;
-  }
-
   .dashboard-page,
   .bank-page,
   .reports-page,
@@ -987,28 +904,6 @@ canvas {
     min-height: 50px;
   }
 
-  .app-mobile-nav {
-    bottom: max(4px, env(safe-area-inset-bottom, 0px));
-    padding: 3px 5px;
-    border-radius: 12px;
-  }
-
-  .app-mobile-link {
-    min-height: 42px;
-    padding-block: 3px;
-    gap: 2px;
-  }
-
-  .app-mobile-link svg {
-    width: 16px;
-    height: 16px;
-    flex-basis: 16px;
-  }
-
-  .app-mobile-link small {
-    font-size: 11px;
-  }
-
   .app-main {
     padding-top: 14px;
     padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px));
@@ -1063,21 +958,6 @@ canvas {
 }
 
 /* Mobile nav: labels wrap to two lines instead of truncating */
-@media (max-width: 960px) {
-  .app-mobile-nav .app-mobile-link {
-    min-width: 76px;
-    flex: 0 0 76px;
-  }
-
-  .app-mobile-nav .app-mobile-link small {
-    overflow: visible;
-    text-align: center;
-    text-overflow: clip;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    line-height: 1.2;
-  }
-}
 
 
 /* Bank workspace: keep controls and history modal inside the effective viewport,
