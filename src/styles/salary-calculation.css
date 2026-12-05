@@ -3,22 +3,21 @@
 .salary-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
 .salary-panel-heading h3{margin:0;font-size:15px;font-weight:600}
 .salary-panel-heading p{margin:5px 0 0;color:var(--text-muted);font-size:13px}
-.salary-rate-row{display:flex;justify-content:flex-end;margin:-3px 0 14px}
-.salary-rate-field{width:min(220px,100%)}
-.salary-filter-grid{display:grid;grid-template-columns:minmax(190px,1.35fr) minmax(260px,1fr) auto;align-items:end;gap:12px}
+.salary-rate-field{width:100%;min-width:0}
+.salary-filter-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.15fr) minmax(180px,.8fr);align-items:end;gap:12px}
 .salary-field{display:grid;gap:7px;min-width:0;color:var(--text-secondary);font-size:12px;font-weight:600}
-.salary-field input,.salary-field select{box-sizing:border-box;width:100%;min-width:0;height:40px;padding:0 11px;border:1px solid var(--border-subtle);border-radius:8px;background:var(--surface-input,var(--surface-card));color:var(--text-primary);font:inherit;font-size:13px}
-.salary-primary-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--theme-primary);border-radius:8px;background:var(--theme-primary);color:var(--theme-primary-foreground);box-shadow:var(--theme-shadow-card);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.salary-field input,.salary-field select{box-sizing:border-box;width:100%;min-width:0;height:var(--form-height,42px);min-height:var(--form-height,42px);padding:var(--app-control-padding-y,6px) var(--app-control-padding-x,8px);border:1px solid var(--border-subtle);border-radius:8px;background:var(--surface-input,var(--surface-card));color:var(--text-primary);font:inherit;font-size:13px}
+.salary-primary-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:var(--app-control-padding-y,6px) var(--app-control-padding-x,8px);border:1px solid var(--theme-primary);border-radius:8px;background:var(--theme-primary);color:var(--theme-primary-foreground);box-shadow:var(--theme-shadow-card);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .salary-primary-button:hover:not(:disabled){background:var(--theme-primary-hover);border-color:var(--theme-primary-hover)}
-.salary-field--date-range .date-range-picker,.salary-field--date-range .date-range-trigger{width:100%;min-width:0;min-height:40px;height:40px}
-.salary-field--date-range .date-range-trigger{box-sizing:border-box;justify-content:flex-start;padding:0 11px;border-color:var(--border-subtle);border-radius:8px;background:var(--surface-input,var(--surface-card));color:var(--text-primary);font:inherit;font-size:13px}
+.salary-field--date-range .date-range-picker,.salary-field--date-range .date-range-trigger{width:100%;min-width:0;min-height:var(--form-height,42px);height:var(--form-height,42px)}
+.salary-field--date-range .date-range-trigger{box-sizing:border-box;justify-content:flex-start;padding:var(--app-control-padding-y,6px) var(--app-control-padding-x,8px);border-color:var(--border-subtle);border-radius:8px;background:var(--surface-input,var(--surface-card));color:var(--text-primary);font:inherit;font-size:13px}
 .salary-field--date-range .date-range-trigger svg{width:15px;height:15px;color:var(--text-muted)}
 .salary-field--date-range .date-range-trigger-text{flex:1;text-align:left}
 .salary-primary-button:disabled,.salary-icon-button:disabled{opacity:.55;cursor:not-allowed}
 .salary-primary-button svg{width:16px;height:16px}
 .salary-allocation-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.salary-percent-input{display:flex;align-items:center;height:40px;border:1px solid var(--border-subtle);border-radius:8px;background:var(--surface-input,var(--surface-card));overflow:hidden}
-.salary-percent-input input{height:100%;border:0;background:transparent;outline:none}
+.salary-percent-input{display:flex;align-items:center;height:var(--form-height,42px);border:1px solid var(--border-subtle);border-radius:8px;background:var(--surface-input,var(--surface-card));overflow:hidden}
+.salary-percent-input input{height:100%;min-height:0;padding:var(--app-control-padding-y,6px) var(--app-control-padding-x,8px);border:0;background:transparent;outline:none}
 .salary-percent-input span{padding:0 12px;color:var(--text-muted)}
 .salary-panel-heading--split{align-items:flex-start}
 .salary-total-valid,.salary-total-invalid{flex:none;font-size:12px;font-weight:600}
@@ -196,7 +195,7 @@
 .salary-primary-button.salary-icon-only-button {
   width: auto;
   min-width: 148px;
-  padding: 0 16px;
+  padding: var(--app-control-padding-y, 6px) var(--app-control-padding-x, 8px);
 }
 
 .salary-allocation-row {
@@ -340,5 +339,72 @@
   .salary-result-row strong {
     grid-column: 1 / -1;
     text-align: left;
+  }
+}
+
+
+/* Perhitungan Insentif parameters share one grid and one control rhythm. */
+.salary-parameter-grid {
+  grid-template-columns:
+    minmax(0, 1.15fr)
+    minmax(0, 1.15fr)
+    minmax(180px, 0.8fr);
+  align-items: end;
+  gap: 12px;
+}
+
+.salary-parameter-grid > .salary-field,
+.salary-parameter-grid > .salary-rate-field {
+  width: 100%;
+  min-width: 0;
+}
+
+.salary-parameter-grid .salary-field--date-range .date-range-picker,
+.salary-parameter-grid .salary-field--date-range .date-range-trigger {
+  min-height: var(--form-height, 42px);
+  height: var(--form-height, 42px);
+}
+
+.salary-parameter-grid .salary-percent-input {
+  height: var(--form-height, 42px);
+}
+
+.salary-parameter-grid .salary-percent-input input {
+  height: 100%;
+  min-height: 0;
+}
+
+.salary-field input,
+.salary-field select,
+.salary-field--date-range .date-range-trigger {
+  padding: var(--app-control-padding-y, 6px) var(--app-control-padding-x, 8px);
+}
+
+.salary-primary-button,
+.salary-icon-button {
+  padding: var(--app-control-padding-y, 6px) var(--app-control-padding-x, 8px);
+}
+
+@media (max-width: 850px) {
+  .salary-parameter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .salary-field--kitchen {
+    grid-column: auto;
+  }
+
+  .salary-field--allocation {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .salary-parameter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .salary-field--allocation {
+    grid-column: auto;
   }
 }

@@ -246,7 +246,7 @@
 .dashboard-filter-grid > .animated-select .animated-select__trigger {
   min-height: 56px;
   height: 56px;
-  padding: 20px 40px 8px 12px;
+  padding: 20px 28px var(--app-control-padding-y, 6px) var(--app-control-padding-x, 8px);
 }
 
 .dashboard-filter-grid > .animated-select .animated-select__label {
@@ -1875,7 +1875,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 0 12px;
+  padding: var(--app-control-padding-y, 6px) var(--app-control-padding-x, 8px);
   border: 1px solid var(--theme-primary);
   border-radius: 10px;
   background: var(--theme-primary);

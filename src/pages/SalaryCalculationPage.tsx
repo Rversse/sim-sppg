@@ -216,8 +216,35 @@ export function SalaryCalculationPage() {
             <p>Pilih dapur dan periode transaksi</p>
           </div>
         </div>
-        <div className="salary-rate-row">
-          <label className="salary-field salary-rate-field" htmlFor="salary-allocation-rate">
+        <div className="salary-filter-grid salary-parameter-grid">
+          <div className="salary-field salary-field--kitchen">
+            <label htmlFor="salary-kitchen">Dapur</label>
+            <select id="salary-kitchen" value={kitchenId} onChange={(event) => {
+              setAllocationLoading(true)
+              allocationDirtyRef.current = false
+              allocationRateDirtyRef.current = false
+              setAllocation({ ...DEFAULT_SALARY_ALLOCATION })
+              setAllocationRate(DEFAULT_SALARY_ALLOCATION_RATE)
+              setKitchenId(event.target.value)
+              setCalculation(null)
+            }} disabled={loading}>
+              <option value="">{loading ? 'Memuat dapur...' : 'Pilih dapur'}</option>
+              {kitchens.map((kitchen) => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
+            </select>
+          </div>
+          <div className="salary-field salary-field--date-range">
+            <label>Tanggal</label>
+            <DateRangePicker
+              value={{ startDate, endDate }}
+              onChange={(range) => {
+                setStartDate(range.startDate)
+                setEndDate(range.endDate)
+                setCalculation(null)
+              }}
+              placeholder="Pilih tanggal"
+            />
+          </div>
+          <label className="salary-field salary-rate-field salary-field--allocation" htmlFor="salary-allocation-rate">
             <span>Alokasi sisa RAB</span>
             <div className="salary-percent-input">
               <input
@@ -237,35 +264,6 @@ export function SalaryCalculationPage() {
               <span>%</span>
             </div>
           </label>
-        </div>
-        <div className="salary-filter-grid">
-          <div className="salary-field salary-field--kitchen">
-            <label htmlFor="salary-kitchen">Dapur</label>
-            <select id="salary-kitchen" value={kitchenId} onChange={(event) => {
-              setAllocationLoading(true)
-              allocationDirtyRef.current = false
-              allocationRateDirtyRef.current = false
-              setAllocation({ ...DEFAULT_SALARY_ALLOCATION })
-              setAllocationRate(DEFAULT_SALARY_ALLOCATION_RATE)
-              setKitchenId(event.target.value)
-              setCalculation(null)
-            }} disabled={loading}>
-              <option value="">{loading ? 'Memuat dapur...' : 'Pilih dapur'}</option>
-              {kitchens.map((kitchen) => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
-            </select>
-          </div>
-          <div className="salary-field salary-field--date-range">
-            <label>Rentang tanggal</label>
-            <DateRangePicker
-              value={{ startDate, endDate }}
-              onChange={(range) => {
-                setStartDate(range.startDate)
-                setEndDate(range.endDate)
-                setCalculation(null)
-              }}
-              placeholder="Pilih rentang tanggal"
-            />
-          </div>
         </div>
       </div>
 
