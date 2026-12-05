@@ -513,7 +513,7 @@
   align-items: start;
   gap: 8px;
 }
-.maker-import-row 
+.maker-import-row { padding: 12px; }
 @media (max-width: 1180px) {
   .maker-import-row-list { grid-template-columns: minmax(0, 1fr); }
 }
@@ -579,7 +579,7 @@
 }
 
 /* Verification rows: compact list layout aligned with Data Rekening. */
-.maker-import-row-list{grid-template-columns:minmax(0,1fr);gap:0;align-items:stretch}
+.maker-import-row-list{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:stretch}
 .maker-import-row{display:grid;gap:7px;padding:10px 4px;border:0;border-bottom:1px solid var(--theme-border);border-left:0;border-radius:0;background:transparent;box-shadow:none}
 .maker-import-row.is-invalid,.maker-import-row.is-valid,.maker-import-row.is-blocked{border-left:0;background:transparent}
 .maker-import-row-head{align-items:center;gap:12px}
@@ -601,17 +601,17 @@
 
 
 /* Final compact verification list: one horizontal field row with a clear card boundary. */
-.maker-import-row-list{align-items:stretch}
-.maker-import-row{padding:10px 12px;border:1px solid var(--theme-border-strong);border-radius:10px;box-shadow:none}
-.maker-import-row.is-valid{border-color:color-mix(in srgb,var(--theme-success) 35%,var(--theme-border));background:var(--theme-surface-soft)}
-.maker-import-row.is-invalid{border-color:color-mix(in srgb,var(--theme-warning) 42%,var(--theme-border));background:var(--theme-surface-soft)}
-.maker-import-row.is-blocked{border-color:color-mix(in srgb,var(--theme-danger) 40%,var(--theme-border));background:color-mix(in srgb,var(--theme-danger) 4%,var(--theme-surface-soft))}
-.maker-import-row-head{min-height:22px}
-.maker-import-row-number{display:inline-grid;place-items:center;min-width:23px;height:21px;margin:0;padding:0 5px;border:1px solid var(--theme-border-strong);border-radius:6px;background:var(--theme-surface);font-weight: 600;letter-spacing:0}
-.maker-import-row h4{margin:0 0 0 7px;font-size:12px}
+.maker-import-row-list{grid-template-columns:minmax(0,1fr);gap:8px;align-items:stretch}
+.maker-import-row{display:grid;gap:7px;padding:10px 12px;border:1px solid var(--theme-border-strong);border-left:3px solid var(--theme-border-strong);border-radius:10px;background:var(--theme-surface-soft);box-shadow:none}
+.maker-import-row.is-valid{border-color:color-mix(in srgb,var(--theme-success) 35%,var(--theme-border));border-left-color:var(--theme-success);background:var(--theme-surface-soft)}
+.maker-import-row.is-invalid{border-color:color-mix(in srgb,var(--theme-warning) 42%,var(--theme-border));border-left-color:var(--theme-warning);background:var(--theme-surface-soft)}
+.maker-import-row.is-blocked{border-color:color-mix(in srgb,var(--theme-danger) 40%,var(--theme-border));border-left-color:var(--theme-danger);background:color-mix(in srgb,var(--theme-danger) 4%,var(--theme-surface-soft))}
+.maker-import-row-head{align-items:center;min-height:22px}
+.maker-import-row-number{display:inline-grid;place-items:center;min-width:23px;height:21px;margin:0;padding:0 5px;border:1px solid var(--theme-border-strong);border-radius:6px;background:var(--theme-surface);color:var(--theme-text-secondary);font-size: 11px;font-weight: 600;letter-spacing:0}
+.maker-import-row h4{display:inline;margin:0 0 0 7px;font-size:12px}
 .maker-import-readonly-kind{font-size: 11px;margin:0 0 2px}
-.maker-import-account-select{grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:8px 10px;padding:6px 8px}
-.maker-import-account-select>span{font-size: 11px}
+.maker-import-account-select{grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:8px 10px;margin:2px 0;padding:6px 8px}
+.maker-import-account-select>span{text-align:left;font-size: 11px}
 .maker-import-account-select select{height:32px}
 .maker-import-fields{grid-template-columns:minmax(0,1.35fr) minmax(70px,.55fr) minmax(0,1.05fr) minmax(0,.72fr) minmax(0,1.25fr);gap:7px 8px}
 .maker-import-fields label{min-width:0}
@@ -619,8 +619,8 @@
 .maker-import-fields input{height:32px;padding-inline:8px;font-size: 11px}
 .maker-import-detail-field{grid-column:auto}
 .maker-import-row-issues{margin-top:2px}
-.maker-import-verify{padding:6px 8px}
-.maker-import-manual-decision{padding:6px}
+.maker-import-verify{margin-top:2px;padding:6px 8px}
+.maker-import-manual-decision{margin:2px 0;padding:6px}
 @media(max-width:900px){.maker-import-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.maker-import-detail-field{grid-column:1/-1}}
 @media(max-width:600px){.maker-import-fields{grid-template-columns:minmax(0,1fr)}.maker-import-detail-field{grid-column:auto}.maker-import-account-select{grid-template-columns:minmax(0,1fr)}}
 
@@ -630,9 +630,15 @@
   width:min(100%,1160px);
   max-width:1160px;
   margin-inline:auto;
+  padding-inline:12px;
+  box-sizing:border-box;
 }
-.maker-import-panel
-.maker-import-row-list
+.maker-import-panel{
+  min-width:0;
+}
+.maker-import-row-list{
+  grid-template-columns:minmax(0,1fr);
+}
 .maker-import-fields{
   grid-template-columns:minmax(0,1.3fr) minmax(68px,.52fr) minmax(0,1.02fr) minmax(0,.72fr) minmax(0,1.15fr);
   gap:8px 8px;
@@ -715,12 +721,14 @@
       minmax(135px, 1.05fr)
       minmax(90px, .72fr)
       minmax(130px, 1fr);
+    align-items: end;
   }
 
   .maker-import-account-select > span {
     font-size: 0;
     white-space: nowrap;
     overflow: visible;
+    align-self: center;
   }
 
   .maker-import-account-select > span::before {
@@ -788,6 +796,7 @@
 
 /* Final field sizing and alignment for Maker verification rows. */
 .maker-import-fields {
+  display: grid;
   grid-template-columns:
     minmax(155px, 1.25fr)  /* recipient: slightly wider */
     minmax(72px, .58fr)    /* bank: compact */
@@ -829,13 +838,23 @@
 }
 @media (max-width: 660px) {
   .maker-import-fields { grid-template-columns: minmax(0, 1fr); }
-  .maker-import-detail-field 
+  .maker-import-detail-field { grid-column: auto; }
 }
 
 /* Shared desktop row layout for EVERY parsed transaction type.
    The mapping label/select and five editable fields are direct grid items. */
 @media (min-width: 901px) {
-  .maker-import-row 
+  .maker-import-row {
+    grid-template-columns:
+      minmax(76px, .62fr)
+      minmax(150px, 1.12fr)
+      minmax(155px, 1.28fr)
+      minmax(54px, .42fr)
+      minmax(105px, .88fr)
+      minmax(95px, .82fr)
+      minmax(165px, 1.38fr);
+    align-items: end;
+  }
 
   /* Critical: don't create a nested grid here; flatten both wrappers so
      every transaction kind uses the same seven-column row. */
@@ -949,10 +968,15 @@
       minmax(120px, .95fr)
       minmax(105px, .85fr)
       minmax(180px, 1.5fr);
+    align-items: end;
+    column-gap: 8px;
+    row-gap: 5px;
   }
 
   .maker-import-row .maker-import-account-select,
-  .maker-import-row .maker-import-fields 
+  .maker-import-row .maker-import-fields {
+    display: contents;
+  }
 
   .maker-import-row .maker-import-mapping-spacer {
     grid-column: span 2;
@@ -962,8 +986,13 @@
 
   .maker-import-row .maker-import-account-select > span {
     align-self: center;
+    min-width: 0;
+    white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    font-size: 11px;
+    line-height: 1.2;
+    transform: none;
     pointer-events: none;
   }
 
@@ -973,7 +1002,10 @@
     font-weight: 600;
   }
 
-  .maker-import-row .maker-import-fields > label 
+  .maker-import-row .maker-import-fields > label {
+    min-width: 0;
+    align-self: end;
+  }
 
   .maker-import-row .maker-import-fields > label > span {
     display: flex;
@@ -992,7 +1024,13 @@
 
   .maker-import-row .maker-import-account-select select,
   .maker-import-row .maker-import-fields > label > input,
-  .maker-import-row .maker-import-fields > label > select 
+  .maker-import-row .maker-import-fields > label > select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    text-align: center;
+    text-align-last: center;
+  }
 
 
   .maker-import-row .maker-import-field-spacer {
@@ -1008,6 +1046,7 @@
   width: min(100% - 32px, 1120px) !important;
   max-width: 1120px !important;
   margin-inline: auto !important;
+  box-sizing: border-box;
 }
 .maker-import-row {
   display: grid !important;
@@ -1114,8 +1153,17 @@
 /* Maker verification: consistent compact horizontal layout for every card. */
 .maker-import-page {
   width: min(calc(100% - 32px), 1120px) !important;
+  max-width: 1120px !important;
+  margin-inline: auto !important;
+  box-sizing: border-box;
 }
-.maker-import-row 
+.maker-import-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 8px !important;
+  align-items: stretch !important;
+  padding: 12px 12px !important;
+}
 .maker-import-row .maker-import-row-head,
 .maker-import-row .maker-import-row-issues,
 .maker-import-row .maker-import-verify,
@@ -1123,7 +1171,14 @@
   grid-column: 1 / -1;
 }
 .maker-import-row .maker-import-readonly-kind {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
   gap: 12px !important;
+  min-width: 0;
+  margin: 0 !important;
   white-space: nowrap !important;
 }
 .maker-import-row .maker-import-readonly-kind > span {
@@ -1131,11 +1186,22 @@
   min-width: 0;
 }
 .maker-import-row .maker-import-account-select {
+  display: inline-flex !important;
   flex: 0 1 360px !important;
   width: min(360px, 42%) !important;
+  min-width: 180px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
 }
-.maker-import-row .maker-import-account-select > span 
-.maker-import-row .maker-import-account-select select 
+.maker-import-row .maker-import-account-select > span { display: none !important; }
+.maker-import-row .maker-import-account-select select {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 34px !important;
+  box-sizing: border-box;
+}
 .maker-import-row .maker-import-fields,
 .maker-import-row .maker-import-fields > label {
   display: grid;
@@ -1144,14 +1210,34 @@
   min-width: 0;
   align-self: end;
 }
-.maker-import-row .maker-import-fields > label > span 
+.maker-import-row .maker-import-fields > label > span {
+  display: flex !important;
+  min-height: 22px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis;
+  line-height: 1.15 !important;
+  font-size: 11px !important;
+}
 .maker-import-row .maker-import-fields > label > input,
-.maker-import-row .maker-import-fields > label > select 
+.maker-import-row .maker-import-fields > label > select {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 34px !important;
+  box-sizing: border-box;
+  text-align: center !important;
+  text-align-last: center !important;
+}
 @media (max-width: 900px) {
   .maker-import-page {
     width: min(calc(100% - 20px), 100%) !important;
+    max-width: 100% !important;
   }
   .maker-import-row .maker-import-readonly-kind {
+    flex-wrap: wrap !important;
     white-space: normal !important;
   }
   .maker-import-row .maker-import-account-select {
@@ -1159,13 +1245,20 @@
     flex: 1 1 240px !important;
   }
   .maker-import-row .maker-import-fields,
-  .maker-import-row .maker-import-detail-field 
+  .maker-import-row .maker-import-detail-field { grid-column: 1 / -1; }
 }
 @media (max-width: 600px) {
   .maker-import-row .maker-import-fields,
-  .maker-import-row .maker-import-detail-field 
-  .maker-import-row .maker-import-readonly-kind 
-  .maker-import-row .maker-import-account-select 
+  .maker-import-row .maker-import-detail-field { grid-column: auto; }
+  .maker-import-row .maker-import-readonly-kind {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+  }
+  .maker-import-row .maker-import-account-select {
+    width: 100% !important;
+    min-width: 0 !important;
+    flex-basis: auto !important;
+  }
 }
 
 
