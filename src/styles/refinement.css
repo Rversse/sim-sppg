@@ -25,12 +25,7 @@
 /* Functional surfaces: consistent edges, restrained hover, no gratuitous glow. */
 .dashboard-filter-card,
 .dashboard-panel,
-.dashboard-kpi,
-.payment-card,
-.kitchen-card,
-.supplier-card,
-.vehicle-card,
-.disbursement-account-card {
+.dashboard-kpi {
   box-shadow: var(--theme-shadow-card);
 }
 
