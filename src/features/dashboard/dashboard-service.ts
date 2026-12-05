@@ -118,6 +118,11 @@ const SUPPLIER_NAMES = [
   'Babinsa'
 ] as const
 
+function hasAccountSupplierFilter(filters: DashboardFilters): boolean {
+  return Boolean(filters.supplierFilter) &&
+    (!filters.flowType || filters.flowType === 'income')
+}
+
 export async function getDashboardSummary(
   filters: DashboardFilters,
   client: SupabaseClient = supabase
@@ -146,9 +151,10 @@ export async function getDashboardSummary(
   if (error) throw error
 
   const shouldLoadOpsDisbursementTotals =
-    !filters.flowType ||
-    filters.flowType === 'ops_disbursement' ||
-    filters.flowType === 'ops_disbursement_real'
+    !hasAccountSupplierFilter(filters) &&
+    (!filters.flowType ||
+      filters.flowType === 'ops_disbursement' ||
+      filters.flowType === 'ops_disbursement_real')
   const opsDisbursementTotals = shouldLoadOpsDisbursementTotals
     ? await getOpsDisbursementTotals(filters, client)
     : { disbursement: 0, real: 0 }
@@ -210,6 +216,8 @@ export async function getDashboardRABBalance(
   filters: DashboardFilters,
   client: SupabaseClient = supabase
 ): Promise<number> {
+  if (hasAccountSupplierFilter(filters)) return 0
+
   const { data, error } = await client.rpc('get_dashboard_summary', {
     start_date: filters.startDate,
     end_date: filters.endDate,
@@ -234,6 +242,8 @@ export async function getDashboardOPSBalance(
   filters: DashboardFilters,
   client: SupabaseClient = supabase
 ): Promise<number> {
+  if (hasAccountSupplierFilter(filters)) return 0
+
   const { data, error } = await client.rpc('get_dashboard_summary', {
     start_date: filters.startDate,
     end_date: filters.endDate,

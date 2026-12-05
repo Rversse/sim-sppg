@@ -1,15 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import {
-  BadgePercent,
-  Building2,
-  Droplets,
   Pencil,
-  Settings2,
   Trash2,
-  X,
-  Users,
-  WalletCards
+  X
 } from 'lucide-react'
 
 import { supabase } from '@/lib/supabase'
@@ -688,27 +682,48 @@ export function DashboardPage() {
     (kitchen) => kitchen.id === filters.kitchenId
   )
 
-  const showAllSummaryGroups = !filters.flowType || filters.flowType === 'operational_disbursement'
+  const selectedSupplierAccountLabel =
+    supplierOptions.find((option) => option.value === filters.supplierFilter)?.label ?? ''
+  const selectedSupplierAccountName = selectedSupplierAccountLabel
+    .split(' - ')[0]
+    .trim()
+    .toLocaleLowerCase('id-ID')
+  const isArutalaSupplierSelected =
+    selectedSupplierAccountName === 'koperasi arutala'
+
+  // The dashboard Supplier filter represents an account only for
+  // "Semua transaksi" and "RAB - Pencairan". For Pencairan Insentif,
+  // the same control is a Jenis Operasional filter, not a supplier filter.
+  const hasAccountSupplierFilter =
+    Boolean(filters.supplierFilter) &&
+    (!filters.flowType || filters.flowType === 'income')
+  const supplierFilterOnAllTransactions =
+    !filters.flowType && hasAccountSupplierFilter
+
+  const showAllSummaryGroups =
+    (!filters.flowType && !hasAccountSupplierFilter) ||
+    filters.flowType === 'operational_disbursement'
   const showRabSummaryGroup =
-    showAllSummaryGroups || filters.flowType === 'income' || filters.flowType === 'expense'
+    showAllSummaryGroups ||
+    filters.flowType === 'income' ||
+    filters.flowType === 'expense' ||
+    supplierFilterOnAllTransactions
   const showArutalaSummaryGroup =
-    showAllSummaryGroups || filters.flowType === 'gas' || filters.flowType === 'ops_real'
-  const showOpsDisbursementSummaryGroup =
-    showAllSummaryGroups || filters.flowType === 'ops_disbursement' || filters.flowType === 'ops_disbursement_real'
-  const isSukarajaFilterKitchen =
-    selectedFilterKitchen?.name?.includes('Sukaraja') ?? false
-
-  const supplierLockedToArutala =
-    filters.flowType === 'expense' &&
-    Boolean(filters.kitchenId) &&
-    !isSukarajaFilterKitchen
-
-  const supplierDisabled =
+    showAllSummaryGroups ||
     filters.flowType === 'gas' ||
     filters.flowType === 'ops_real' ||
+    (supplierFilterOnAllTransactions && isArutalaSupplierSelected)
+  const showOpsDisbursementSummaryGroup =
+    showAllSummaryGroups ||
     filters.flowType === 'ops_disbursement' ||
-    filters.flowType === 'ops_disbursement_real' ||
-    supplierLockedToArutala
+    filters.flowType === 'ops_disbursement_real'
+  const showFullRabSummaryRows = !hasAccountSupplierFilter
+  const showFullArutalaSummaryRows = !hasAccountSupplierFilter
+
+  const supplierDisabled =
+    Boolean(filters.flowType) &&
+    filters.flowType !== 'income' &&
+    filters.flowType !== 'operational_disbursement'
 
   const supplierFilterLabel =
     filters.flowType === 'income'
@@ -721,30 +736,18 @@ export function DashboardPage() {
             ? 'Tujuan Ops'
             : filters.flowType === 'ops_disbursement_real'
               ? 'Realisasi OPS'
-            : filters.flowType === 'operational_disbursement'
+              : filters.flowType === 'operational_disbursement'
                 ? 'Jenis Operasional'
                 : 'Supplier - Rekening'
 
-  const operationalDestination = getMappedOperationalDestination(
-    selectedFilterKitchen?.name
-  )
-
   const supplierPlaceholder =
-    filters.flowType === 'gas'
-      ? 'KOPERASI ARUTALA'
-      : filters.flowType === 'ops_disbursement'
-        ? (operationalDestination ?? 'Akuntan + Dapur')
-        : filters.flowType === 'ops_disbursement_real'
-          ? 'Tanpa rekening / supplier'
-        : filters.flowType === 'operational_disbursement'
-            ? 'Semua jenis operasional'
-          : supplierDisabled
-            ? 'Koperasi Arutala'
-            : filters.flowType === 'expense' && isSukarajaFilterKitchen
-              ? 'Semua supplier'
-              : filters.flowType === 'income'
-                ? 'Semua rekening'
-                : 'Semua supplier - rekening'
+    filters.flowType === 'operational_disbursement'
+      ? 'Semua jenis operasional'
+      : filters.flowType === 'income'
+        ? 'Semua rekening'
+        : supplierDisabled
+          ? 'Hanya tersedia untuk RAB - Pencairan'
+          : 'Semua supplier - rekening'
 
   const selectedFormKitchen = kitchens.find(
     (kitchen) => kitchen.id === formKitchenId
@@ -1604,20 +1607,13 @@ export function DashboardPage() {
       value: '',
       label: supplierPlaceholder
     },
-    ...supplierOptions
-      .filter(
-        (option) =>
-          !supplierLockedToArutala || option.value === 'Koperasi Arutala'
-      )
-      .map((option) => ({
-        value: option.value,
-        label: option.label
-      }))
+    ...supplierOptions.map((option) => ({
+      value: option.value,
+      label: option.label
+    }))
   ]
 
-  const supplierFilterValue = supplierLockedToArutala
-    ? 'Koperasi Arutala'
-    : filters.supplierFilter
+  const supplierFilterValue = filters.supplierFilter
 
   return (
     <div className="dashboard-page">
@@ -1695,14 +1691,18 @@ export function DashboardPage() {
                   <span>RAB - Pencairan</span>
                   {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.income)}</strong>}
                 </div>
-                <div className="dashboard-summary-row">
-                  <span>RAB - Real</span>
-                  {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.expense)}</strong>}
-                </div>
-                <div className={`dashboard-summary-row dashboard-summary-row-balance ${rabBalance > 0 ? 'is-positive' : rabBalance < 0 ? 'is-negative' : 'is-zero'}`}>
-                  <span>Sisa RAB</span>
-                  {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(rabBalance)}</strong>}
-                </div>
+                {showFullRabSummaryRows ? (
+                  <>
+                    <div className="dashboard-summary-row">
+                      <span>RAB - Real</span>
+                      {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.expense)}</strong>}
+                    </div>
+                    <div className={`dashboard-summary-row dashboard-summary-row-balance ${rabBalance > 0 ? 'is-positive' : rabBalance < 0 ? 'is-negative' : 'is-zero'}`}>
+                      <span>Sisa RAB</span>
+                      {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(rabBalance)}</strong>}
+                    </div>
+                  </>
+                ) : null}
               </>
             ) : null}
 
@@ -1713,14 +1713,18 @@ export function DashboardPage() {
                   <span>OPS - Arutala</span>
                   {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.gas)}</strong>}
                 </div>
-                <div className="dashboard-summary-row">
-                  <span>OPS - Arutala Real</span>
-                  {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.opsReal)}</strong>}
-                </div>
-                <div className={`dashboard-summary-row dashboard-summary-row-balance ${opsBalance > 0 ? 'is-positive' : opsBalance < 0 ? 'is-negative' : 'is-zero'}`}>
-                  <span>Sisa OPS - Arutala</span>
-                  {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(opsBalance)}</strong>}
-                </div>
+                {showFullArutalaSummaryRows ? (
+                  <>
+                    <div className="dashboard-summary-row">
+                      <span>OPS - Arutala Real</span>
+                      {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.opsReal)}</strong>}
+                    </div>
+                    <div className={`dashboard-summary-row dashboard-summary-row-balance ${opsBalance > 0 ? 'is-positive' : opsBalance < 0 ? 'is-negative' : 'is-zero'}`}>
+                      <span>Sisa OPS - Arutala</span>
+                      {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(opsBalance)}</strong>}
+                    </div>
+                  </>
+                ) : null}
               </>
             ) : null}
 
@@ -1803,8 +1807,9 @@ export function DashboardPage() {
                                 aria-label="RAB - Pencairan"
                                 data-tooltip="RAB - Pencairan"
                                 tabIndex={0}
+                                role="img"
                               >
-                                <WalletCards aria-hidden="true" />
+                                
                               </span>
                             ) : null}
                             {row.expense ? (
@@ -1813,8 +1818,9 @@ export function DashboardPage() {
                                 aria-label="RAB - Real"
                                 data-tooltip="RAB - Real"
                                 tabIndex={0}
+                                role="img"
                               >
-                                <WalletCards aria-hidden="true" />
+                                
                               </span>
                             ) : null}
                             {row.opsReal ? (
@@ -1823,8 +1829,9 @@ export function DashboardPage() {
                                 aria-label="OPS - Arutala Real"
                                 data-tooltip="OPS - Arutala Real"
                                 tabIndex={0}
+                                role="img"
                               >
-                                <Droplets aria-hidden="true" />
+                                
                               </span>
                             ) : null}
                             {row.gas ? (
@@ -1833,8 +1840,9 @@ export function DashboardPage() {
                                 aria-label="OPS - Arutala"
                                 data-tooltip="OPS - Arutala"
                                 tabIndex={0}
+                                role="img"
                               >
-                                <Droplets aria-hidden="true" />
+                                
                               </span>
                             ) : null}
                             {row.operational ? (
@@ -1843,8 +1851,9 @@ export function DashboardPage() {
                                 aria-label="OPS - Pencairan"
                                 data-tooltip="OPS - Pencairan"
                                 tabIndex={0}
+                                role="img"
                               >
-                                <Settings2 aria-hidden="true" />
+                                
                               </span>
                             ) : null}
                             {row.opsDisbursementReal ? (
@@ -1853,8 +1862,9 @@ export function DashboardPage() {
                                 aria-label="OPS - Pencairan Real"
                                 data-tooltip="OPS - Pencairan Real"
                                 tabIndex={0}
+                                role="img"
                               >
-                                <Settings2 aria-hidden="true" />
+                                
                               </span>
                             ) : null}
                             {row.relawanSalary ? (
@@ -1863,8 +1873,9 @@ export function DashboardPage() {
                                 aria-label="Gaji Relawan"
                                 data-tooltip="Gaji Relawan"
                                 tabIndex={0}
+                                role="img"
                               >
-                                <Users aria-hidden="true" />
+                                
                               </span>
                             ) : null}
                             {row.picIncentive ? (
@@ -1873,8 +1884,9 @@ export function DashboardPage() {
                                 aria-label="Insentif PIC"
                                 data-tooltip="Insentif PIC"
                                 tabIndex={0}
+                                role="img"
                               >
-                                <BadgePercent aria-hidden="true" />
+                                
                               </span>
                             ) : null}
                             {row.sppgRent ? (
@@ -1883,8 +1895,9 @@ export function DashboardPage() {
                                 aria-label="Insentif Fasilitas SPPG"
                                 data-tooltip="Insentif Fasilitas SPPG"
                                 tabIndex={0}
+                                role="img"
                               >
-                                <Building2 aria-hidden="true" />
+                                
                               </span>
                             ) : null}
 
