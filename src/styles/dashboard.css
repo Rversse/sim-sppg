@@ -2859,13 +2859,21 @@
   align-items: center;
   justify-content: center;
   padding: 0 12px;
+  border: 1px solid var(--theme-primary);
+  border-radius: 10px;
+  background: var(--theme-primary);
+  color: var(--theme-primary-foreground);
+  box-shadow: var(--theme-shadow-card);
+  font-size: 12px;
+  font-weight: var(--ui-weight-strong);
+  line-height: 1;
   white-space: nowrap;
 }
-
-@container dashboard-filter (max-width: 900px) {
-  .dashboard-filter-grid > .dashboard-transaction-action {
-    display: none;
-  }
+.dashboard-filter-actions > .dashboard-transaction-action:focus-visible {
+  border-color: var(--theme-primary);
+  background: var(--theme-primary);
+  box-shadow: var(--theme-focus-ring);
+  outline: none;
 }
 
 @container dashboard-filter (max-width: 600px) {
