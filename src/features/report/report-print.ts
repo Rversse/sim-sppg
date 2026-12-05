@@ -68,7 +68,7 @@ async function printReport(mode: ReportPrintMode = 'default') {
 
   reportClone
     .querySelectorAll(
-      '.reports-filter-panel, .reports-detail-list, .reports-detail, button'
+      '.reports-filter-panel, .reports-detail, button'
     )
     .forEach((element) => element.remove())
 
@@ -445,10 +445,6 @@ async function printReport(mode: ReportPrintMode = 'default') {
       margin-bottom: 14px !important;
     }
 
-    .reports-summary-grid.reports-summary-single {
-      grid-template-columns: 1fr !important;
-    }
-
     .reports-summary-grid.reports-summary-belanja {
       display: grid !important;
       grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
@@ -576,26 +572,6 @@ async function printReport(mode: ReportPrintMode = 'default') {
       white-space: nowrap;
       text-overflow: clip;
       letter-spacing: 0;
-    }
-
-    .reports-summary-overall .reports-summary-card:nth-child(1) > span,
-    .reports-summary-overall .reports-summary-card:nth-child(1) > strong {
-      color: #0F766E !important;
-    }
-
-    .reports-summary-overall .reports-summary-card:nth-child(2) > span,
-    .reports-summary-overall .reports-summary-card:nth-child(2) > strong {
-      color: #5B6B8C !important;
-    }
-
-    .reports-summary-overall .reports-summary-card:nth-child(3) > span,
-    .reports-summary-overall .reports-summary-card:nth-child(3) > strong {
-      color: #A16207 !important;
-    }
-
-    .reports-summary-overall .reports-summary-card:nth-child(4) > span,
-    .reports-summary-overall .reports-summary-card:nth-child(4) > strong {
-      color: #8f520a !important;
     }
 
     .reports-summary-card > small {
