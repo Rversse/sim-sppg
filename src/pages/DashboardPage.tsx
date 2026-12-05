@@ -701,8 +701,11 @@ export function DashboardPage() {
     !filters.flowType && hasAccountSupplierFilter
 
   const showAllSummaryGroups =
+    !filters.flowType && !hasAccountSupplierFilter
+  const showSppgRentSummary =
     (!filters.flowType && !hasAccountSupplierFilter) ||
-    filters.flowType === 'operational_disbursement'
+    (filters.flowType === 'operational_disbursement' &&
+      (!filters.supplierFilter || filters.supplierFilter === 'sppg_rent'))
   const showRabSummaryGroup =
     showAllSummaryGroups ||
     filters.flowType === 'income' ||
@@ -1742,6 +1745,18 @@ export function DashboardPage() {
                 <div className={`dashboard-summary-row dashboard-summary-row-balance ${summary.opsDisbursementRemaining > 0 ? 'is-positive' : summary.opsDisbursementRemaining < 0 ? 'is-negative' : 'is-zero'}`}>
                   <span>Sisa OPS - Pencairan</span>
                   {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.opsDisbursementRemaining)}</strong>}
+                </div>
+              </>
+            ) : null}
+
+            {showSppgRentSummary ? (
+              <>
+                {(showRabSummaryGroup || showArutalaSummaryGroup || showOpsDisbursementSummaryGroup) ? (
+                  <div className="dashboard-summary-divider" aria-hidden="true" />
+                ) : null}
+                <div className="dashboard-summary-row">
+                  <span>Insentif SPPG</span>
+                  {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.sppgRent)}</strong>}
                 </div>
               </>
             ) : null}
