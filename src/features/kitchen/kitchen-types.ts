@@ -19,4 +19,3 @@ export type KitchenInput = {
   is_active: boolean
 }
 
-export type KitchenWithVehicles = Kitchen
