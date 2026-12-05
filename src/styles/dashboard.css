@@ -642,37 +642,34 @@
   min-width: 0;
   max-width: 100%;
   justify-content: flex-end;
-  gap: 4px 8px;
+  gap: 4px 6px;
+  align-items: center;
 }
 
 .dashboard-status-flags span {
-  display: grid;
-  width: 24px;
-  height: 24px;
-  min-width: 24px;
-  place-items: center;
+  position: relative;
+  display: block;
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  min-width: 8px;
   border: 0;
-  border-radius: 0;
-  background: transparent;
+  border-radius: 50%;
+  background: currentColor;
   color: var(--theme-text-muted);
   font-size: 0;
-  font-weight: var(--ui-weight-strong);
-  line-height: 1;
+  line-height: 0;
+  cursor: help;
+  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 16%, transparent);
   transition:
     color var(--theme-motion-fast) ease,
-    transform var(--theme-motion-fast) var(--theme-ease),
-    filter var(--theme-motion-fast) ease;
-}
-
-.dashboard-status-flags span svg {
-  width: 20px;
-  height: 20px;
-  stroke-width: 1.5;
+    box-shadow var(--theme-motion-fast) ease,
+    transform var(--theme-motion-fast) var(--theme-ease);
 }
 
 .dashboard-status-flags span.is-done {
   border: 0;
-  background: transparent;
+  background: currentColor;
 }
 
 /* Five primary flows use distinct active hues; Real variants are deliberately muted. */
@@ -1995,14 +1992,6 @@
   color: var(--theme-data-amber);
 }
 
-.dashboard-status-flags span[aria-label='Gaji Relawan']::after {
-  content: 'Gaji Relawan';
-}
-
-.dashboard-status-flags span[aria-label='Insentif PIC']::after {
-  content: 'Insentif PIC';
-}
-
 .dashboard-status-flags .status-flag-sppg-rent {
   color: var(--flow-inactive);
 }
@@ -2011,20 +2000,12 @@
   color: var(--theme-data-amber);
 }
 
-.dashboard-status-flags span[aria-label='Insentif Fasilitas SPPG']::after {
-  content: 'Insentif Fasilitas SPPG';
-}
-
 .dashboard-status-flags .status-flag-vehicle-rent {
   color: var(--flow-inactive);
 }
 
 .dashboard-status-flags .status-flag-vehicle-rent.is-done {
   color: var(--theme-data-amber);
-}
-
-.dashboard-status-flags span[aria-label='Sewa Kendaraan']::after {
-  content: 'Sewa Kendaraan';
 }
 
 
