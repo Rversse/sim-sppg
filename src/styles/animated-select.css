@@ -24,7 +24,7 @@
   height: 48px;
   align-items: flex-end;
   gap: 8px;
-  padding: 20px 32px 8px 12px;
+  padding: 20px 28px var(--app-control-padding-y, 6px) var(--app-control-padding-x, 8px);
   border: 1px solid var(--theme-border-strong);
   border-radius: var(--app-control-radius);
   outline: 0;
@@ -55,8 +55,8 @@
 .animated-select__label {
   position: absolute;
   top: 7px;
-  left: 12px;
-  max-width: calc(100% - 42px);
+  left: var(--app-control-padding-x, 8px);
+  max-width: calc(100% - 36px);
   overflow: hidden;
   color: var(--theme-text-muted);
   font-size: var(--ui-text-xs);
@@ -90,7 +90,7 @@
 .animated-select__chevron {
   position: absolute;
   top: 50%;
-  right: 11px;
+  right: var(--app-control-padding-x, 8px);
   width: 15px;
   height: 15px;
   color: var(--theme-text-muted);
