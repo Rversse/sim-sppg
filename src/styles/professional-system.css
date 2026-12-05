@@ -1020,12 +1020,12 @@ button:focus-visible, [role='button']:focus-visible, a:focus-visible { outline: 
 .app-action-button:hover:not(:disabled) { transform: none; box-shadow: none; }
 .dashboard-status-flags span:hover, .dashboard-flow:hover, .dashboard-history-actions button:hover, .dashboard-kpi > .dashboard-kpi-icon:hover { transform: none; filter: none; box-shadow: none; }
 
-.maker-import-hero { }
-.maker-import-source-panel { }
+.maker-import-hero 
+.maker-import-source-panel 
 .maker-import-eyebrow, .maker-import-panel-head > div > span, .maker-import-row-number, .maker-import-readonly-kind, .maker-import-account-select > span, .maker-import-fields label > span, .maker-import-batch-grid label > span, .maker-import-row-issues p, .maker-import-row-status { font-size: 11px; font-weight: 500; letter-spacing: 0; }
 .maker-import-hero h2 { font-size: 20px; }
 .maker-import-panel-head h3, .maker-import-row h4 { font-weight: 600; letter-spacing: 0; }
-.maker-import-panel-head p, .maker-import-source-footer > span { }
+.maker-import-panel-head p, .maker-import-source-footer > span 
 .maker-import-account-select select, .maker-import-fields input, .maker-import-fields select, .maker-import-batch-grid input, .maker-import-batch-grid select { min-height: 36px; font-size: 12px; }
 .maker-import-primary, .maker-import-secondary { min-height: 36px; border-radius: 8px; }
 
@@ -1033,21 +1033,21 @@ button:focus-visible, [role='button']:focus-visible, a:focus-visible { outline: 
 .real-import-row-fields input, .real-import-row-fields select { min-height: 36px; font-size: 12px; }
 .real-import-row-head h4 { font-size: 13px; font-weight: 600; }
 
-.login-page { }
+.login-page 
 .login-page::before, .login-page::after, .login-card::before, .login-card::after { display: none; animation: none; }
-.login-card { }
+.login-card 
 .login-brand-mark { border-radius: 10px; background: var(--theme-primary-soft); }
-.login-brand-mark:hover { }
-.login-header h1 { }
-.login-pin-field label { }
+.login-brand-mark:hover 
+.login-header h1 
+.login-pin-field label 
 .login-pin-input { letter-spacing: .18em; }
-.login-pin-input:focus { }
-.login-pin-hint, .login-status, .login-error { }
+.login-pin-input:focus 
+.login-pin-hint, .login-status, .login-error 
 
-.vehicle-notification-badge { }
-.vehicle-notification-button:hover { }
+.vehicle-notification-badge 
+.vehicle-notification-button:hover 
 .vehicle-notification-item { transition: background-color var(--theme-motion-fast) ease; }
-.vehicle-notification-item:hover { }
+.vehicle-notification-item:hover 
 
 @media (prefers-reduced-motion: reduce) {
   .vehicle-notification-badge, .login-card, .login-brand-mark { animation: none !important; transition: none !important; }

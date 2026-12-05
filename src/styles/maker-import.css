@@ -513,7 +513,7 @@
   align-items: start;
   gap: 8px;
 }
-.maker-import-row { }
+.maker-import-row 
 @media (max-width: 1180px) {
   .maker-import-row-list { grid-template-columns: minmax(0, 1fr); }
 }
@@ -631,10 +631,8 @@
   max-width:1160px;
   margin-inline:auto;
 }
-.maker-import-panel{
-}
-.maker-import-row-list{
-}
+.maker-import-panel
+.maker-import-row-list
 .maker-import-fields{
   grid-template-columns:minmax(0,1.3fr) minmax(68px,.52fr) minmax(0,1.02fr) minmax(0,.72fr) minmax(0,1.15fr);
   gap:8px 8px;
@@ -831,14 +829,13 @@
 }
 @media (max-width: 660px) {
   .maker-import-fields { grid-template-columns: minmax(0, 1fr); }
-  .maker-import-detail-field { }
+  .maker-import-detail-field 
 }
 
 /* Shared desktop row layout for EVERY parsed transaction type.
    The mapping label/select and five editable fields are direct grid items. */
 @media (min-width: 901px) {
-  .maker-import-row {
-  }
+  .maker-import-row 
 
   /* Critical: don't create a nested grid here; flatten both wrappers so
      every transaction kind uses the same seven-column row. */
@@ -955,8 +952,7 @@
   }
 
   .maker-import-row .maker-import-account-select,
-  .maker-import-row .maker-import-fields {
-  }
+  .maker-import-row .maker-import-fields 
 
   .maker-import-row .maker-import-mapping-spacer {
     grid-column: span 2;
@@ -977,8 +973,7 @@
     font-weight: 600;
   }
 
-  .maker-import-row .maker-import-fields > label {
-  }
+  .maker-import-row .maker-import-fields > label 
 
   .maker-import-row .maker-import-fields > label > span {
     display: flex;
@@ -997,8 +992,7 @@
 
   .maker-import-row .maker-import-account-select select,
   .maker-import-row .maker-import-fields > label > input,
-  .maker-import-row .maker-import-fields > label > select {
-  }
+  .maker-import-row .maker-import-fields > label > select 
 
 
   .maker-import-row .maker-import-field-spacer {
@@ -1121,8 +1115,7 @@
 .maker-import-page {
   width: min(calc(100% - 32px), 1120px) !important;
 }
-.maker-import-row {
-}
+.maker-import-row 
 .maker-import-row .maker-import-row-head,
 .maker-import-row .maker-import-row-issues,
 .maker-import-row .maker-import-verify,
@@ -1141,9 +1134,8 @@
   flex: 0 1 360px !important;
   width: min(360px, 42%) !important;
 }
-.maker-import-row .maker-import-account-select > span { }
-.maker-import-row .maker-import-account-select select {
-}
+.maker-import-row .maker-import-account-select > span 
+.maker-import-row .maker-import-account-select select 
 .maker-import-row .maker-import-fields,
 .maker-import-row .maker-import-fields > label {
   display: grid;
@@ -1152,11 +1144,9 @@
   min-width: 0;
   align-self: end;
 }
-.maker-import-row .maker-import-fields > label > span {
-}
+.maker-import-row .maker-import-fields > label > span 
 .maker-import-row .maker-import-fields > label > input,
-.maker-import-row .maker-import-fields > label > select {
-}
+.maker-import-row .maker-import-fields > label > select 
 @media (max-width: 900px) {
   .maker-import-page {
     width: min(calc(100% - 20px), 100%) !important;
@@ -1169,15 +1159,13 @@
     flex: 1 1 240px !important;
   }
   .maker-import-row .maker-import-fields,
-  .maker-import-row .maker-import-detail-field { }
+  .maker-import-row .maker-import-detail-field 
 }
 @media (max-width: 600px) {
   .maker-import-row .maker-import-fields,
-  .maker-import-row .maker-import-detail-field { }
-  .maker-import-row .maker-import-readonly-kind {
-  }
-  .maker-import-row .maker-import-account-select {
-  }
+  .maker-import-row .maker-import-detail-field 
+  .maker-import-row .maker-import-readonly-kind 
+  .maker-import-row .maker-import-account-select 
 }
 
 

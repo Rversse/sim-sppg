@@ -705,8 +705,7 @@
 }
 
 
-.reports-overall-belanja-block .reports-table-overall thead th {
-}
+.reports-overall-belanja-block .reports-table-overall thead th 
 
 .reports-table thead th {
   color: var(--theme-text-primary);
@@ -1631,8 +1630,8 @@
   word-break: normal;
   text-align: center;
 }
-.kpm-history-page .kpm-incentive-status.is-match { }
-.kpm-history-page .kpm-incentive-status.is-pending { }
+.kpm-history-page .kpm-incentive-status.is-match 
+.kpm-history-page .kpm-incentive-status.is-pending 
 .kpm-history-page .kpm-incentive-status.is-under,
 .kpm-history-page .kpm-incentive-status.is-over { color: var(--theme-danger); }
 
