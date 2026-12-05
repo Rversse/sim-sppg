@@ -396,7 +396,7 @@ export function DisbursementAccountsPage() {
   if (!canView) return <div className="app-access-denied">Akses ditolak.</div>
 
   return (
-    <main className="disbursement-accounts-page">
+    <main className="disbursement-accounts-page app-page--small">
       <section className="disbursement-toolbar-grid" aria-label="Pengaturan dapur">
         <label className="disbursement-kitchen-picker">
           <span>Dapur</span>
