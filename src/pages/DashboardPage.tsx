@@ -723,7 +723,7 @@ export function DashboardPage() {
 
   const supplierPlaceholder =
     filters.flowType === 'gas'
-      ? 'KOPERASI ARUTALA BNI'
+      ? 'KOPERASI ARUTALA'
       : filters.flowType === 'ops_disbursement'
         ? (operationalDestination ?? 'Akuntan + Dapur')
         : filters.flowType === 'ops_disbursement_real'
