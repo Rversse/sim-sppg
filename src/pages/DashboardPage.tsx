@@ -687,6 +687,14 @@ export function DashboardPage() {
   const selectedFilterKitchen = kitchens.find(
     (kitchen) => kitchen.id === filters.kitchenId
   )
+
+  const showAllSummaryGroups = !filters.flowType || filters.flowType === 'operational_disbursement'
+  const showRabSummaryGroup =
+    showAllSummaryGroups || filters.flowType === 'income' || filters.flowType === 'expense'
+  const showArutalaSummaryGroup =
+    showAllSummaryGroups || filters.flowType === 'gas' || filters.flowType === 'ops_real'
+  const showOpsDisbursementSummaryGroup =
+    showAllSummaryGroups || filters.flowType === 'ops_disbursement' || filters.flowType === 'ops_disbursement_real'
   const isSukarajaFilterKitchen =
     selectedFilterKitchen?.name?.includes('Sukaraja') ?? false
 
@@ -1681,48 +1689,58 @@ export function DashboardPage() {
           </div>
   
           <div className="dashboard-summary-list">
-            <div className="dashboard-summary-row">
-              <span>RAB - Pencairan</span>
-              {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.income)}</strong>}
-            </div>
-            <div className="dashboard-summary-row">
-              <span>RAB - Real</span>
-              {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.expense)}</strong>}
-            </div>
-            <div className={`dashboard-summary-row dashboard-summary-row-balance ${rabBalance > 0 ? 'is-positive' : rabBalance < 0 ? 'is-negative' : 'is-zero'}`}>
-              <span>Sisa RAB</span>
-              {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(rabBalance)}</strong>}
-            </div>
-  
-            <div className="dashboard-summary-divider" aria-hidden="true" />
-  
-            <div className="dashboard-summary-row">
-              <span>OPS - Arutala</span>
-              {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.gas)}</strong>}
-            </div>
-            <div className="dashboard-summary-row">
-              <span>OPS - Arutala Real</span>
-              {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.opsReal)}</strong>}
-            </div>
-            <div className={`dashboard-summary-row dashboard-summary-row-balance ${opsBalance > 0 ? 'is-positive' : opsBalance < 0 ? 'is-negative' : 'is-zero'}`}>
-              <span>Sisa OPS - Arutala</span>
-              {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(opsBalance)}</strong>}
-            </div>
-  
-            <div className="dashboard-summary-divider" aria-hidden="true" />
-  
-            <div className="dashboard-summary-row">
-              <span>OPS - Pencairan</span>
-              {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.operationalDisbursement)}</strong>}
-            </div>
-            <div className="dashboard-summary-row">
-              <span>OPS - Pencairan Real</span>
-              {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.opsDisbursementReal)}</strong>}
-            </div>
-            <div className={`dashboard-summary-row dashboard-summary-row-balance ${summary.opsDisbursementRemaining > 0 ? 'is-positive' : summary.opsDisbursementRemaining < 0 ? 'is-negative' : 'is-zero'}`}>
-              <span>Sisa OPS - Pencairan</span>
-              {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.opsDisbursementRemaining)}</strong>}
-            </div>
+            {showRabSummaryGroup ? (
+              <>
+                <div className="dashboard-summary-row">
+                  <span>RAB - Pencairan</span>
+                  {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.income)}</strong>}
+                </div>
+                <div className="dashboard-summary-row">
+                  <span>RAB - Real</span>
+                  {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.expense)}</strong>}
+                </div>
+                <div className={`dashboard-summary-row dashboard-summary-row-balance ${rabBalance > 0 ? 'is-positive' : rabBalance < 0 ? 'is-negative' : 'is-zero'}`}>
+                  <span>Sisa RAB</span>
+                  {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(rabBalance)}</strong>}
+                </div>
+              </>
+            ) : null}
+
+            {showArutalaSummaryGroup ? (
+              <>
+                {showRabSummaryGroup ? <div className="dashboard-summary-divider" aria-hidden="true" /> : null}
+                <div className="dashboard-summary-row">
+                  <span>OPS - Arutala</span>
+                  {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.gas)}</strong>}
+                </div>
+                <div className="dashboard-summary-row">
+                  <span>OPS - Arutala Real</span>
+                  {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.opsReal)}</strong>}
+                </div>
+                <div className={`dashboard-summary-row dashboard-summary-row-balance ${opsBalance > 0 ? 'is-positive' : opsBalance < 0 ? 'is-negative' : 'is-zero'}`}>
+                  <span>Sisa OPS - Arutala</span>
+                  {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(opsBalance)}</strong>}
+                </div>
+              </>
+            ) : null}
+
+            {showOpsDisbursementSummaryGroup ? (
+              <>
+                {(showRabSummaryGroup || showArutalaSummaryGroup) ? <div className="dashboard-summary-divider" aria-hidden="true" /> : null}
+                <div className="dashboard-summary-row">
+                  <span>OPS - Pencairan</span>
+                  {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.operationalDisbursement)}</strong>}
+                </div>
+                <div className="dashboard-summary-row">
+                  <span>OPS - Pencairan Real</span>
+                  {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.opsDisbursementReal)}</strong>}
+                </div>
+                <div className={`dashboard-summary-row dashboard-summary-row-balance ${summary.opsDisbursementRemaining > 0 ? 'is-positive' : summary.opsDisbursementRemaining < 0 ? 'is-negative' : 'is-zero'}`}>
+                  <span>Sisa OPS - Pencairan</span>
+                  {loading ? <Skeleton className="dashboard-summary-skeleton" /> : <strong>{formatCurrency(summary.opsDisbursementRemaining)}</strong>}
+                </div>
+              </>
+            ) : null}
           </div>
         </article>
           
