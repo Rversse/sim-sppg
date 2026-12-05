@@ -2699,3 +2699,50 @@
   height: 100%;
   min-height: 0;
 }
+
+
+/* Desktop Dashboard layout:
+   Status Pencairan | Ringkasan | Filter
+                                  Riwayat Transaksi */
+@media (min-width: 1101px) {
+  .dashboard-layout-grid {
+    grid-template-columns:
+      minmax(280px, 0.95fr)
+      minmax(220px, 0.8fr)
+      minmax(0, 2.25fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "status summary filter"
+      "status . history";
+    align-items: stretch;
+  }
+
+  .dashboard-layout-grid .dashboard-status-panel {
+    grid-area: status;
+    align-self: stretch;
+    height: auto;
+    min-height: 0;
+  }
+
+  .dashboard-layout-grid .dashboard-summary-panel {
+    grid-area: summary;
+    align-self: start;
+    height: fit-content;
+  }
+
+  .dashboard-layout-grid .dashboard-filter-card {
+    grid-area: filter;
+    align-self: start;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dashboard-layout-grid .dashboard-history-panel {
+    grid-area: history;
+    align-self: stretch;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    min-height: 0;
+  }
+}
