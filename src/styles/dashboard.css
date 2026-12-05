@@ -2879,3 +2879,43 @@
     padding-inline: 10px;
   }
 }
+
+
+/* Final responsive filter grid: the transaction action now lives in the heading. */
+.dashboard-filter-grid {
+  grid-template-columns:
+    minmax(190px, 1.25fr)
+    repeat(3, minmax(0, 1fr));
+}
+
+.dashboard-filter-grid.is-operational {
+  grid-template-columns:
+    minmax(190px, 1.25fr)
+    repeat(2, minmax(0, 1fr));
+}
+
+.dashboard-filter-actions > .dashboard-reset {
+  min-height: 34px;
+}
+
+@container dashboard-filter (max-width: 600px) {
+  .dashboard-filter-grid,
+  .dashboard-filter-grid.is-operational {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-filter-grid > .dashboard-date-range-field {
+    grid-column: 1 / -1;
+  }
+}
+
+@container dashboard-filter (max-width: 420px) {
+  .dashboard-filter-grid,
+  .dashboard-filter-grid.is-operational {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-filter-grid > .dashboard-date-range-field {
+    grid-column: auto;
+  }
+}
