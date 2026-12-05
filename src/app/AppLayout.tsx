@@ -102,10 +102,10 @@ const navigationSections: NavigationSection[] = [
         pageTitle: 'Laporan'
       },
       {
-        label: 'Perhitungan Gaji',
+        label: 'Perhitungan Insentif',
         to: '/salary-calculation',
         permission: 'salary-calculation.view',
-        pageTitle: 'Perhitungan Gaji'
+        pageTitle: 'Perhitungan Insentif'
       },
       {
         label: 'KPM',
