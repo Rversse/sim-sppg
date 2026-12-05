@@ -343,32 +343,6 @@
   background: color-mix(in srgb, var(--theme-danger) 12%, var(--theme-surface));
   color: var(--theme-danger);
 }
-.maker-import-original {
-  overflow-wrap: anywhere;
-  margin: 8px 0 12px;
-  padding: 8px 8px;
-  border: 1px dashed var(--theme-border-strong);
-  border-radius: 8px;
-  color: var(--theme-text-secondary);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11px;
-  line-height: 1.5;
-}
-.maker-import-original strong { color: var(--theme-text); font-family: inherit; }
-.maker-import-excluded-reason {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 0 0 12px;
-  padding: 8px;
-  border: 1px solid color-mix(in srgb, var(--theme-danger) 38%, var(--theme-border));
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--theme-danger) 7%, var(--theme-surface));
-  color: var(--theme-danger);
-  font-size: 11px;
-  line-height: 1.5;
-}
-.maker-import-excluded-reason svg { flex: 0 0 14px; width: 14px; height: 14px; margin-top: 1px; }
 .maker-import-readonly-kind {
   margin: 0 0 8px;
   color: var(--theme-text-secondary);
@@ -978,12 +952,6 @@
     display: contents;
   }
 
-  .maker-import-row .maker-import-mapping-spacer {
-    grid-column: span 2;
-    min-width: 0;
-    min-height: 1px;
-  }
-
   .maker-import-row .maker-import-account-select > span {
     align-self: center;
     min-width: 0;
@@ -1033,11 +1001,6 @@
   }
 
 
-  .maker-import-row .maker-import-field-spacer {
-    display: block;
-    min-width: 0;
-    min-height: 1px;
-  }
 }
 
 
@@ -1391,21 +1354,6 @@
   font-size: 12px;
   font-weight: 600;
   text-overflow: ellipsis;
-}
-.maker-import-audit-row-number {
-  flex: 0 0 auto;
-  color: var(--theme-text-secondary);
-  font-size: 10px;
-}
-.maker-import-audit-status {
-  flex: 0 0 auto;
-  padding: 4px 8px;
-  border: 1px solid color-mix(in srgb, var(--theme-warning) 36%, var(--theme-border));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--theme-warning) 8%, var(--theme-surface));
-  color: var(--theme-warning);
-  font-size: 10px;
-  font-weight: 600;
 }
 .maker-import-audit-source {
   overflow-x: auto;
