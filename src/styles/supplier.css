@@ -68,11 +68,7 @@
    ========================================================= */
 
 .supplier-toolbar {
-  position: relative;
-  display: flex;
   min-width: 0;
-  align-items: center;
-  gap: 8px;
   padding: 0;
 }
 
@@ -125,7 +121,6 @@
   box-shadow: none;
   font-size: 11px;
   font-weight: var(--ui-weight-strong);
-  white-space: nowrap;
 }
 
 .supplier-toolbar-action {
@@ -620,7 +615,6 @@
 
 .supplier-table th {
   background: var(--theme-surface-soft);
-  color: var(--theme-text-secondary);
 }
 
 .supplier-table td {
@@ -638,10 +632,7 @@
   background: var(--theme-surface-soft);
 }
 
-.supplier-account-count-button {
-  background: var(--theme-primary-soft);
-  color: var(--theme-primary);
-}
+.supplier-account-count-button 
 
 .supplier-account-count-button:hover {
   background: color-mix(
@@ -670,16 +661,11 @@
 
 .supplier-account-readonly-meta {
   border-color: var(--theme-border);
-  color: var(--theme-text-secondary);
 }
 
-.supplier-account-readonly-meta strong {
-  color: var(--theme-text-primary);
-}
+.supplier-account-readonly-meta strong 
 
-.supplier-account-modal.is-readonly .supplier-account-card {
-  background: var(--theme-surface-raised);
-}
+.supplier-account-modal.is-readonly .supplier-account-card 
 
 @media (max-width: 480px) {
   .supplier-table {
@@ -822,21 +808,7 @@
 
 .supplier-count,
 .vehicle-count,
-.kitchen-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  padding: 0 12px;
-  border: 1px solid var(--theme-border);
-  background: var(--theme-surface-soft);
-  color: var(--theme-text-secondary);
-  box-shadow: none;
-  font-size: 11px;
-  font-weight: var(--ui-weight-strong);
-  line-height: 1;
-  white-space: nowrap;
-}
+.kitchen-count 
 
 .supplier-toolbar-action,
 .vehicle-toolbar-action,
@@ -866,11 +838,8 @@
    ========================================================= */
 
 .supplier-modal-actions {
-  display: flex;
   align-self: end;
   align-items: flex-end;
-  justify-content: flex-end;
-  gap: 8px;
   min-height: 40px;
 }
 
@@ -904,6 +873,5 @@
   .supplier-modal-actions .app-action-button {
     min-height: 38px;
     height: 38px;
-    width: 100%;
   }
 }

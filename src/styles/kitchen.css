@@ -60,12 +60,7 @@
    ========================================================= */
 
 .kitchen-toolbar {
-  position: relative;
-  display: flex;
   min-width: 0;
-  align-items: center;
-  gap: 8px;
-  padding: 0;
 }
 
 .kitchen-input {
@@ -117,7 +112,6 @@
   box-shadow: none;
   font-size: 11px;
   font-weight: var(--ui-weight-strong);
-  white-space: nowrap;
 }
 
 .kitchen-toolbar-action {
@@ -504,7 +498,6 @@
   }
 
   .kitchen-toolbar {
-    align-items: stretch;
     flex-direction: column;
     gap: 8px;
   }
@@ -597,49 +590,32 @@
    Single-theme overrides kept with each page.
    ========================================================= */
 
-.kitchen-panel {
-  background: var(--theme-surface);
-}
+.kitchen-panel 
 
-.kitchen-table th {
-  background: var(--theme-surface-soft);
-  color: var(--theme-text-secondary);
-}
+.kitchen-table th 
 
 .kitchen-table td {
   background: var(--theme-surface);
   border-color: var(--theme-border);
-  color: var(--theme-text-secondary);
 }
 
-.kitchen-table tbody strong {
-  color: var(--theme-text-primary);
-}
+.kitchen-table tbody strong 
 
 .kitchen-count {
   background: var(--theme-surface-soft);
 }
 
 .kitchen-field input,
-.kitchen-field select {
-  background: var(--theme-surface-raised);
-  color: var(--theme-text-primary);
-}
+.kitchen-field select 
 
 .kitchen-field input:disabled,
-.kitchen-field select:disabled {
-  background: var(--theme-surface-soft);
-}
+.kitchen-field select:disabled 
 
 .kitchen-badge-active {
-  background: var(--theme-success-soft);
   color: var(--theme-success);
 }
 
-.kitchen-badge-off {
-  background: var(--theme-danger-soft);
-  color: var(--theme-danger);
-}
+.kitchen-badge-off 
 
 /* =========================================================
    KITCHEN MODAL ACTION SIZE
@@ -786,21 +762,7 @@
 
 .supplier-count,
 .vehicle-count,
-.kitchen-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  padding: 0 12px;
-  border: 1px solid var(--theme-border);
-  background: var(--theme-surface-soft);
-  color: var(--theme-text-secondary);
-  box-shadow: none;
-  font-size: 11px;
-  font-weight: var(--ui-weight-strong);
-  line-height: 1;
-  white-space: nowrap;
-}
+.kitchen-count 
 
 .supplier-toolbar-action,
 .vehicle-toolbar-action,

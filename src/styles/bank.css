@@ -1991,20 +1991,11 @@ section.bank-history-modal {
   border-radius: 10px;
 }
 
-.bank-account-search {
-  display: flex;
-  align-items: center;
-}
+.bank-account-search 
 
-.bank-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
+.bank-count 
 
 .bank-period-label {
-  display: inline-flex;
-  align-items: center;
   justify-content: center;
 }
 
