@@ -2,6 +2,8 @@
 :root {
   --form-height: 42px;
   --form-radius: 10px;
+  --form-control-padding-y: var(--app-control-padding-y, 6px);
+  --form-control-padding-x: var(--app-control-padding-x, 8px);
   --form-border: var(--theme-border-strong, #34486C);
   --form-bg: var(--theme-surface-raised, #223454);
   --form-text: var(--theme-text-primary, #F9F9F9);
@@ -17,7 +19,9 @@
   font:inherit; transition:border-color var(--form-speed),background-color var(--form-speed),box-shadow var(--form-speed);
 }
 :where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select:not([multiple]):not([size])) {
-  min-height:var(--form-height); padding:0 12px; line-height:1.35;
+  min-height:var(--form-height);
+  padding:var(--form-control-padding-y) var(--form-control-padding-x);
+  line-height:1.35;
 }
 :where(textarea) { min-height:104px; padding:10px 12px; line-height:1.5; resize:vertical; }
 :where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea)::placeholder { color:var(--form-muted); opacity:.82; }
@@ -48,7 +52,7 @@ input[type=file]::file-selector-button { min-height:34px; margin:3px 10px 3px 0;
 .animated-select__trigger:hover:not(:disabled),.animated-select.is-open .animated-select__trigger { border-color:var(--form-focus); }
 .animated-select__trigger:focus-visible { outline:0; border-color:var(--form-focus); box-shadow:var(--form-ring); }
 .animated-select__menu { box-sizing:border-box; max-width:min(360px,calc(100vw - 24px)); max-height:min(320px,calc(100dvh - 120px)); overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; border:1px solid var(--form-border); border-radius:12px; background:var(--form-bg); box-shadow:0 14px 38px rgb(0 0 0 / .16),0 2px 8px rgb(0 0 0 / .06); z-index:80; }
-.animated-select__option { min-height:40px; padding:9px 12px; color:var(--form-text); text-align:left; overflow-wrap:anywhere; }
+.animated-select__option { min-height:40px; padding:var(--form-control-padding-y) var(--form-control-padding-x); color:var(--form-text); text-align:left; overflow-wrap:anywhere; }
 .animated-select__option.is-active,.animated-select__option:hover:not(:disabled) { background:color-mix(in srgb,var(--form-focus) 9%,var(--form-bg)); }
 .animated-select__option.is-selected { color:var(--form-focus); font-weight:600; }
 
