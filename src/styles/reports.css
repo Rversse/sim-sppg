@@ -1535,9 +1535,9 @@
 
 /* KPM history: compact centered layout and consistent cell alignment. */
 .kpm-history-page .reports-section {
-  width: 60%;
-  max-width: 60%;
-  margin-inline: auto;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
 }
 
 .kpm-history-page .kpm-history-table th,
