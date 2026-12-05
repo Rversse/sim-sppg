@@ -154,6 +154,9 @@ async function printReport(mode: ReportPrintMode = 'default') {
       })
       sourceTable.replaceChildren(head, body)
       sourceTable.classList.add('reports-table-print-summary')
+      if (!showKpmColumn) {
+        sourceTable.classList.add('reports-table-print-summary--without-kpm')
+      }
     }
 
     summaryCards.forEach((card) => {
@@ -649,6 +652,17 @@ async function printReport(mode: ReportPrintMode = 'default') {
     .reports-table-print-summary td:nth-child(5) { width: 18% !important; }
     .reports-table-print-summary th:nth-child(6),
     .reports-table-print-summary td:nth-child(6) { width: 22% !important; }
+
+    .reports-table-print-summary--without-kpm th:nth-child(1),
+    .reports-table-print-summary--without-kpm td:nth-child(1) { width: 18% !important; }
+    .reports-table-print-summary--without-kpm th:nth-child(2),
+    .reports-table-print-summary--without-kpm td:nth-child(2) { width: 18% !important; }
+    .reports-table-print-summary--without-kpm th:nth-child(3),
+    .reports-table-print-summary--without-kpm td:nth-child(3) { width: 20% !important; }
+    .reports-table-print-summary--without-kpm th:nth-child(4),
+    .reports-table-print-summary--without-kpm td:nth-child(4) { width: 22% !important; }
+    .reports-table-print-summary--without-kpm th:nth-child(5),
+    .reports-table-print-summary--without-kpm td:nth-child(5) { width: 22% !important; }
     .reports-table-print-summary th { white-space: normal !important; }
 
     .reports-table-overall th:nth-child(1),
