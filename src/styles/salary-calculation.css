@@ -195,7 +195,7 @@
 .salary-primary-button.salary-icon-only-button {
   width: auto;
   min-width: 148px;
-  padding: 0 16px;
+  padding: var(--app-control-padding-y, 6px) var(--app-control-padding-x, 8px);
 }
 
 .salary-allocation-row {
