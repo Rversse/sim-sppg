@@ -1063,7 +1063,6 @@ canvas {
   section.bank-history-modal {
     width: min(100%, calc(100vw - 24px));
     max-width: calc(100vw - 24px);
-    height: auto;
     max-height: calc(100dvh - 24px);
   }
 
@@ -1076,8 +1075,6 @@ canvas {
 
 @media (max-width: 600px) {
   .bank-account-search {
-    width: 100%;
-    flex: 1 1 100%;
   }
 
   .bank-history-modal-header {
