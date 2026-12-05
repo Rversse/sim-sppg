@@ -317,57 +317,6 @@ function createOverallDetailSheet(
   styleBody(worksheet)
 }
 
-function createIncomeDetailSheet(
-  workbook: ExcelJS.Workbook,
-  report: IncomeReport
-) {
-  const worksheet = workbook.addWorksheet('Detail Harian')
-
-  setupWorksheet(worksheet)
-
-  worksheet.addRow(['Supplier - Rekening', 'Owner', 'Bank', 'Tanggal', 'Total'])
-
-  styleHeader(worksheet.getRow(1))
-
-  const dates = new Set<string>()
-
-  for (const row of report.rows) {
-    for (const date of Object.keys(row.dates)) {
-      dates.add(date)
-    }
-  }
-
-  const sortedDates = [...dates].sort()
-
-  for (const row of report.rows) {
-    for (const date of sortedDates) {
-      const amount = row.dates[date] ?? 0
-
-      if (amount === 0) {
-        continue
-      }
-
-      worksheet.addRow([
-        row.supplierName,
-        row.ownerName,
-        row.bank,
-        date,
-        amount
-      ])
-    }
-  }
-
-  setCurrencyColumns(worksheet, [5])
-  setColumnWidths(worksheet, {
-    1: 30,
-    2: 28,
-    3: 32,
-    4: 16,
-    5: 20
-  })
-  styleBody(worksheet)
-}
-
 function createSupplierDetailSheet(
   workbook: ExcelJS.Workbook,
   report: SupplierReport
@@ -543,33 +492,6 @@ function createOverallSummarySheet(
   styleBody(worksheet)
 }
 
-function createIncomeSummarySheet(
-  workbook: ExcelJS.Workbook,
-  report: IncomeReport
-) {
-  const worksheet = workbook.addWorksheet('Rekap Pemasukan')
-
-  setupWorksheet(worksheet)
-  worksheet.addRow(['Supplier - Rekening', 'Owner', 'Bank', 'Total'])
-  styleHeader(worksheet.getRow(1))
-
-  for (const row of report.rows) {
-    worksheet.addRow([row.supplierName, row.ownerName, row.bank, row.total])
-  }
-
-  const totalRow = worksheet.addRow(['GRAND TOTAL', '', '', report.grandTotal])
-
-  styleTotalRow(totalRow)
-  setCurrencyColumns(worksheet, [4])
-  setColumnWidths(worksheet, {
-    1: 30,
-    2: 28,
-    3: 32,
-    4: 20
-  })
-  styleBody(worksheet)
-}
-
 function createPencairanSheet(
   workbook: ExcelJS.Workbook,
   report: IncomeReport,
@@ -714,24 +636,6 @@ export async function exportOverallReport(
   createOverallDetailSheet(workbook, report)
 
   const filename = `laporan-keseluruhan-${formatDateForFilename(
-    startDate
-  )}-${formatDateForFilename(endDate)}.xlsx`
-
-  await downloadWorkbook(workbook, filename)
-}
-
-export async function exportIncomeReport(
-  report: IncomeReport,
-  startDate: string,
-  endDate: string
-) {
-  const { default: ExcelJSRuntime } = await loadExcelJS()
-  const workbook = createWorkbook(ExcelJSRuntime)
-
-  createIncomeSummarySheet(workbook, report)
-  createIncomeDetailSheet(workbook, report)
-
-  const filename = `rekap-pemasukan-${formatDateForFilename(
     startDate
   )}-${formatDateForFilename(endDate)}.xlsx`
 
