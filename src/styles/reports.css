@@ -1664,3 +1664,11 @@
   font-weight: var(--ui-weight-strong);
   letter-spacing: 0;
 }
+
+
+/* Use neutral borders for the three overall report summary cards. */
+@media screen {
+  .reports-summary-grid.reports-summary-belanja .reports-summary-card--total {
+    border-left: 1px solid var(--app-border);
+  }
+}
