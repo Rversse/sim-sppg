@@ -327,7 +327,6 @@ async function printReport(mode: ReportPrintMode = 'default') {
      * filter, tombol, dan rincian tidak dibawa ke hasil print.
      */
     .reports-filter-panel,
-    .reports-detail-list,
     .reports-detail,
     button {
       display: none !important;
