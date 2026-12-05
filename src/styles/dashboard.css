@@ -2710,17 +2710,19 @@
       minmax(280px, 0.95fr)
       minmax(220px, 0.8fr)
       minmax(0, 2.25fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
     grid-template-areas:
       "status summary filter"
-      "status . history";
-    align-items: stretch;
+      ". . history";
+    column-gap: 12px;
+    row-gap: 12px;
+    align-items: start;
   }
 
   .dashboard-layout-grid .dashboard-status-panel {
     grid-area: status;
-    align-self: stretch;
-    height: auto;
+    align-self: start;
+    height: fit-content;
     min-height: 0;
   }
 
@@ -2739,10 +2741,10 @@
 
   .dashboard-layout-grid .dashboard-history-panel {
     grid-area: history;
-    align-self: stretch;
+    align-self: start;
     width: 100%;
     min-width: 0;
-    height: 100%;
+    height: auto;
     min-height: 0;
   }
 }
