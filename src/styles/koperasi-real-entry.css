@@ -408,7 +408,6 @@
 /* Two independent realization workflows share one selected transaction date. */
 .koperasi-real-page {
   width: min(100%, 1480px);
-  gap: 16px;
 }
 
 .koperasi-real-date-panel {

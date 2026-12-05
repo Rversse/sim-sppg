@@ -868,9 +868,7 @@ body {
 button,
 input,
 select,
-textarea {
-  font: inherit;
-}
+textarea 
 
 /* =========================================================
    GENERIC CONTROLS
@@ -1358,7 +1356,6 @@ textarea:disabled {
     width: min(100%, calc(100vw - 20px));
     max-width: none;
     max-height: calc(100dvh - 20px);
-    width: min(100%, calc(100vw - 20px));
   }
 }
 

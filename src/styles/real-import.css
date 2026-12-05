@@ -252,7 +252,7 @@
 .real-import-source-panel { position: static; }
 .real-import-source-tools { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); }
 .real-import-page .maker-import-source { min-height: 150px; }
-.real-import-row { padding: 12px; }
+.real-import-row 
 @media (max-width: 760px) {
   .real-import-page { padding-inline: 8px; }
   .real-import-source-tools { grid-template-columns: minmax(0, 1fr); }
@@ -289,7 +289,6 @@
   box-shadow: none;
 }
 .real-import-row-head {
-  display: flex;
   align-items: center;
   min-width: 0;
   gap: 8px;
@@ -297,8 +296,6 @@
 }
 .real-import-row-head > div > span {
   display: block;
-  font-size: 11px;
-  letter-spacing: 0;
 }
 .real-import-row-head h4 {
   margin: 2px 0 0;
@@ -310,19 +307,15 @@
 }
 .real-import-status {
   padding: 4px 6px;
-  font-size: 11px;
 }
 .real-import-row-fields {
   display: contents;
 }
 .real-import-row-fields label {
-  display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 6px;
 }
 .real-import-row-fields label > span {
-  font-size: 11px;
   white-space: nowrap;
 }
 .real-import-row-fields input,
@@ -338,7 +331,6 @@
 .real-import-duplicate-warning {
   grid-column: 1 / -1;
   margin-top: 0;
-  padding: 8px;
 }
 @media (max-width: 900px) {
   .real-import-row {
@@ -360,6 +352,6 @@
   }
   .real-import-row-fields .real-import-note { grid-column: 1; }
   .real-import-status { margin-left: auto; }
-  .real-import-duplicate-warning { flex-wrap: wrap; }
-  .real-import-duplicate-warning button { width: 100%; }
+  .real-import-duplicate-warning 
+  .real-import-duplicate-warning button 
 }

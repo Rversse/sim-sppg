@@ -183,10 +183,7 @@
   color: var(--theme-primary-hover);
 }
 
-.dashboard-date-range-field .date-range-trigger:hover:not(:disabled) {
-  border-color: var(--theme-border-strong);
-  background: var(--theme-surface-raised);
-}
+.dashboard-date-range-field .date-range-trigger:hover:not(:disabled) 
 
 .dashboard-date-range-field .date-range-trigger:focus-visible {
   border-color: var(--theme-primary);
@@ -935,9 +932,7 @@
   color: var(--flow-pencairan-ops);
 }
 
-.dashboard-flow-ops-disbursement-real {
-  color: var(--flow-real-pencairan-ops);
-}
+.dashboard-flow-ops-disbursement-real 
 
 .dashboard-history-party-name.dashboard-flow-neutral {
   color: var(--flow-gas);
@@ -1956,10 +1951,7 @@
    ========================================================= */
 
 .dashboard-status-row {
-  border: 1px solid transparent;
-  border-radius: 10px;
   padding: 4px 8px;
-  background: transparent;
   transition:
     border-color var(--theme-motion-fast) ease,
     background-color var(--theme-motion-fast) ease;
@@ -1970,19 +1962,11 @@
   background: transparent;
 }
 
-.dashboard-status-row:hover {
-  border-color: var(--theme-border-strong);
-  background: transparent;
-}
+.dashboard-status-row:hover 
 
 .dashboard-status-row-actions {
-  display: flex;
-  flex: 0 1 auto;
   align-items: center;
   align-self: auto;
-  justify-content: flex-end;
-  width: auto;
-  max-width: 100%;
   gap: 8px;
 }
 
@@ -2293,7 +2277,6 @@
   grid-template-areas:
     "summary filter"
     "status history";
-  align-items: start;
 }
 
 .dashboard-layout-column {
@@ -2351,7 +2334,6 @@
 
 @media (max-width: 1100px) {
   .dashboard-layout-grid {
-    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "filter"
       "summary"
@@ -2378,38 +2360,26 @@
 .dashboard-summary-panel .dashboard-panel-header {
   min-height: 30px;
   align-items: center;
-  justify-content: center;
 }
 
 .dashboard-summary-panel .dashboard-panel-header > div {
   display: flex;
-  width: 100%;
   min-height: 30px;
   align-items: center;
   justify-content: center;
-  text-align: center;
 }
 
 .dashboard-summary-panel .dashboard-panel-header h2 {
-  width: 100%;
   margin: 0;
-  text-align: center;
-  text-transform: uppercase;
 }
 
 /* Keep each dashboard column independent: transaction history starts
    immediately below Filter, while kitchen status stays below Summary. */
 .dashboard-layout-grid {
   grid-template-areas: none;
-  align-items: start;
 }
 
-.dashboard-layout-column {
-  display: grid;
-  min-width: 0;
-  align-content: start;
-  gap: 12px;
-}
+.dashboard-layout-column 
 
 .dashboard-layout-grid .dashboard-summary-panel,
 .dashboard-layout-grid .dashboard-filter-card,
@@ -2421,10 +2391,7 @@
   min-width: 0;
 }
 
-.dashboard-layout-grid .dashboard-history-panel {
-  height: auto;
-  min-height: 0;
-}
+.dashboard-layout-grid .dashboard-history-panel 
 
 .dashboard-layout-grid .dashboard-history {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2438,13 +2405,9 @@
 }
 
 @media (max-width: 1100px) {
-  .dashboard-layout-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  .dashboard-layout-grid 
 
-  .dashboard-layout-column {
-    display: contents;
-  }
+  .dashboard-layout-column 
 
   .dashboard-layout-grid > .dashboard-layout-left > .dashboard-summary-panel {
     order: 3;
@@ -2454,9 +2417,7 @@
     order: 4;
   }
 
-  .dashboard-layout-grid > .dashboard-layout-right > .dashboard-filter-card {
-    order: 1;
-  }
+  .dashboard-layout-grid > .dashboard-layout-right > .dashboard-filter-card 
 
   .dashboard-layout-grid > .dashboard-layout-right > .dashboard-history-panel {
     order: 2;
@@ -2534,7 +2495,6 @@
    distributed between rows. */
 .dashboard-layout-grid .dashboard-history {
   align-content: start;
-  gap: 10px;
   padding-bottom: 8px;
 }
 
