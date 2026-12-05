@@ -59,3 +59,286 @@
 .salary-allocation-save{flex:0 0 38px;margin-bottom:0}
 @media(max-width:850px){.salary-allocation-row{align-items:flex-end}.salary-allocation-row .salary-allocation-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.salary-allocation-row{gap:8px}.salary-allocation-save{flex-basis:36px;width:36px;height:36px}}
+
+
+/* =========================================================
+   PERHITUNGAN INSENTIF — shared application visual language
+   ========================================================= */
+.salary-page {
+  width: 100%;
+  max-width: 1280px;
+  gap: 16px;
+  color: var(--theme-text-primary);
+}
+
+.salary-panel {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--theme-border);
+  border-radius: 14px;
+  background: var(--theme-surface);
+  box-shadow: var(--theme-shadow-card);
+}
+
+.salary-panel-heading {
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--theme-border);
+}
+
+.salary-panel-heading h3 {
+  color: var(--theme-text-primary);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.salary-panel-heading p {
+  color: var(--theme-text-secondary);
+  font-size: 12px;
+}
+
+.salary-field {
+  color: var(--theme-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.salary-field input,
+.salary-field select,
+.salary-percent-input {
+  border-color: var(--theme-border-strong);
+  border-radius: 9px;
+  background: var(--theme-surface-raised);
+  color: var(--theme-text-primary);
+}
+
+.salary-field input,
+.salary-field select {
+  min-height: 42px;
+}
+
+.salary-field input:focus,
+.salary-field select:focus,
+.salary-percent-input:focus-within {
+  border-color: var(--theme-primary);
+  box-shadow: var(--theme-focus-ring);
+  outline: none;
+}
+
+.salary-percent-input {
+  min-width: 0;
+}
+
+.salary-percent-input input {
+  min-width: 0;
+  color: var(--theme-text-primary);
+}
+
+.salary-percent-input span {
+  color: var(--theme-text-muted);
+  font-weight: 600;
+}
+
+.salary-field--date-range .date-range-trigger {
+  border-color: var(--theme-border-strong);
+  border-radius: 9px;
+  background: var(--theme-surface-raised);
+}
+
+.salary-field--date-range .date-range-trigger:focus-visible {
+  border-color: var(--theme-primary);
+  box-shadow: var(--theme-focus-ring);
+}
+
+.salary-total-valid {
+  color: var(--theme-success);
+}
+
+.salary-total-invalid {
+  color: var(--theme-danger);
+}
+
+.salary-icon-button,
+.salary-primary-button {
+  border-radius: 9px;
+  transition:
+    border-color var(--theme-motion-fast) ease,
+    background-color var(--theme-motion-fast) ease,
+    color var(--theme-motion-fast) ease,
+    box-shadow var(--theme-motion-fast) ease;
+}
+
+.salary-icon-button {
+  border-color: var(--theme-border-strong);
+  background: var(--theme-surface-raised);
+  color: var(--theme-text-secondary);
+}
+
+.salary-icon-button:hover:not(:disabled) {
+  border-color: var(--theme-primary);
+  background: var(--theme-primary-soft);
+  color: var(--theme-primary);
+}
+
+.salary-primary-button {
+  border-color: var(--theme-primary);
+  background: var(--theme-primary);
+  color: var(--theme-primary-foreground);
+  box-shadow: var(--theme-shadow-card);
+}
+
+.salary-primary-button:hover:not(:disabled) {
+  border-color: var(--theme-primary-hover);
+  background: var(--theme-primary-hover);
+  box-shadow: var(--theme-shadow-hover);
+}
+
+.salary-primary-button.salary-icon-only-button {
+  width: auto;
+  min-width: 148px;
+  padding: 0 16px;
+}
+
+.salary-allocation-row {
+  align-items: flex-end;
+}
+
+.salary-allocation-grid {
+  gap: 12px;
+}
+
+.salary-result-summary article {
+  border-color: var(--theme-border);
+  border-radius: 12px;
+  background: var(--theme-surface);
+  box-shadow: var(--theme-shadow-card);
+}
+
+.salary-result-summary span {
+  color: var(--theme-text-secondary);
+}
+
+.salary-result-summary strong {
+  color: var(--theme-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.salary-result-summary small {
+  color: var(--theme-text-muted);
+}
+
+.salary-result-list {
+  gap: 0;
+}
+
+.salary-result-row {
+  border-bottom-color: var(--theme-border);
+  color: var(--theme-text-secondary);
+}
+
+.salary-result-row strong {
+  color: var(--theme-text-primary);
+}
+
+.salary-result-row--total {
+  color: var(--theme-text-primary);
+}
+
+.salary-empty {
+  min-height: 180px;
+  align-content: center;
+  border: 1px dashed var(--theme-border-strong);
+  border-radius: 14px;
+  background: var(--theme-surface);
+  color: var(--theme-text-muted);
+}
+
+.salary-empty strong {
+  color: var(--theme-text-secondary);
+}
+
+.salary-alert {
+  border-color: color-mix(in srgb, var(--theme-danger) 30%, var(--theme-border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--theme-danger) 6%, var(--theme-surface));
+  color: var(--theme-danger);
+}
+
+@media (max-width: 1100px) {
+  .salary-page {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .salary-panel {
+    padding: 16px;
+  }
+
+  .salary-filter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .salary-field--kitchen {
+    grid-column: auto;
+  }
+
+  .salary-rate-row {
+    justify-content: stretch;
+  }
+
+  .salary-rate-field {
+    width: min(260px, 100%);
+  }
+
+  .salary-allocation-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .salary-allocation-save {
+    align-self: flex-end;
+  }
+
+  .salary-allocation-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .salary-panel-footer {
+    justify-content: stretch;
+  }
+
+  .salary-panel-footer .salary-primary-button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .salary-panel {
+    padding: 13px;
+  }
+
+  .salary-allocation-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .salary-result-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .salary-result-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 10px;
+  }
+
+  .salary-result-row > span:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .salary-result-row strong {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+}
