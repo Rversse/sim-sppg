@@ -2126,20 +2126,6 @@
 .dashboard-kpi-grid > .dashboard-kpi.dashboard-kpi-rab-balance > small {
   color: color-mix(in srgb, var(--theme-inverse-text) 72%, transparent);
 }
-:root[data-theme='dark'] .dashboard-kpi-grid > .dashboard-kpi.dashboard-kpi-rab-balance > .dashboard-kpi-icon {
-  background: var(--theme-primary);
-}
-:root[data-theme='dark'] .dashboard-kpi-grid > .dashboard-kpi.dashboard-kpi-rab-balance {
-  border-color: var(--theme-border-strong);
-  background: var(--theme-surface-soft);
-}
-:root[data-theme='dark'] .dashboard-kpi-grid > .dashboard-kpi.dashboard-kpi-rab-balance > span,
-:root[data-theme='dark'] .dashboard-kpi-grid > .dashboard-kpi.dashboard-kpi-rab-balance > strong {
-  color: var(--theme-text-primary);
-}
-:root[data-theme='dark'] .dashboard-kpi-grid > .dashboard-kpi.dashboard-kpi-rab-balance > small {
-  color: var(--theme-text-secondary);
-}
 
 /* =========================================================
    DASHBOARD OVERVIEW — SUMMARY + FILTER

@@ -1058,14 +1058,6 @@ button:focus-visible, [role='button']:focus-visible, a:focus-visible { outline: 
 .vehicle-notification-item { transition: background-color var(--theme-motion-fast) ease; }
 .vehicle-notification-item:hover { filter: none; }
 
-:root[data-theme='dark'] .reports-table thead th,
-:root[data-theme='dark'] .bank-account-table thead th,
-:root[data-theme='dark'] .kitchen-table th,
-:root[data-theme='dark'] .supplier-table th,
-:root[data-theme='dark'] .vehicle-table th { background: var(--theme-surface-soft); color: var(--theme-text-secondary); }
-:root[data-theme='dark'] .reports-total-row td,
-:root[data-theme='dark'] .bank-account-group-row th { background: var(--theme-surface-soft); }
-
 @media (prefers-reduced-motion: reduce) {
   .vehicle-notification-badge, .login-card, .login-brand-mark { animation: none !important; transition: none !important; }
 }
@@ -1073,10 +1065,6 @@ button:focus-visible, [role='button']:focus-visible, a:focus-visible { outline: 
 
 /* Final audit corrections: keep legacy token consumers and import context intact. */
 :root {
-  --theme-text: var(--theme-text-primary);
-}
-
-:root[data-theme='dark'] {
   --theme-text: var(--theme-text-primary);
 }
 
