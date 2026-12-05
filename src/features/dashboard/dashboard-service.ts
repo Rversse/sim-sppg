@@ -122,7 +122,18 @@ export async function getDashboardSummary(
   filters: DashboardFilters,
   client: SupabaseClient = supabase
 ): Promise<DashboardSummary> {
-  const flowTypes = filters.flowType ? [filters.flowType] : null
+  // Summary groups are paired: RAB, OPS Arutala, and OPS Pencairan.
+  // The SQL RPC distinguishes RAB Real (expense/Supplier) from
+  // OPS Arutala Real (expense/OPS) through these flow-type markers.
+  const flowTypes = !filters.flowType
+    ? null
+    : filters.flowType === 'income' || filters.flowType === 'expense'
+      ? ['income', 'expense']
+      : filters.flowType === 'gas' || filters.flowType === 'ops_real'
+        ? ['gas', 'ops_real']
+        : filters.flowType === 'ops_disbursement' || filters.flowType === 'ops_disbursement_real'
+          ? ['ops_disbursement', 'ops_disbursement_real']
+          : [filters.flowType]
 
   const { data, error } = await client.rpc('get_dashboard_summary', {
     start_date: filters.startDate,
