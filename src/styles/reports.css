@@ -742,7 +742,10 @@
    ========================================================= */
 
 @media (max-width: 1200px) {
-  .reports-summary-grid,
+  .reports-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 285px));
+  }
+
   .reports-table-wrapper,
   .reports-empty,
   .reports-error {
@@ -826,7 +829,12 @@
     margin-inline: auto;
   }
 
-  .reports-summary-grid,
+  .reports-summary-grid {
+    width: min(100%, calc(100vw - 20px));
+    grid-template-columns: 1fr;
+    justify-content: stretch;
+  }
+
   .reports-summary-card {
     min-height: 112px;
     padding: 15px;
@@ -889,6 +897,10 @@
   .app-mobile-nav,
   .reports-tabs,
   .reports-filter-panel,
+  .reports-detail {
+    display: none !important;
+  }
+
   .app-shell,
   .app-content,
   .app-main {
@@ -910,6 +922,10 @@
   .reports-summary-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
+  }
+
+  .reports-summary-grid.reports-summary-belanja .reports-summary-card:nth-child(n) {
+    border: 1.5px solid #000000 !important;
   }
 
   .reports-summary-card {
