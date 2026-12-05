@@ -45,13 +45,15 @@ async function printReport(mode: ReportPrintMode = 'default') {
    * V2 memakai class berbeda, jadi kita clone section aktif dan buang
    * elemen yang memang tidak boleh masuk hasil cetak.
    */
+  const showKpmColumn =
+    mode === 'belanja' && Boolean(startDate) && startDate === endDate
   const kpmByKitchen = new Map<string, number>()
-  if (mode === 'belanja') {
+  if (showKpmColumn) {
     const { supabase } = await import('@/lib/supabase')
     const { data, error } = await supabase.rpc('sim_sppg_kpm_daily', {
       p_kitchen_id: null,
-      p_date_from: startDate || null,
-      p_date_to: endDate || null
+      p_date_from: startDate,
+      p_date_to: endDate
     })
     if (error) {
       console.error('Gagal memuat KPM untuk Print Report:', error)
@@ -104,7 +106,10 @@ async function printReport(mode: ReportPrintMode = 'default') {
       const sourceRows = Array.from(sourceTable.querySelectorAll<HTMLTableRowElement>('tbody tr'))
       const head = document.createElement('thead')
       const headerRow = document.createElement('tr')
-      ;['Dapur', 'KPM', 'Sewa SPPG', 'Total RAB', 'Total OPS Dapur', 'Total OPS Arutala'].forEach((label) => {
+      const printHeaders = showKpmColumn
+        ? ['Dapur', 'KPM', 'Sewa SPPG', 'Total RAB', 'Total OPS Dapur', 'Total OPS Arutala']
+        : ['Dapur', 'Sewa SPPG', 'Total RAB', 'Total OPS Dapur', 'Total OPS Arutala']
+      printHeaders.forEach((label) => {
         const th = document.createElement('th')
         th.textContent = label
         headerRow.append(th)
@@ -121,19 +126,21 @@ async function printReport(mode: ReportPrintMode = 'default') {
         if (isTotal) nextRow.className = 'reports-total-row'
         if (cells[0]) nextRow.append(cells[0].cloneNode(true))
 
-        const kpmCell = document.createElement('td')
-        if (isTotal) {
-          kpmCell.textContent = new Intl.NumberFormat('id-ID').format(totalKpm)
-        } else {
-          const value = kpmByKitchen.get(kitchenId)
-          if (value !== undefined) {
-            totalKpm += value
-            kpmCell.textContent = new Intl.NumberFormat('id-ID').format(value)
+        if (showKpmColumn) {
+          const kpmCell = document.createElement('td')
+          if (isTotal) {
+            kpmCell.textContent = new Intl.NumberFormat('id-ID').format(totalKpm)
           } else {
-            kpmCell.textContent = '—'
+            const value = kpmByKitchen.get(kitchenId)
+            if (value !== undefined) {
+              totalKpm += value
+              kpmCell.textContent = new Intl.NumberFormat('id-ID').format(value)
+            } else {
+              kpmCell.textContent = '—'
+            }
           }
+          nextRow.append(kpmCell)
         }
-        nextRow.append(kpmCell)
 
         const rentCell = document.createElement('td')
         rentCell.textContent = isTotal
