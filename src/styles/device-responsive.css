@@ -1074,8 +1074,6 @@ canvas {
 }
 
 @media (max-width: 600px) {
-  .bank-account-search 
-
   .bank-history-modal-header {
     align-items: flex-start;
     padding: 12px;
