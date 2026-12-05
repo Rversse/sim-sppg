@@ -136,6 +136,8 @@
 
   --app-control-height: 42px;
   --app-control-radius: 10px;
+  --app-control-padding-y: 6px;
+  --app-control-padding-x: 8px;
   --app-modal-radius: 18px;
 
   --app-page-width: 100%;
@@ -875,6 +877,10 @@ textarea
    Page styles own width, height and spacing where needed.
    This block only establishes safe common geometry.
    ========================================================= */
+
+button {
+  padding: var(--app-control-padding-y) var(--app-control-padding-x);
+}
 
 input,
 select,
