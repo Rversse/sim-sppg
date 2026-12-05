@@ -1234,17 +1234,42 @@ table,
 }
 
 
-/* Content-density utility: compact pages use a proportional inner width
-   while remaining fluid on tablet and phone layouts. */
+/* =========================================================
+   APP PAGE CONTAINER SIZE TIERS
+   Main: wide data-heavy pages.
+   Medium: tools and reports with moderate content density.
+   Small: focused configuration pages such as Data Rekening.
+   Percentages are relative to the shared .app-main content area.
+   ========================================================= */
+.app-page--main {
+  width: 100%;
+  max-width: 1500px;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+.app-page--medium,
 .app-page--compact {
-  width: min(90%, 1280px);
+  width: min(85%, 1275px);
   max-width: 100%;
   margin-inline: auto;
   box-sizing: border-box;
 }
 
+.app-page--small {
+  width: min(70%, 1050px);
+  max-width: 100%;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+/* Tablet and mobile should use the available width rather than a percentage. */
 @media (max-width: 1100px) {
-  .app-page--compact {
+  .app-page--main,
+  .app-page--medium,
+  .app-page--compact,
+  .app-page--small {
     width: 100%;
+    max-width: 100%;
   }
 }
