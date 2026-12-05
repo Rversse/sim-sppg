@@ -1421,7 +1421,7 @@ export function MakerImportPage() {
   )
 
   return (
-    <section className="maker-import-page">
+    <section className="maker-import-page app-page--small">
       <div className="maker-import-hero">
         <div className="maker-import-hero-icon"><ClipboardPaste aria-hidden="true" /></div>
         <div>

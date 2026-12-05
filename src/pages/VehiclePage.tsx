@@ -356,7 +356,7 @@ export function VehiclePage() {
   }
 
   return (
-    <div className="vehicle-page">
+    <div className="vehicle-page app-page--medium">
       {reminderCount > 0 ? (
         <div className="vehicle-reminder">
           <Bell aria-hidden="true" />

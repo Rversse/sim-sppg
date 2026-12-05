@@ -206,7 +206,7 @@ export function SalaryCalculationPage() {
   const allocationRateValid = Number.isFinite(allocationRate) && allocationRate >= 0 && allocationRate <= 100 && Math.round(allocationRate * 100) === allocationRate * 100
 
   return (
-    <section className="salary-page app-page--medium">
+    <section className="salary-page app-page--small">
       {pageError ? <div className="salary-alert" role="alert">{pageError}</div> : null}
 
       <div className="salary-panel">
