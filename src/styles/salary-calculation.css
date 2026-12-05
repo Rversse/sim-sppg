@@ -1,4 +1,4 @@
-.salary-page{display:grid;gap:16px;width:70%;min-width:0;margin-inline:auto;padding-bottom:24px;color:var(--text-primary)}
+.salary-page{display:grid;gap:16px;width:100%;max-width:none;min-width:0;margin-inline:0;padding-bottom:24px;color:var(--text-primary);box-sizing:border-box}
 .salary-panel{min-width:0;padding:17px;border:1px solid var(--border-subtle);border-radius:12px;background:var(--surface-card)}
 .salary-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
 .salary-panel-heading h3{margin:0;font-size:15px;font-weight:600}
@@ -46,7 +46,7 @@
 .salary-alert{padding:11px 13px;border:1px solid color-mix(in srgb,#dc6262 35%,transparent);border-radius:8px;color:var(--status-danger,#dc6262);font-size:13px}
 .salary-spin{animation:salary-spin .9s linear infinite}
 @keyframes salary-spin{to{transform:rotate(360deg)}}
-@media(max-width:1100px){.salary-page{width:85%}}
+@media(max-width:1100px){.salary-page{width:100%;max-width:none}}
 @media(max-width:850px){.salary-page{width:100%}.salary-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.salary-field--kitchen{grid-column:1/-1}.salary-allocation-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.salary-panel{padding:13px}.salary-filter-grid{grid-template-columns:1fr}.salary-field--kitchen{grid-column:auto}.salary-allocation-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.salary-result-summary{grid-template-columns:1fr}.salary-result-row{grid-template-columns:minmax(0,1fr) 55px minmax(105px,.8fr);gap:7px;font-size:12px}.salary-result-row strong{font-size:12px}}
 

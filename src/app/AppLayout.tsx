@@ -3,6 +3,7 @@ import appBrandIcon from '../../fav.svg'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   Calculator,
+  ChevronDown,
   CreditCard,
   ExternalLink,
   FileBarChart,
@@ -271,7 +272,10 @@ export function AppLayout() {
                   )}
                 >
                   <span className="app-nav-section-label">{section.label}</span>
-
+                  <ChevronDown
+                    className="app-nav-section-chevron"
+                    aria-hidden="true"
+                  />
                 </button>
               ) : null}
               {(!section.label || !collapsedSections.includes(section.label)) ? (

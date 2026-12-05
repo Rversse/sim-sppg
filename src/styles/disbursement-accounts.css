@@ -1,10 +1,11 @@
 .disbursement-accounts-page {
   display: grid;
-  width: min(100%, 1280px);
-  margin-inline: auto;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
   gap: 12px;
   min-width: 0;
-  padding: 0 16px 24px;
+  padding: 0 0 24px;
   box-sizing: border-box;
 }
 

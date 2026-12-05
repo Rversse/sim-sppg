@@ -2833,3 +2833,97 @@
     justify-self: stretch;
   }
 }
+
+
+/* Keep Filter title, Reset and + Transaksi in one compact action row. */
+.dashboard-filter-heading {
+  flex-wrap: wrap;
+}
+
+.dashboard-filter-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.dashboard-filter-actions > .dashboard-transaction-action {
+  display: inline-flex;
+  width: auto;
+  min-width: 0;
+  min-height: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  border: 1px solid var(--theme-primary);
+  border-radius: 10px;
+  background: var(--theme-primary);
+  color: var(--theme-primary-foreground);
+  box-shadow: var(--theme-shadow-card);
+  font-size: 12px;
+  font-weight: var(--ui-weight-strong);
+  line-height: 1;
+  white-space: nowrap;
+}
+.dashboard-filter-actions > .dashboard-transaction-action:focus-visible {
+  border-color: var(--theme-primary);
+  background: var(--theme-primary);
+  box-shadow: var(--theme-focus-ring);
+  outline: none;
+}
+
+@container dashboard-filter (max-width: 600px) {
+  .dashboard-filter-actions {
+    gap: 6px;
+  }
+
+  .dashboard-filter-actions > .dashboard-transaction-action {
+    min-height: 32px;
+    height: 32px;
+    padding-inline: 10px;
+  }
+}
+
+
+/* Final responsive filter grid: the transaction action now lives in the heading. */
+.dashboard-filter-grid {
+  grid-template-columns:
+    minmax(190px, 1.25fr)
+    repeat(3, minmax(0, 1fr));
+}
+
+.dashboard-filter-grid.is-operational {
+  grid-template-columns:
+    minmax(190px, 1.25fr)
+    repeat(2, minmax(0, 1fr));
+}
+
+.dashboard-filter-actions > .dashboard-reset {
+  min-height: 34px;
+}
+
+@container dashboard-filter (max-width: 600px) {
+  .dashboard-filter-grid,
+  .dashboard-filter-grid.is-operational {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-filter-grid > .dashboard-date-range-field {
+    grid-column: 1 / -1;
+  }
+}
+
+@container dashboard-filter (max-width: 420px) {
+  .dashboard-filter-grid,
+  .dashboard-filter-grid.is-operational {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-filter-grid > .dashboard-date-range-field {
+    grid-column: auto;
+  }
+}
