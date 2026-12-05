@@ -1936,6 +1936,15 @@ export function DashboardPage() {
               <strong>Filter</strong>
             </div>
             <div className="dashboard-filter-actions">
+              {canCreateDashboardTransaction ? (
+                <button
+                  type="button"
+                  className="dashboard-transaction-action"
+                  onClick={openCreateTransactionModal}
+                >
+                  + Transaksi
+                </button>
+              ) : null}
               <button
                 type="button"
                 className="dashboard-reset"
@@ -1952,15 +1961,6 @@ export function DashboardPage() {
               >
                 Reset
               </button>
-              {canCreateDashboardTransaction ? (
-                <button
-                  type="button"
-                  className="dashboard-transaction-action"
-                  onClick={openCreateTransactionModal}
-                >
-                  + Transaksi
-                </button>
-              ) : null}
             </div>
           </div>
   
