@@ -1935,22 +1935,33 @@ export function DashboardPage() {
             <div>
               <strong>Filter</strong>
             </div>
-            <button
-              type="button"
-              className="dashboard-reset"
-              onClick={() => {
-                setTransactionPage(1)
-                setFilters({
-                  startDate: today,
-                  endDate: today,
-                  kitchenId: '',
-                  flowType: '',
-                  supplierFilter: ''
-                })
-              }}
-            >
-              Reset
-            </button>
+            <div className="dashboard-filter-actions">
+              <button
+                type="button"
+                className="dashboard-reset"
+                onClick={() => {
+                  setTransactionPage(1)
+                  setFilters({
+                    startDate: today,
+                    endDate: today,
+                    kitchenId: '',
+                    flowType: '',
+                    supplierFilter: ''
+                  })
+                }}
+              >
+                Reset
+              </button>
+              {canCreateDashboardTransaction ? (
+                <button
+                  type="button"
+                  className="dashboard-transaction-action"
+                  onClick={openCreateTransactionModal}
+                >
+                  + Transaksi
+                </button>
+              ) : null}
+            </div>
           </div>
   
           <div className="dashboard-filter-grid">
@@ -1991,15 +2002,7 @@ export function DashboardPage() {
               />
             ) : null}
   
-            {canCreateDashboardTransaction ? (
-              <button
-                type="button"
-                className="dashboard-transaction-action"
-                onClick={openCreateTransactionModal}
-              >
-                + Transaksi
-              </button>
-            ) : null}
+
   
             </div>
         </section>
