@@ -81,3 +81,13 @@ test('all four print summary cards use the same formal styling', () => {
   assert.ok(printSource.includes('.reports-summary-grid.reports-summary-belanja .reports-summary-card::before'))
   assert.ok(!printSource.includes('.reports-summary-card--rent'))
 })
+
+
+test('belanja print includes KPM only when printing a single date', () => {
+  assert.ok(printSource.includes("mode === 'belanja' && Boolean(startDate) && startDate === endDate"))
+  assert.ok(printSource.includes("const printHeaders = showKpmColumn"))
+  assert.ok(printSource.includes("if (showKpmColumn)"))
+  assert.ok(printSource.includes("reports-table-print-summary--without-kpm"))
+  assert.ok(printSource.includes("p_date_from: startDate"))
+  assert.ok(printSource.includes("p_date_to: endDate"))
+})
