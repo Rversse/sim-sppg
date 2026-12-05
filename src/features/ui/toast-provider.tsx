@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Check, Info, TriangleAlert } from 'lucide-react'
 
 import {
@@ -14,9 +14,25 @@ let nextToastId = 1
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([])
+  const timeoutRefs = useRef(new Map<number, ReturnType<typeof window.setTimeout>>())
 
   const dismiss = useCallback((id: number) => {
+    const timeoutId = timeoutRefs.current.get(id)
+    if (timeoutId !== undefined) {
+      window.clearTimeout(timeoutId)
+      timeoutRefs.current.delete(id)
+    }
+
     setToasts((current) => current.filter((toast) => toast.id !== id))
+  }, [])
+
+  useEffect(() => {
+    const timeouts = timeoutRefs.current
+
+    return () => {
+      timeouts.forEach((timeoutId) => window.clearTimeout(timeoutId))
+      timeouts.clear()
+    }
   }, [])
 
   const showToast = useCallback(
@@ -32,7 +48,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       setToasts((current) => [...current, toast])
 
       if ((toast.duration ?? 0) > 0) {
-        window.setTimeout(() => dismiss(id), toast.duration)
+        const timeoutId = window.setTimeout(() => {
+          timeoutRefs.current.delete(id)
+          dismiss(id)
+        }, toast.duration)
+        timeoutRefs.current.set(id, timeoutId)
       }
 
       return id
