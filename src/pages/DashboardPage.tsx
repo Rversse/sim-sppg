@@ -1964,7 +1964,7 @@ export function DashboardPage() {
             </div>
           </div>
   
-          <div className="dashboard-filter-grid">
+          <div className={`dashboard-filter-grid${filters.flowType === 'operational_disbursement' ? ' is-operational' : ''}`}>
             <div className="dashboard-date-range-field">
               <DateRangePicker
                 value={{
