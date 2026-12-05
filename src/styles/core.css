@@ -962,18 +962,6 @@ textarea:disabled {
   padding: 24px;
 }
 
-.app-sr-only {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  padding: 0 !important;
-  margin: -1px !important;
-  overflow: hidden !important;
-  clip: rect(0, 0, 0, 0) !important;
-  white-space: nowrap !important;
-  border: 0 !important;
-}
-
 /* =========================================================
    MERGED RESPONSIVE LAYER
    Former file: responsive.css
@@ -1021,11 +1009,6 @@ textarea:disabled {
 
   .app-sidebar-toggle {
     display: none;
-  }
-
-  .app-user-avatar {
-    width: 32px;
-    height: 32px;
   }
 
   .app-main {
