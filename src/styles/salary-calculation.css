@@ -283,10 +283,6 @@
     grid-column: auto;
   }
 
-  .salary-rate-row {
-    justify-content: stretch;
-  }
-
   .salary-rate-field {
     width: min(260px, 100%);
   }
