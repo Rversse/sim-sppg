@@ -697,6 +697,7 @@ export async function getDailyStatus(
     { data: opsDisbursementRealRows, error: opsDisbursementRealError },
     { data: operationalRows, error: operationalError },
     { data: mappingRows, error: mappingError },
+    { data: gasMappingRows, error: gasMappingError },
     { data: makerBatches, error: makerBatchesError }
   ] = await Promise.all([
     client.rpc('get_dashboard_daily_status', {
@@ -732,6 +733,11 @@ export async function getDailyStatus(
         'sppg_rent'
       ]),
     client.rpc('get_dashboard_operational_mapping_types'),
+    client
+      .from('kitchen_account_rules')
+      .select('kitchen_id, accounts!inner(name)')
+      .eq('flow_type', 'neutral')
+      .eq('accounts.name', 'KOPERASI ARUTALA'),
     client.from('maker_import_batches').select('id, kitchen_id').eq('transaction_date', selectedDate)
   ])
 
@@ -740,6 +746,7 @@ export async function getDailyStatus(
   if (opsDisbursementRealError) throw opsDisbursementRealError
   if (operationalError) throw operationalError
   if (mappingError) throw mappingError
+  if (gasMappingError) throw gasMappingError
   if (makerBatchesError) throw makerBatchesError
 
   const makerBatchKitchenById = new Map(
@@ -770,9 +777,15 @@ export async function getDailyStatus(
     kitchen_id: string
     rule_type: string
   }
+  type DashboardGasMappingRow = {
+    kitchen_id: string
+  }
 
   const typedData = (dailyStatusRows ?? []) as DashboardDailyStatusRpcRow[]
   const typedMappingRows = (mappingRows ?? []) as DashboardOperationalMappingRow[]
+  const gasMappingKitchenIds = new Set(
+    ((gasMappingRows ?? []) as DashboardGasMappingRow[]).map((row) => row.kitchen_id)
+  )
   const disbursementTransactionCountByKitchen = new Map<string, number>()
   const opsDisbursementRealByKitchen = new Set<string>()
   const auditOnlyTransactionCountByKitchen = new Map<string, number>()
@@ -818,12 +831,7 @@ export async function getDailyStatus(
   let empty = 0
 
   const rows = typedData.map((row) => {
-    const normalizedKitchenName =
-      row.kitchen_name?.trim().toLowerCase() ?? ''
-
-    const gasAvailable =
-      normalizedKitchenName !== 'sukaraja' &&
-      normalizedKitchenName !== 'cihaur'
+    const gasAvailable = gasMappingKitchenIds.has(row.kitchen_id)
 
     const gas = Boolean(row.gas)
     const income = Boolean(row.income)
