@@ -159,6 +159,14 @@ export async function getDashboardSummary(
     ? await getOpsDisbursementTotals(filters, client)
     : { disbursement: 0, real: 0 }
 
+  const shouldLoadSppgRentTotal =
+    (!filters.flowType && !hasAccountSupplierFilter(filters)) ||
+    (filters.flowType === 'operational_disbursement' &&
+      (!filters.supplierFilter || filters.supplierFilter === 'sppg_rent'))
+  const sppgRentTotal = shouldLoadSppgRentTotal
+    ? await getDashboardSppgRentTotal(filters, client)
+    : 0
+
   const row = data?.[0] as
     | {
         income?: number
@@ -182,8 +190,31 @@ export async function getDashboardSummary(
     ),
     opsDisbursementReal: opsDisbursementTotals.real,
     opsDisbursementRemaining: opsDisbursementTotals.disbursement - opsDisbursementTotals.real,
-    sppgRent: Number(row?.sppg_rent ?? 0)
+    sppgRent: sppgRentTotal
   }
+}
+
+async function getDashboardSppgRentTotal(
+  filters: DashboardFilters,
+  client: SupabaseClient
+): Promise<number> {
+  let query = client
+    .from('transactions')
+    .select('amount')
+    .eq('flow_type', 'operational_disbursement')
+    .eq('operational_type', 'sppg_rent')
+    .gte('transaction_date', filters.startDate)
+    .lte('transaction_date', filters.endDate)
+
+  if (filters.kitchenId) query = query.eq('kitchen_id', filters.kitchenId)
+
+  const { data, error } = await query
+  if (error) throw error
+
+  return (data ?? []).reduce(
+    (total, row) => total + (Number(row.amount) || 0),
+    0
+  )
 }
 
 async function getOpsDisbursementTotals(
