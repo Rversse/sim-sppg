@@ -2927,3 +2927,23 @@
     grid-column: auto;
   }
 }
+
+
+/* Transaction action on the left, Reset on the right. */
+.dashboard-filter-actions {
+  gap: 10px;
+}
+
+.dashboard-filter-actions > .dashboard-transaction-action {
+  min-width: 108px;
+}
+
+@container dashboard-filter (max-width: 420px) {
+  .dashboard-filter-actions {
+    gap: 6px;
+  }
+
+  .dashboard-filter-actions > .dashboard-transaction-action {
+    min-width: 96px;
+  }
+}
