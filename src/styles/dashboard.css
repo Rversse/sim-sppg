@@ -2794,3 +2794,42 @@
     grid-row: 2;
   }
 }
+
+
+/* Size the Dashboard filters against their own card, not the browser viewport.
+   The right column can be narrower than the overall page container. */
+.dashboard-filter-card {
+  container: dashboard-filter / inline-size;
+}
+
+@container dashboard-filter (max-width: 900px) {
+  .dashboard-filter-grid {
+    grid-template-columns:
+      minmax(190px, 1.2fr)
+      repeat(3, minmax(100px, 1fr));
+  }
+
+  .dashboard-filter-grid > .dashboard-transaction-action {
+    grid-column: 1 / -1;
+    width: 108px;
+    min-width: 108px;
+    justify-self: end;
+  }
+}
+
+@container dashboard-filter (max-width: 600px) {
+  .dashboard-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-filter-grid > .dashboard-date-range-field {
+    grid-column: 1 / -1;
+  }
+
+  .dashboard-filter-grid > .dashboard-transaction-action {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    justify-self: stretch;
+  }
+}
