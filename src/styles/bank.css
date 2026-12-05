@@ -914,10 +914,6 @@ section.bank-form-modal {
   border-radius: var(--app-control-radius);
 }
 
-.bank-form-footer-cell {
-  display: none;
-}
-
 .bank-form-grid input[inputmode='numeric'] {
   appearance: textfield;
   -moz-appearance: textfield;
