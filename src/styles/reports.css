@@ -418,21 +418,6 @@
   margin-inline: 0;
 }
 
-.reports-summary-grid.reports-summary-overall {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  max-width: 1100px;
-  margin-inline: auto;
-}
-
-.reports-summary-grid.reports-summary-single {
-  grid-template-columns: minmax(0, 360px);
-}
-
-.reports-summary-grid.reports-summary-single .reports-summary-card {
-  width: min(380px, 100%);
-  margin-inline: auto;
-}
-
 .reports-summary-grid.reports-summary-belanja {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   max-width: 1500px;
@@ -456,42 +441,6 @@
 .reports-summary-grid.reports-summary-belanja .reports-summary-card > strong {
   margin-top: 0;
   font-size: clamp(18px, 1.7vw, 22px);
-}
-
-.reports-summary-grid.reports-summary-belanja .reports-summary-card--rab {
-  border-left: 4px solid var(--theme-data-teal);
-}
-
-.reports-summary-grid.reports-summary-belanja .reports-summary-card--rab > span,
-.reports-summary-grid.reports-summary-belanja .reports-summary-card--rab > strong {
-  color: var(--theme-data-teal);
-}
-
-.reports-summary-grid.reports-summary-belanja .reports-summary-card--ops {
-  border-left: 4px solid var(--theme-data-amber);
-}
-
-.reports-summary-grid.reports-summary-belanja .reports-summary-card--ops > span,
-.reports-summary-grid.reports-summary-belanja .reports-summary-card--ops > strong {
-  color: var(--theme-data-amber);
-}
-
-.reports-summary-grid.reports-summary-belanja .reports-summary-card--arutala {
-  border-left: 4px solid var(--theme-data-blue);
-}
-
-.reports-summary-grid.reports-summary-belanja .reports-summary-card--arutala > span,
-.reports-summary-grid.reports-summary-belanja .reports-summary-card--arutala > strong {
-  color: var(--theme-data-blue);
-}
-
-.reports-summary-grid.reports-summary-belanja .reports-summary-card--ops-real {
-  border-left: 4px solid color-mix(in srgb, var(--theme-data-blue) 58%, var(--theme-text-muted));
-}
-
-.reports-summary-grid.reports-summary-belanja .reports-summary-card--ops-real > span,
-.reports-summary-grid.reports-summary-belanja .reports-summary-card--ops-real > strong {
-  color: color-mix(in srgb, var(--theme-data-blue) 58%, var(--theme-text-muted));
 }
 
 .reports-summary-card {
@@ -518,26 +467,6 @@
   text-align: center;
 }
 
-.reports-summary-overall .reports-summary-card {
-  border-left-width: 5px;
-}
-
-.reports-summary-overall .reports-summary-card:nth-child(1) {
-  border-left-color: var(--theme-data-teal);
-}
-
-.reports-summary-overall .reports-summary-card:nth-child(2) {
-  border-left-color: var(--theme-data-purple);
-}
-
-.reports-summary-overall .reports-summary-card:nth-child(3) {
-  border-left-color: var(--theme-data-amber);
-}
-
-.reports-summary-overall .reports-summary-card:nth-child(4) {
-  border-left-color: var(--theme-data-blue);
-}
-
 .reports-summary-card > span {
   display: block;
   color: var(--app-text-muted);
@@ -546,31 +475,6 @@
   letter-spacing: 0;
   text-align: center;
   text-transform: none;
-}
-
-.reports-summary-overall .reports-summary-card:nth-child(1) > span,
-.reports-summary-overall .reports-summary-card:nth-child(1) > strong {
-  color: var(--theme-data-teal);
-}
-
-.reports-summary-overall .reports-summary-card:nth-child(2) > span,
-.reports-summary-overall .reports-summary-card:nth-child(2) > strong {
-  color: var(--theme-data-red);
-}
-
-.reports-summary-overall .reports-summary-card:nth-child(3) > span,
-.reports-summary-overall .reports-summary-card:nth-child(3) > strong {
-  color: var(--theme-data-purple);
-}
-
-.reports-summary-overall .reports-summary-card:nth-child(4) > span,
-.reports-summary-overall .reports-summary-card:nth-child(4) > strong {
-  color: var(--theme-data-cyan);
-}
-
-.reports-summary-overall .reports-summary-card:nth-child(5) > span,
-.reports-summary-overall .reports-summary-card:nth-child(5) > strong {
-  color: var(--theme-data-blue);
 }
 
 .reports-summary-card > small {
@@ -746,30 +650,9 @@
 }
 
 /* Detail tables stay independently scrollable. */
-.reports-detail-body .reports-table-wrapper {
-  width: 100%;
-  max-width: none;
-}
-
-.reports-detail-body .reports-table {
-  min-width: 680px;
-  table-layout: auto;
-}
-
-.reports-detail-body .reports-table th,
-.reports-detail-body .reports-table td {
-  padding-top: 8px;
-  padding-bottom: 8px;
-}
-
 /* =========================================================
    DETAIL / EMPTY / ERROR
    ========================================================= */
-
-.reports-detail-list {
-  display: grid;
-  gap: 8px;
-}
 
 .reports-detail {
   overflow: hidden;
@@ -821,12 +704,6 @@
   flex: 0 0 auto;
 }
 
-.reports-detail-body {
-  overflow-x: auto;
-  padding: 0 12px 12px;
-  border-top: 1px solid var(--app-border-soft);
-}
-
 .reports-empty {
   display: grid;
   width: 100%;
@@ -866,10 +743,6 @@
 
 @media (max-width: 1200px) {
   .reports-summary-grid,
-  .reports-summary-grid.reports-summary-overall {
-    grid-template-columns: repeat(2, minmax(0, 285px));
-  }
-
   .reports-table-wrapper,
   .reports-empty,
   .reports-error {
@@ -954,12 +827,6 @@
   }
 
   .reports-summary-grid,
-  .reports-summary-grid.reports-summary-single {
-    width: min(100%, calc(100vw - 20px));
-    grid-template-columns: 1fr;
-    justify-content: stretch;
-  }
-
   .reports-summary-card {
     min-height: 112px;
     padding: 15px;
@@ -1022,11 +889,6 @@
   .app-mobile-nav,
   .reports-tabs,
   .reports-filter-panel,
-  .reports-detail-list,
-  .reports-detail {
-    display: none !important;
-  }
-
   .app-shell,
   .app-content,
   .app-main {
@@ -1340,11 +1202,6 @@
 
 /* Keep browser print output aligned with the dedicated print iframe. */
 @media print {
-  .reports-summary-overall .reports-summary-card:nth-child(n),
-  .reports-summary-grid.reports-summary-belanja .reports-summary-card:nth-child(n) {
-    border: 1.5px solid #000000 !important;
-  }
-
   .reports-table thead th,
   .reports-overall-belanja-block .reports-table-overall thead th.reports-col-total {
     color: #1D4ED8 !important;
