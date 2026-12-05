@@ -184,7 +184,7 @@ export function KpmHistoryPage() {
   const emptyCount = rows.length - filledCount
 
   return (
-    <section className="reports-page kpm-history-page">
+    <section className="reports-page kpm-history-page app-page--small">
       <div className="reports-section">
         <div className="reports-filter-panel kpm-history-filter">
           <div className="reports-date-range-field">
