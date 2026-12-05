@@ -150,7 +150,7 @@ export function SalaryCalculationPage() {
       setCalculation(result)
     } catch (err) {
       console.error(err)
-      setPageError(err instanceof Error ? err.message : 'Gagal menghitung alokasi gaji.')
+      setPageError(err instanceof Error ? err.message : 'Gagal menghitung alokasi insentif.')
       setCalculation(null)
     } finally {
       setCalculating(false)
@@ -206,7 +206,7 @@ export function SalaryCalculationPage() {
   const allocationRateValid = Number.isFinite(allocationRate) && allocationRate >= 0 && allocationRate <= 100 && Math.round(allocationRate * 100) === allocationRate * 100
 
   return (
-    <section className="salary-page">
+    <section className="salary-page app-page--compact">
       {pageError ? <div className="salary-alert" role="alert">{pageError}</div> : null}
 
       <div className="salary-panel">
@@ -321,10 +321,11 @@ export function SalaryCalculationPage() {
             className="salary-primary-button salary-icon-only-button"
             onClick={() => void calculate()}
             disabled={loading || calculating || saving || allocationLoading || !kitchenId || !allocationRateValid || percentageTotal > 100}
-            aria-label="Hitung"
-            title={calculating ? 'Menghitung...' : 'Hitung'}
+            aria-label="Hitung insentif"
+            title={calculating ? 'Menghitung...' : 'Hitung insentif'}
           >
             {calculating ? <RefreshCw className="salary-spin" aria-hidden="true" /> : <Calculator aria-hidden="true" />}
+            <span>{calculating ? 'Menghitung...' : 'Hitung Insentif'}</span>
           </button>
         </div>
       </div>
@@ -338,7 +339,7 @@ export function SalaryCalculationPage() {
               <small>{calculation.kitchenName}</small>
             </article>
             <article>
-              <span>Alokasi Gaji · {calculation.allocationRate.toLocaleString('id-ID', { maximumFractionDigits: 2 })}%</span>
+              <span>Alokasi Insentif · {calculation.allocationRate.toLocaleString('id-ID', { maximumFractionDigits: 2 })}%</span>
               <strong>{formatRupiah(calculation.totalAllocation)}</strong>
               <small>{calculation.startDate} s.d. {calculation.endDate}</small>
             </article>
@@ -346,7 +347,7 @@ export function SalaryCalculationPage() {
           <div className="salary-panel">
             <div className="salary-panel-heading">
               <div>
-                <h3>Rincian alokasi</h3>
+                <h3>Rincian insentif</h3>
                 <p>Nominal dihitung dari alokasi sisa RAB dikalikan persentase setiap jabatan.</p>
               </div>
             </div>
