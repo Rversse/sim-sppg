@@ -17,6 +17,7 @@ type DateRangePickerProps = {
   className?: string
   placeholder?: string
   disabled?: boolean
+  ariaLabel?: string
 }
 
 const WEEK_DAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
@@ -200,7 +201,8 @@ export function DateRangePicker({
   onChange,
   className = '',
   placeholder = 'Pilih periode',
-  disabled = false
+  disabled = false,
+  ariaLabel
 }: DateRangePickerProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const today = getTodayKey()
@@ -344,6 +346,7 @@ export function DateRangePicker({
       <button
         type="button"
         className="date-range-trigger"
+        aria-label={ariaLabel}
         disabled={disabled}
         aria-expanded={open}
         aria-haspopup="dialog"
