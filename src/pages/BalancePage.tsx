@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import {
   AlertTriangle,
   CalendarClock,
@@ -111,6 +111,9 @@ export function BalancePage() {
   })
   const [events, setEvents] = useState<BalanceLedgerEvent[]>([])
   const [loading, setLoading] = useState(true)
+  const loadedKitchenIdRef = useRef('')
+  const ledgerRequestRef = useRef(0)
+  const refreshTimerRef = useRef<number | null>(null)
   const [saving, setSaving] = useState(false)
   const [loadError, setLoadError] = useState('')
   const [formMode, setFormMode] = useState<FormMode | null>(null)
@@ -139,24 +142,32 @@ export function BalancePage() {
 
   const loadLedger = useCallback(async () => {
     if (!kitchenId) {
+      ledgerRequestRef.current += 1
+      loadedKitchenIdRef.current = ''
       setEvents([])
       setLoading(false)
       return
     }
 
-    setLoading(true)
+    const requestId = ++ledgerRequestRef.current
+    if (loadedKitchenIdRef.current !== kitchenId) setLoading(true)
+
     try {
-      const throughDate = range.endDate > today ? range.endDate : today
-      const rows = await getBalanceLedger(kitchenId, throughDate)
+      // The ledger is always loaded through today; period filtering is client-side.
+      // Changing the selected date range must not trigger another database load.
+      const rows = await getBalanceLedger(kitchenId, today)
+      if (requestId !== ledgerRequestRef.current) return
       setEvents(rows)
       setLoadError('')
+      loadedKitchenIdRef.current = kitchenId
     } catch (loadError) {
+      if (requestId !== ledgerRequestRef.current) return
       console.error(loadError)
       setLoadError('Gagal memuat mutasi saldo. Periksa koneksi dan akses database.')
     } finally {
-      setLoading(false)
+      if (requestId === ledgerRequestRef.current) setLoading(false)
     }
-  }, [kitchenId, range.endDate, today])
+  }, [kitchenId, today])
 
   useEffect(() => {
     void Promise.resolve().then(loadKitchens)
@@ -166,29 +177,37 @@ export function BalancePage() {
     void Promise.resolve().then(loadLedger)
   }, [loadLedger])
 
+  const scheduleLedgerRefresh = useCallback(() => {
+    if (refreshTimerRef.current !== null) window.clearTimeout(refreshTimerRef.current)
+    refreshTimerRef.current = window.setTimeout(() => {
+      refreshTimerRef.current = null
+      void loadLedger()
+    }, 180)
+  }, [loadLedger])
+
   useEffect(() => {
     if (!kitchenId) return
 
     const channel = supabase
       .channel(`kitchen-balance-live-${kitchenId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, () => void loadLedger())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'maker_import_batches' }, () => void loadLedger())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'maker_import_batch_rows' }, () => void loadLedger())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'kitchen_balance_entries' }, () => void loadLedger())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, scheduleLedgerRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'maker_import_batches' }, scheduleLedgerRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'maker_import_batch_rows' }, scheduleLedgerRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'kitchen_balance_entries' }, scheduleLedgerRefresh)
       .subscribe()
 
-    const refreshOnFocus = () => {
-      if (document.visibilityState === 'visible') void loadLedger()
-    }
-    window.addEventListener('focus', refreshOnFocus)
-    document.addEventListener('visibilitychange', refreshOnFocus)
+    // Focus refresh is silent: keep the current ledger visible while fetching.
+    window.addEventListener('focus', scheduleLedgerRefresh)
 
     return () => {
-      window.removeEventListener('focus', refreshOnFocus)
-      document.removeEventListener('visibilitychange', refreshOnFocus)
+      window.removeEventListener('focus', scheduleLedgerRefresh)
+      if (refreshTimerRef.current !== null) {
+        window.clearTimeout(refreshTimerRef.current)
+        refreshTimerRef.current = null
+      }
       void supabase.removeChannel(channel)
     }
-  }, [kitchenId, loadLedger])
+  }, [kitchenId, scheduleLedgerRefresh])
 
   const selectedKitchen = kitchens.find((kitchen) => kitchen.id === kitchenId)
   const openingEvent = events.find(
@@ -418,7 +437,8 @@ export function BalancePage() {
     }
   }
 
-  const hasOpening = Boolean(openingEvent)
+  const isLedgerLoading = loading || (Boolean(kitchenId) && loadedKitchenIdRef.current !== kitchenId)
+  const hasOpening = loadedKitchenIdRef.current === kitchenId && Boolean(openingEvent)
   const lowBalance = hasOpening && currentBalance < LOW_BALANCE_LIMIT
   const timelinePeriodLabel = range.startDate === range.endDate
     ? formatDate(range.startDate)
@@ -426,26 +446,16 @@ export function BalancePage() {
 
   return (
     <div className="balance-page">
-      <header className="balance-page-heading">
-        <h2>Saldo</h2>
-        {hasOpening ? (
-          <div className="balance-header-actions">
-            <button type="button" className="balance-button" onClick={() => openForm('movement')}>
-              <Plus aria-hidden="true" /> Tambah Mutasi
-            </button>
-            <button type="button" className="balance-button balance-button-primary" onClick={() => openForm('reconciliation')}>
-              <ClipboardCheck aria-hidden="true" /> Rekonsiliasi
-            </button>
-          </div>
-        ) : null}
-      </header>
-
-      <section className="balance-filter-panel" aria-label="Filter saldo">
-        <label className="balance-field">
-          <span>Dapur</span>
+            <section className="balance-filter-panel" aria-label="Filter saldo">
+        <div className="balance-field">
           <select
+            aria-label="Dapur"
             value={kitchenId}
-            onChange={(event) => setKitchenId(event.target.value)}
+            onChange={(event) => {
+              setEvents([])
+              setLoading(true)
+              setKitchenId(event.target.value)
+            }}
             disabled={kitchens.length === 0}
           >
             {kitchens.length === 0 ? <option value="">Tidak ada dapur aktif</option> : null}
@@ -453,14 +463,14 @@ export function BalancePage() {
               <option value={kitchen.id} key={kitchen.id}>{kitchen.name}</option>
             ))}
           </select>
-        </label>
+        </div>
         <div className="balance-date-filter">
-          <span>Periode timeline</span>
           <DateRangePicker
             value={range}
             onChange={setRange}
             className="balance-date-range"
             placeholder="Pilih rentang tanggal"
+            ariaLabel="Periode timeline"
           />
         </div>
         {!hasOpening ? (
@@ -475,12 +485,11 @@ export function BalancePage() {
 
       {loadError ? <div className="balance-error" role="alert">{loadError}</div> : null}
 
-      {!hasOpening && !loading && kitchenId ? (
+      {!hasOpening && !isLedgerLoading && kitchenId ? (
         <section className="balance-first-entry">
           <div className="balance-first-entry-icon"><Wallet aria-hidden="true" /></div>
           <div>
             <h3>Saldo awal belum dicatat</h3>
-            <p>Masukkan saldo VA aktual pertama untuk mulai menghitung seluruh pengurangan dan penambahan setelah tanggal tersebut.</p>
           </div>
         </section>
       ) : null}
@@ -496,7 +505,7 @@ export function BalancePage() {
       ) : null}
 
       <section className="balance-summary-grid" aria-label="Ringkasan saldo periode">
-        {loading ? (
+        {isLedgerLoading ? (
           Array.from({ length: 6 }, (_, index) => (
             <div className="balance-summary-card" key={index}>
               <Skeleton className="balance-skeleton-label" />
@@ -533,7 +542,7 @@ export function BalancePage() {
         )}
       </section>
 
-      {!loading && hasOpening ? (
+      {!isLedgerLoading && hasOpening ? (
         <div className="balance-period-totals">
           <span>Total pengurangan: <strong>{formatCurrency(summary.totalOut)}</strong></span>
           <span>Total penambahan: <strong className="balance-positive">{formatCurrency(summary.totalIn)}</strong></span>
@@ -549,7 +558,7 @@ export function BalancePage() {
           </div>
         </div>
 
-        {loading ? (
+        {isLedgerLoading ? (
           <div className="balance-loading-list" role="status" aria-label="Memuat timeline">
             {Array.from({ length: 5 }, (_, index) => <Skeleton key={index} className="balance-loading-row" />)}
           </div>
