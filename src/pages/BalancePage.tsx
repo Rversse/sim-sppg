@@ -460,7 +460,12 @@ export function BalancePage() {
 
   const requestKey = kitchenId || '__all__'
   const isLedgerLoading = loading || (kitchens.length > 0 && loadedKitchenId !== requestKey)
-  const lowBalance = hasOpening && currentBalance < LOW_BALANCE_LIMIT
+  const lowBalance = hasOpening && (isAllKitchens
+    ? openingEvents.some((opening) => {
+        const latest = [...events].reverse().find((event) => event.kitchen_id === opening.kitchen_id)
+        return latest ? toNumber(latest.running_balance) < LOW_BALANCE_LIMIT : false
+      })
+    : currentBalance < LOW_BALANCE_LIMIT)
   const timelinePeriodLabel = range.startDate === range.endDate
     ? formatDate(range.startDate)
     : `${formatDate(range.startDate)} – ${formatDate(range.endDate)}`
