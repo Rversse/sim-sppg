@@ -517,34 +517,6 @@
   font-weight: 600;
 }
 
-.balance-source-tag {
-  display: inline-flex;
-  max-width: 170px;
-  padding: 4px 7px;
-  overflow: hidden;
-  border: 1px solid var(--theme-border);
-  border-radius: 6px;
-  background: var(--theme-surface-soft);
-  color: var(--theme-text-secondary);
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.balance-source-maker_audit {
-  border-color: color-mix(in srgb, var(--theme-warning) 32%, var(--theme-border));
-  background: var(--theme-warning-soft);
-  color: var(--theme-warning);
-}
-
-.balance-source-maker_import {
-  border-color: color-mix(in srgb, var(--theme-primary) 24%, var(--theme-border));
-  background: var(--theme-primary-soft);
-  color: var(--theme-primary);
-}
-
 .balance-running-cell strong {
   color: var(--theme-text-primary);
   font-size: 11px;
