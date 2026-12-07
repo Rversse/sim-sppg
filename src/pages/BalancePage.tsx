@@ -53,7 +53,7 @@ function amountValue(value: string): number {
 
 function eventTitle(event: BalanceLedgerEvent): string {
   switch (event.event_type) {
-    case 'opening_balance': return 'Saldo Awal'
+    case 'opening_balance': return event.balance_basis === 'remaining_balance' ? 'Saldo Awal (hasil perhitungan)' : 'Saldo Awal'
     case 'top_up': return 'Top-up Manual'
     case 'withdrawal': return 'Penarikan Manual'
     case 'reconciliation': return 'Rekonsiliasi Saldo'
