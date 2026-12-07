@@ -201,6 +201,14 @@
   transform: none;
 }
 
+.balance-filter-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .balance-icon-button {
   display: grid;
   width: 40px;
@@ -855,10 +863,14 @@
     align-self: center;
   }
 
-  .balance-filter-panel > .balance-button {
+  .balance-filter-panel > .balance-filter-actions {
     grid-column: 1;
     grid-row: 3;
-    justify-self: stretch;
+    justify-content: flex-start;
+  }
+
+  .balance-filter-actions .balance-button {
+    flex: 1 1 0;
   }
 
   .balance-filter-panel > .balance-icon-button {
