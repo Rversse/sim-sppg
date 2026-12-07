@@ -160,11 +160,11 @@ export function BalancePage() {
   }, [kitchenId, range.endDate, today])
 
   useEffect(() => {
-    void loadKitchens()
+    void Promise.resolve().then(loadKitchens)
   }, [loadKitchens])
 
   useEffect(() => {
-    void loadLedger()
+    void Promise.resolve().then(loadLedger)
   }, [loadLedger])
 
   useEffect(() => {
