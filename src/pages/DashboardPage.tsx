@@ -74,6 +74,13 @@ const FLOW_OPTIONS: { value: DashboardFlow | ''; label: string }[] = [
   { value: 'operational_disbursement', label: 'Pencairan Insentif' }
 ]
 
+const ADMIN_ENTRY_FLOW_OPTIONS: { value: DashboardFlow; label: string }[] = [
+  { value: 'income', label: 'RAB - Pencairan' },
+  { value: 'expense', label: 'RAB - Pencairan Real' },
+  { value: 'gas', label: 'OPS - Arutala' },
+  { value: 'ops_real', label: 'OPS - Arutala Real' }
+]
+
 function isKoperasiArutalaAccount(account: DashboardTransaction['accounts'] | undefined) {
   const value = Array.isArray(account) ? account[0] : account
   return value?.name?.trim().toLowerCase() === 'koperasi arutala'
@@ -1152,7 +1159,7 @@ export function DashboardPage() {
       const selectedKitchen = kitchens.find((kitchen) => kitchen.id === value)
       const availableFlows = isOperator
         ? ['ops_disbursement_real'] as DashboardFlow[]
-        : getAvailableFlowsForKitchen(selectedKitchen?.name, includeSppgRent)
+        : ADMIN_ENTRY_FLOW_OPTIONS.map((option) => option.value)
       const nextFlowType = isOperator
         ? 'ops_disbursement_real'
         : preserveSupplierFlow && availableFlows.includes('expense')
@@ -2387,12 +2394,8 @@ export function DashboardPage() {
                           : 'Pilih jenis transaksi'}
                       </option>
                       {formKitchenId
-                        ? FLOW_OPTIONS.filter(
-                            (option) =>
-                              option.value !== '' &&
-                              availableFormFlows.includes(
-                                option.value as DashboardFlow
-                              )
+                        ? ADMIN_ENTRY_FLOW_OPTIONS.filter((option) =>
+                            availableFormFlows.includes(option.value)
                           ).map((option) => (
                             <option key={option.value} value={option.value}>
                               {option.label}
