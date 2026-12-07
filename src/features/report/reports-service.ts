@@ -256,6 +256,16 @@ function getAmount(value: number | string | null) {
   return Number(value ?? 0) || 0
 }
 
+function isArutalaOpsTransaction(
+  transaction: Pick<ReportTransaction, 'flow_type' | 'category' | 'accounts'>
+) {
+  return (
+    transaction.flow_type === 'neutral' &&
+    transaction.category === 'OPS' &&
+    transaction.accounts?.name?.trim().toLowerCase() === 'koperasi arutala'
+  )
+}
+
 function getSupplierName(
   supplier:
     | {
@@ -564,10 +574,7 @@ export async function getOverallReport(
     } else if (transaction.flow_type === 'expense' && transaction.category === 'Supplier') {
       kitchen.expense += amount
     } else if (
-      transaction.flow_type === 'neutral' &&
-      transaction.accounts?.name?.trim().toLowerCase() === 'koperasi arutala' &&
-      transaction.accounts?.bank?.trim().toUpperCase() === 'BNI' &&
-      transaction.accounts?.account_number?.replace(/\s+/g, '') === '1985322260'
+      isArutalaOpsTransaction(transaction)
     ) {
       kitchen.gas += amount
     } else if (transaction.flow_type === 'ops_disbursement_real') {
@@ -634,10 +641,7 @@ export async function getOverallReport(
     } else if (transaction.flow_type === 'expense' && transaction.category === 'Supplier') {
       dailyRow.expense += amount
     } else if (
-      transaction.flow_type === 'neutral' &&
-      transaction.accounts?.name?.trim().toLowerCase() === 'koperasi arutala' &&
-      transaction.accounts?.bank?.trim().toUpperCase() === 'BNI' &&
-      transaction.accounts?.account_number?.replace(/\s+/g, '') === '1985322260'
+      isArutalaOpsTransaction(transaction)
     ) {
       dailyRow.gas += amount
     } else if (transaction.flow_type === 'ops_disbursement_real') {
