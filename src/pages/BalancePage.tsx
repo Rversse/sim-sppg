@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import {
   AlertTriangle,
   ArrowDownLeft,
-  ArrowUpRight,
   CalendarClock,
   ClipboardCheck,
   History,
@@ -301,12 +300,15 @@ export function BalancePage() {
     event.preventDefault()
     if (!user?.id || !kitchenId || !formMode) return
 
+    const isReconciliation =
+      formMode === 'reconciliation' ||
+      (formMode === 'edit' && editingEvent?.event_type === 'reconciliation')
     const amount = amountValue(formAmount)
     if (!formAmount.trim() || !Number.isSafeInteger(amount)) {
       error('Nominal belum valid', 'Masukkan nominal berupa angka bulat.')
       return
     }
-    if ((formMode === 'opening' || formEntryType !== 'reconciliation') && amount <= 0) {
+    if (!isReconciliation && amount <= 0) {
       error('Nominal belum valid', 'Nominal harus lebih besar dari nol.')
       return
     }
@@ -319,9 +321,6 @@ export function BalancePage() {
       return
     }
 
-    const isReconciliation =
-      formMode === 'reconciliation' ||
-      (formMode === 'edit' && editingEvent?.event_type === 'reconciliation')
     let signedAmount = amount
     let entryType: BalanceEntryType = formEntryType
     let expectedBalance: number | null = null
