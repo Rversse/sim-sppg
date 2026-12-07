@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   AlertTriangle,
-  ArrowDownLeft,
   CalendarClock,
   ClipboardCheck,
   History,
@@ -421,31 +420,24 @@ export function BalancePage() {
 
   const hasOpening = Boolean(openingEvent)
   const lowBalance = hasOpening && currentBalance < LOW_BALANCE_LIMIT
+  const timelinePeriodLabel = range.startDate === range.endDate
+    ? formatDate(range.startDate)
+    : `${formatDate(range.startDate)} – ${formatDate(range.endDate)}`
 
   return (
     <div className="balance-page">
       <header className="balance-page-heading">
-        <div>
-          <span className="balance-eyebrow">LAPORAN DAPUR</span>
-          <h2>Saldo</h2>
-          <p>Pantau saldo VA, mutasi pencairan, top-up, dan hasil rekonsiliasi setiap dapur.</p>
-        </div>
-        <div className="balance-header-actions">
-          {!hasOpening ? (
-            <button type="button" className="balance-button balance-button-primary" onClick={() => openForm('opening')}>
-              <Wallet aria-hidden="true" /> Input Saldo Awal
+        <h2>Saldo</h2>
+        {hasOpening ? (
+          <div className="balance-header-actions">
+            <button type="button" className="balance-button" onClick={() => openForm('movement')}>
+              <Plus aria-hidden="true" /> Tambah Mutasi
             </button>
-          ) : (
-            <>
-              <button type="button" className="balance-button" onClick={() => openForm('movement')}>
-                <Plus aria-hidden="true" /> Tambah Mutasi
-              </button>
-              <button type="button" className="balance-button balance-button-primary" onClick={() => openForm('reconciliation')}>
-                <ClipboardCheck aria-hidden="true" /> Rekonsiliasi
-              </button>
-            </>
-          )}
-        </div>
+            <button type="button" className="balance-button balance-button-primary" onClick={() => openForm('reconciliation')}>
+              <ClipboardCheck aria-hidden="true" /> Rekonsiliasi
+            </button>
+          </div>
+        ) : null}
       </header>
 
       <section className="balance-filter-panel" aria-label="Filter saldo">
@@ -471,6 +463,11 @@ export function BalancePage() {
             placeholder="Pilih rentang tanggal"
           />
         </div>
+        {!hasOpening ? (
+          <button type="button" className="balance-button balance-button-primary" onClick={() => openForm('opening')}>
+            <Wallet aria-hidden="true" /> Input Saldo Awal
+          </button>
+        ) : null}
         <button type="button" className="balance-icon-button" onClick={() => void loadLedger()} disabled={loading} aria-label="Muat ulang saldo" title="Muat ulang">
           <RefreshCw aria-hidden="true" />
         </button>
@@ -485,9 +482,6 @@ export function BalancePage() {
             <h3>Saldo awal belum dicatat</h3>
             <p>Masukkan saldo VA aktual pertama untuk mulai menghitung seluruh pengurangan dan penambahan setelah tanggal tersebut.</p>
           </div>
-          <button type="button" className="balance-button balance-button-primary" onClick={() => openForm('opening')}>
-            Input Saldo Awal
-          </button>
         </section>
       ) : null}
 
@@ -551,9 +545,8 @@ export function BalancePage() {
         <div className="balance-panel-heading">
           <div>
             <h3>Timeline Mutasi Saldo</h3>
-            <p>{selectedKitchen?.name ?? 'Pilih dapur'} · {formatDate(range.startDate)} – {formatDate(range.endDate)}</p>
+            <p>{selectedKitchen?.name ?? 'Pilih dapur'} · {timelinePeriodLabel}</p>
           </div>
-          <span className="balance-event-count">{periodEvents.length} kejadian</span>
         </div>
 
         {loading ? (
@@ -653,10 +646,6 @@ export function BalancePage() {
             </table>
           </div>
         )}
-        <footer className="balance-timeline-footnote">
-          <ArrowDownLeft aria-hidden="true" />
-          <span>Transaksi Dashboard, Import Pencairan, dan Audit dibaca otomatis. Baris yang sudah terhubung ke transaksi utama tidak dihitung ulang dari Audit.</span>
-        </footer>
       </section>
 
       {formMode ? (
