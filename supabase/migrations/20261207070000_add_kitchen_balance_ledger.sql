@@ -275,6 +275,7 @@ manual_events as (
     null::text as source_category,
     e.reconciliation_expected_balance as expected_balance,
     e.reconciliation_actual_balance as actual_balance,
+    e.reconciliation_source,
     case when e.entry_type = 'opening_balance' then 0 else 1 end as event_order
   from public.kitchen_balance_entries e
 ),
@@ -321,6 +322,7 @@ transaction_events as (
     t.category as source_category,
     null::bigint as expected_balance,
     null::bigint as actual_balance,
+    null::text as reconciliation_source,
     coalesce(t.maker_import_line_number, 0) as event_order
   from public.transactions t
   where t.kitchen_id is not null
@@ -352,6 +354,7 @@ audit_events as (
     r.category as source_category,
     null::bigint as expected_balance,
     null::bigint as actual_balance,
+    null::text as reconciliation_source,
     100000 + r.line_number as event_order
   from public.maker_import_batch_rows r
   join public.maker_import_batches b on b.id = r.batch_id
@@ -394,6 +397,7 @@ select
   e.source_category,
   e.expected_balance,
   e.actual_balance,
+  e.reconciliation_source,
   sum(case when e.status = 'posted' then e.signed_amount else 0 end)
     over (
       partition by e.kitchen_id
