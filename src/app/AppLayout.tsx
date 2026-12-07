@@ -171,10 +171,64 @@ function getRoleLabel(role: string | undefined) {
   }
 }
 
+type VersionStatus = 'checking' | 'current' | 'update' | 'unavailable'
+
+const APP_BUILD_VERSION = import.meta.env.VITE_APP_VERSION
+
+function useAppVersionStatus(): VersionStatus {
+  const [status, setStatus] = useState<VersionStatus>('checking')
+
+  useEffect(() => {
+    let active = true
+    let checking = false
+
+    const checkVersion = async () => {
+      if (checking) return
+      checking = true
+      try {
+        const response = await fetch(`${import.meta.env.BASE_URL}version.json?check=${Date.now()}`, {
+          cache: 'no-store',
+          headers: { Accept: 'application/json' }
+        })
+        if (!response.ok) throw new Error(`Version check failed: ${response.status}`)
+        const latest = (await response.json()) as { version?: string }
+        if (!latest.version || !APP_BUILD_VERSION) throw new Error('Version information is missing')
+        if (active) setStatus(latest.version === APP_BUILD_VERSION ? 'current' : 'update')
+      } catch (error) {
+        console.warn('Tidak dapat memeriksa versi aplikasi:', error)
+        if (active) setStatus('unavailable')
+      } finally {
+        checking = false
+      }
+    }
+
+    const checkWhenVisible = () => {
+      if (document.visibilityState === 'visible') void checkVersion()
+    }
+
+    void checkVersion()
+    const intervalId = window.setInterval(() => void checkVersion(), 60_000)
+    document.addEventListener('visibilitychange', checkWhenVisible)
+    window.addEventListener('pageshow', checkWhenVisible)
+    window.addEventListener('focus', checkWhenVisible)
+
+    return () => {
+      active = false
+      window.clearInterval(intervalId)
+      document.removeEventListener('visibilitychange', checkWhenVisible)
+      window.removeEventListener('pageshow', checkWhenVisible)
+      window.removeEventListener('focus', checkWhenVisible)
+    }
+  }, [])
+
+  return status
+}
+
 export function AppLayout() {
   const { user } = useAuth()
   const { success, error } = useToast()
   const { pathname } = useLocation()
+  const versionStatus = useAppVersionStatus()
   const [collapsedSections, setCollapsedSections] = useState<string[]>([])
   const [menuOpen, setMenuOpen] = useState(false)
   const menuTriggerRef = useRef<HTMLButtonElement>(null)
@@ -313,6 +367,20 @@ export function AppLayout() {
             </div>
           ))}
         </nav>
+        <div className={`app-version-status is-${versionStatus}`} role="status" aria-live="polite">
+          <span className="app-version-status-title">
+            {versionStatus === 'current'
+              ? 'Versi Terbaru'
+              : versionStatus === 'update'
+                ? 'Versi Terbaru Terdeteksi'
+                : versionStatus === 'checking'
+                  ? 'Memeriksa Versi'
+                  : 'Status Versi Tidak Tersedia'}
+          </span>
+          {versionStatus === 'update' ? (
+            <span className="app-version-status-description">Refresh (CTRL + F5) untuk menggunakan update terbaru</span>
+          ) : null}
+        </div>
       </aside> : null}
       <div className="app-content">
         <header className="app-header">

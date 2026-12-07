@@ -22,6 +22,7 @@ jobs:
     env:
       VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      VITE_APP_VERSION: ${{ github.sha }}
 
     steps:
       - name: Checkout
@@ -38,6 +39,12 @@ jobs:
 
       - name: Lint and build
         run: npm run check
+
+      - name: Prepare deployment version
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '{"version":"%s","deployedAt":"%s"}\\n' "$GITHUB_SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > dist/version.json
 
       - name: Prepare SPA route entry points
         shell: bash

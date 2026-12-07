@@ -1476,3 +1476,40 @@ textarea:disabled {
   }
 }
 
+
+
+/* Application deployment version status */
+.app-version-status {
+  display: grid;
+  gap: 4px;
+  margin: auto 12px 14px;
+  padding: 10px 11px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--ui-radius-control);
+  background: var(--theme-surface);
+  font-size: var(--ui-text-xs);
+  line-height: 1.4;
+}
+
+.app-version-status-title {
+  color: var(--theme-text-secondary);
+  font-weight: var(--ui-weight-semibold);
+}
+
+.app-version-status.is-current .app-version-status-title {
+  color: #16803c;
+}
+
+.app-version-status.is-update .app-version-status-title {
+  color: var(--theme-primary);
+}
+
+.app-version-status-description {
+  color: var(--theme-text-muted);
+  font-size: 11px;
+}
+
+.app-version-status.is-unavailable .app-version-status-title,
+.app-version-status.is-checking .app-version-status-title {
+  color: var(--theme-text-muted);
+}
