@@ -254,7 +254,9 @@ export async function getTransactionAccounts(
         `
         )
         .eq('kitchen_id', kitchenId)
-        .eq('flow_type', flowType === 'gas' ? 'neutral' : flowType)
+        // OPS - Arutala follows the same per-kitchen Arutala destination
+        // mapping as RAB - Pencairan, including kitchens without a neutral rule.
+        .eq('flow_type', flowType === 'gas' ? 'income' : flowType)
 
       if (error) {
         throw error
