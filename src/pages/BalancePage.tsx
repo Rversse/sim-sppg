@@ -54,7 +54,7 @@ function amountValue(value: string): number {
 
 function eventTitle(event: BalanceLedgerEvent): string {
   switch (event.event_type) {
-    case 'opening_balance': return event.balance_basis === 'remaining_balance' ? 'Saldo Awal (hasil perhitungan)' : 'Saldo Awal'
+    case 'opening_balance': return 'Saldo Awal'
     case 'top_up': return 'Top-up Manual'
     case 'withdrawal': return 'Penarikan Manual'
     case 'reconciliation': return 'Rekonsiliasi Saldo'
@@ -477,6 +477,32 @@ export function BalancePage() {
     ? formatDate(range.startDate)
     : `${formatDate(range.startDate)} – ${formatDate(range.endDate)}`
 
+  function aggregateDailyOutflows(rows: BalanceLedgerEvent[]): BalanceLedgerEvent[] {
+    const inboundRows = rows.filter((event) => toNumber(event.signed_amount) >= 0)
+    const outboundRows = rows.filter((event) => toNumber(event.signed_amount) < 0)
+    if (outboundRows.length === 0) return rows
+
+    const totalOut = outboundRows.reduce((total, event) => total + Math.abs(toNumber(event.signed_amount)), 0)
+    const lastEvent = outboundRows[outboundRows.length - 1]
+    const aggregate: BalanceLedgerEvent = {
+      ...lastEvent,
+      event_id: `aggregate-outflow-${lastEvent.kitchen_id}-${lastEvent.event_date}`,
+      entry_id: null,
+      event_type: 'aggregate_outflow',
+      description: 'Pencairan Keluar',
+      note: null,
+      amount: totalOut,
+      signed_amount: -totalOut,
+      editable: false,
+      running_balance: rows[rows.length - 1]?.running_balance ?? lastEvent.running_balance
+    }
+    return [...inboundRows, aggregate].sort((a, b) =>
+      a.event_date.localeCompare(b.event_date) ||
+      a.event_at.localeCompare(b.event_at) ||
+      (a.event_type === 'aggregate_outflow' ? 1 : b.event_type === 'aggregate_outflow' ? -1 : a.event_order - b.event_order)
+    )
+  }
+
   function renderBalanceRow(event: BalanceLedgerEvent, showKitchen: boolean) {
     const signed = toNumber(event.signed_amount)
     const inbound = signed > 0
@@ -491,7 +517,7 @@ export function BalancePage() {
         <td>
           <div className="balance-activity-cell">
             <strong>{eventTitle(event)}</strong>
-            {!autoEvent && event.description ? <span>{event.description}</span> : null}
+            {!autoEvent && event.description && event.event_type !== 'opening_balance' ? <span>{event.description}</span> : null}
             {!autoEvent && event.note ? <small>{event.note}</small> : null}
             {event.event_type === 'reconciliation' ? <small className="balance-unverified-note">Selisih belum teridentifikasi</small> : null}
             {cancelled ? <small className="balance-cancelled-label">Dibatalkan · tidak dihitung</small> : null}
@@ -593,42 +619,36 @@ export function BalancePage() {
         </section>
       ) : null}
 
-      <section className="balance-summary-grid" aria-label="Ringkasan saldo periode">
-        {isLedgerLoading ? (
-          Array.from({ length: 4 }, (_, index) => (
-            <div className="balance-summary-card" key={index}>
-              <Skeleton className="balance-skeleton-label" />
-              <Skeleton className="balance-skeleton-value" />
-            </div>
-          ))
-        ) : (
-          <>
-            <article className="balance-summary-card">
-              <span>Saldo Awal Periode</span>
-              <strong>{formatCurrency(summary.startBalance)}</strong>
-            </article>
-            <article className="balance-summary-card">
-              <span>Total Pemasukan</span>
-              <strong className="balance-positive">{formatCurrency(summary.totalIn)}</strong>
-            </article>
-            <article className="balance-summary-card">
-              <span>Total Pengurangan</span>
-              <strong>{formatCurrency(summary.totalOut)}</strong>
-            </article>
-            <article className="balance-summary-card balance-summary-card-emphasis">
-              <span>Saldo Akhir Periode</span>
-              <strong>{formatCurrency(summary.endBalance)}</strong>
-            </article>
-          </>
-        )}
-      </section>
-
-      {!isLedgerLoading && hasOpening ? (
-        <div className="balance-period-totals">
-          <span>Total pengurangan: <strong>{formatCurrency(summary.totalOut)}</strong></span>
-          <span>Total penambahan: <strong className="balance-positive">{formatCurrency(summary.totalIn)}</strong></span>
-          <span>Saldo terakhir: <strong>{formatCurrency(currentBalance)}</strong></span>
-        </div>
+      {kitchenId ? (
+        <section className="balance-summary-grid" aria-label="Ringkasan saldo periode">
+          {isLedgerLoading ? (
+            Array.from({ length: 4 }, (_, index) => (
+              <div className="balance-summary-card" key={index}>
+                <Skeleton className="balance-skeleton-label" />
+                <Skeleton className="balance-skeleton-value" />
+              </div>
+            ))
+          ) : (
+            <>
+              <article className="balance-summary-card">
+                <span>Saldo Awal Periode</span>
+                <strong>{formatCurrency(summary.startBalance)}</strong>
+              </article>
+              <article className="balance-summary-card">
+                <span>Total Pemasukan</span>
+                <strong className="balance-positive">{formatCurrency(summary.totalIn)}</strong>
+              </article>
+              <article className="balance-summary-card">
+                <span>Total Pengurangan</span>
+                <strong>{formatCurrency(summary.totalOut)}</strong>
+              </article>
+              <article className="balance-summary-card balance-summary-card-emphasis">
+                <span>Saldo Akhir Periode</span>
+                <strong>{formatCurrency(summary.endBalance)}</strong>
+              </article>
+            </>
+          )}
+        </section>
       ) : null}
 
       <section className="balance-timeline-panel">
@@ -689,13 +709,16 @@ export function BalancePage() {
                   </tbody>
                 )
               }) : isAllKitchens ? (
-                <tbody>{visiblePeriodEvents.map((event) => renderBalanceRow(event, true))}</tbody>
+                <tbody>{kitchens.flatMap((kitchen) => {
+                  const kitchenRows = visiblePeriodEvents.filter((event) => event.kitchen_id === kitchen.id)
+                  return aggregateDailyOutflows(kitchenRows).map((event) => renderBalanceRow(event, true))
+                })}</tbody>
               ) : groupedEvents.map(([date, dayEvents]) => (
                 <tbody key={date}>
                   <tr className="balance-day-heading">
                     <td colSpan={5}>{formatDate(date)}</td>
                   </tr>
-                  {dayEvents.map((event) => renderBalanceRow(event, false))}
+                  {aggregateDailyOutflows(dayEvents).map((event) => renderBalanceRow(event, false))}
                 </tbody>
               ))}
             </table>
