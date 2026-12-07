@@ -103,6 +103,7 @@ export function BalancePage() {
   const { user } = useAuth()
   const { success, error, warning } = useToast()
   const today = getTodayLocal()
+  const ledgerThroughDate = range.endDate > today ? range.endDate : today
   const [kitchens, setKitchens] = useState<BalanceKitchen[]>([])
   const [kitchenId, setKitchenId] = useState('')
   const [range, setRange] = useState<DateRangeValue>({
@@ -153,9 +154,9 @@ export function BalancePage() {
     if (loadedKitchenIdRef.current !== kitchenId) setLoading(true)
 
     try {
-      // The ledger is always loaded through today; period filtering is client-side.
-      // Changing the selected date range must not trigger another database load.
-      const rows = await getBalanceLedger(kitchenId, today)
+      // Past-period filtering is client-side. Only a range extending into the future
+      // changes the through-date and requires a different ledger query.
+      const rows = await getBalanceLedger(kitchenId, ledgerThroughDate)
       if (requestId !== ledgerRequestRef.current) return
       setEvents(rows)
       setLoadError('')
@@ -167,7 +168,7 @@ export function BalancePage() {
     } finally {
       if (requestId === ledgerRequestRef.current) setLoading(false)
     }
-  }, [kitchenId, today])
+  }, [kitchenId, ledgerThroughDate])
 
   useEffect(() => {
     void Promise.resolve().then(loadKitchens)
@@ -446,7 +447,7 @@ export function BalancePage() {
 
   return (
     <div className="balance-page">
-            <section className="balance-filter-panel" aria-label="Filter saldo">
+      <section className="balance-filter-panel" aria-label="Filter saldo">
         <div className="balance-field">
           <select
             aria-label="Dapur"
@@ -473,11 +474,22 @@ export function BalancePage() {
             ariaLabel="Periode timeline"
           />
         </div>
-        {!hasOpening ? (
-          <button type="button" className="balance-button balance-button-primary" onClick={() => openForm('opening')}>
-            <Wallet aria-hidden="true" /> Input Saldo Awal
-          </button>
-        ) : null}
+        <div className="balance-filter-actions">
+          {hasOpening ? (
+            <>
+              <button type="button" className="balance-button" onClick={() => openForm('movement')}>
+                <Plus aria-hidden="true" /> Tambah Mutasi
+              </button>
+              <button type="button" className="balance-button balance-button-primary" onClick={() => openForm('reconciliation')}>
+                <ClipboardCheck aria-hidden="true" /> Rekonsiliasi
+              </button>
+            </>
+          ) : (
+            <button type="button" className="balance-button balance-button-primary" onClick={() => openForm('opening')}>
+              <Wallet aria-hidden="true" /> Input Saldo Awal
+            </button>
+          )}
+        </div>
         <button type="button" className="balance-icon-button" onClick={() => void loadLedger()} disabled={loading} aria-label="Muat ulang saldo" title="Muat ulang">
           <RefreshCw aria-hidden="true" />
         </button>
