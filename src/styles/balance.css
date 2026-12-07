@@ -517,6 +517,45 @@
   font-weight: 600;
 }
 
+.balance-kitchen-group-row td {
+  padding: 0 !important;
+  background: var(--theme-surface-soft);
+}
+
+.balance-kitchen-group-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 42px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 13px;
+  border: 0;
+  background: transparent;
+  color: var(--theme-text-primary);
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.balance-kitchen-group-toggle small {
+  margin-left: auto;
+  color: var(--theme-text-muted);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.balance-kitchen-group-toggle svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 120ms ease;
+}
+
+.balance-kitchen-group-toggle.is-expanded svg {
+  transform: rotate(180deg);
+}
+
 .balance-running-cell strong {
   color: var(--theme-text-primary);
   font-size: 11px;
@@ -781,6 +820,19 @@
   color: var(--theme-text-muted);
   font-size: 10px;
   line-height: 1.4;
+}
+
+.balance-page.app-page--small {
+  width: min(70%, 1050px);
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+@media (max-width: 1100px) {
+  .balance-page.app-page--small {
+    width: 100%;
+    max-width: 100%;
+  }
 }
 
 @media (max-width: 1320px) {
