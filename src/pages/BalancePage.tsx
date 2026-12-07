@@ -478,32 +478,42 @@ export function BalancePage() {
     : `${formatDate(range.startDate)} – ${formatDate(range.endDate)}`
 
   function aggregateDailyOutflows(rows: BalanceLedgerEvent[]): BalanceLedgerEvent[] {
-    const inboundRows = rows.filter((event) => toNumber(event.signed_amount) >= 0)
-    const cancelledRows = rows.filter((event) => event.status === 'cancelled')
-    const postedOutflows = rows.filter((event) =>
-      event.status === 'posted' && toNumber(event.signed_amount) < 0
-    )
-    if (postedOutflows.length === 0) return rows
-
-    const totalOut = postedOutflows.reduce((total, event) => total + Math.abs(toNumber(event.signed_amount)), 0)
-    const lastEvent = postedOutflows[postedOutflows.length - 1]
-    const aggregate: BalanceLedgerEvent = {
-      ...lastEvent,
-      event_id: `aggregate-outflow-${lastEvent.kitchen_id}-${lastEvent.event_date}`,
-      entry_id: null,
-      event_type: 'aggregate_outflow',
-      description: 'Pencairan Keluar',
-      note: null,
-      amount: totalOut,
-      signed_amount: -totalOut,
-      editable: false,
-      running_balance: rows[rows.length - 1]?.running_balance ?? lastEvent.running_balance
+    const byDate = new Map<string, BalanceLedgerEvent[]>()
+    for (const event of rows) {
+      const dayRows = byDate.get(event.event_date) ?? []
+      dayRows.push(event)
+      byDate.set(event.event_date, dayRows)
     }
-    return [...inboundRows, ...cancelledRows.filter((event) => toNumber(event.signed_amount) < 0), aggregate].sort((a, b) =>
-      a.event_date.localeCompare(b.event_date) ||
-      a.event_at.localeCompare(b.event_at) ||
-      (a.event_type === 'aggregate_outflow' ? 1 : b.event_type === 'aggregate_outflow' ? -1 : a.event_order - b.event_order)
-    )
+
+    return [...byDate.entries()].flatMap(([date, dayRows]) => {
+      const inboundRows = dayRows.filter((event) => toNumber(event.signed_amount) >= 0)
+      const cancelledOutflows = dayRows.filter((event) =>
+        event.status === 'cancelled' && toNumber(event.signed_amount) < 0
+      )
+      const postedOutflows = dayRows.filter((event) =>
+        event.status === 'posted' && toNumber(event.signed_amount) < 0
+      )
+      if (postedOutflows.length === 0) return dayRows
+
+      const totalOut = postedOutflows.reduce((total, event) => total + Math.abs(toNumber(event.signed_amount)), 0)
+      const lastEvent = postedOutflows[postedOutflows.length - 1]
+      const aggregate: BalanceLedgerEvent = {
+        ...lastEvent,
+        event_id: `aggregate-outflow-${lastEvent.kitchen_id}-${date}`,
+        entry_id: null,
+        event_type: 'aggregate_outflow',
+        description: 'Pencairan Keluar',
+        note: null,
+        amount: totalOut,
+        signed_amount: -totalOut,
+        editable: false,
+        running_balance: dayRows[dayRows.length - 1]?.running_balance ?? lastEvent.running_balance
+      }
+      return [...inboundRows, ...cancelledOutflows, aggregate].sort((a, b) =>
+        a.event_at.localeCompare(b.event_at) ||
+        (a.event_type === 'aggregate_outflow' ? 1 : b.event_type === 'aggregate_outflow' ? -1 : a.event_order - b.event_order)
+      )
+    })
   }
 
   function renderBalanceRow(event: BalanceLedgerEvent, showKitchen: boolean) {
