@@ -261,7 +261,7 @@ function isArutalaOpsTransaction(
 ) {
   return (
     transaction.flow_type === 'neutral' &&
-    transaction.category === 'OPS' &&
+    (transaction.category === 'OPS' || transaction.category === 'GAS') &&
     transaction.accounts?.name?.trim().toLowerCase() === 'koperasi arutala'
   )
 }
