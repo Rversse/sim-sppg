@@ -63,20 +63,18 @@ function eventTitle(event: BalanceLedgerEvent): string {
     case 'operational_disbursement': return 'Pencairan Insentif'
     case 'maker_audit': return 'Audit Import Pencairan'
     case 'auto_rab_payout': return 'RAB - Pencairan'
-    case 'auto_rab_real': return 'RAB - Real (Total Supplier)'
     case 'auto_ops_arutala': return 'OPS - Arutala'
     case 'auto_ops_pencairan': return 'OPS - Pencairan'
     case 'auto_sppg_incentive': return 'Insentif SPPG'
     case 'auto_pic_incentive': return 'Insentif PIC'
     case 'auto_relawan_salary': return 'Gaji Relawan'
-    case 'auto_combined_payroll': return 'Gaji & Insentif PIC (Audit)'
     default: return event.description || 'Mutasi Saldo'
   }
 }
 
 function entryTypeLabel(value: unknown): string {
   switch (String(value ?? '')) {
-    case 'opening_balance': return 'Saldo Awal'
+    case 'opening_balance': return event.balance_basis === 'remaining_balance' ? 'Saldo Awal (hasil perhitungan)' : 'Saldo Awal'
     case 'top_up': return 'Top-up'
     case 'withdrawal': return 'Penarikan'
     case 'reconciliation': return 'Rekonsiliasi'
@@ -126,6 +124,7 @@ export function BalancePage() {
   const [formNote, setFormNote] = useState('')
   const [formReason, setFormReason] = useState('')
   const [formSource, setFormSource] = useState<'admin_checked' | 'kitchen_reported'>('admin_checked')
+  const [balanceBasis, setBalanceBasis] = useState<'opening_balance' | 'remaining_balance'>('opening_balance')
   const [historyEvent, setHistoryEvent] = useState<BalanceLedgerEvent | null>(null)
   const [historyRows, setHistoryRows] = useState<BalanceEntryRevision[]>([])
   const [historyLoading, setHistoryLoading] = useState(false)
@@ -134,7 +133,7 @@ export function BalancePage() {
     try {
       const rows = await getBalanceKitchens()
       setKitchens(rows)
-      setKitchenId((current) => current || rows[0]?.id || '')
+      setKitchenId((current) => current || '')
     } catch (loadError) {
       console.error(loadError)
       setLoadError('Gagal memuat daftar dapur.')
@@ -142,7 +141,7 @@ export function BalancePage() {
   }, [])
 
   const loadLedger = useCallback(async () => {
-    if (!kitchenId) {
+    if (kitchens.length === 0) {
       ledgerRequestRef.current += 1
       loadedKitchenIdRef.current = ''
       setLoadedKitchenId('')
@@ -152,17 +151,19 @@ export function BalancePage() {
     }
 
     const requestId = ++ledgerRequestRef.current
-    if (loadedKitchenIdRef.current !== kitchenId) setLoading(true)
+    const selectedIds = kitchenId ? [kitchenId] : kitchens.map((kitchen) => kitchen.id)
+    const requestKey = kitchenId || '__all__'
+    if (loadedKitchenIdRef.current !== requestKey) setLoading(true)
 
     try {
       // Past-period filtering is client-side. Only a range extending into the future
       // changes the through-date and requires a different ledger query.
-      const rows = await getBalanceLedger(kitchenId, ledgerThroughDate)
+      const rows = await getBalanceLedger(selectedIds, ledgerThroughDate)
       if (requestId !== ledgerRequestRef.current) return
       setEvents(rows)
       setLoadError('')
-      loadedKitchenIdRef.current = kitchenId
-      setLoadedKitchenId(kitchenId)
+      loadedKitchenIdRef.current = requestKey
+      setLoadedKitchenId(requestKey)
     } catch (loadError) {
       if (requestId !== ledgerRequestRef.current) return
       console.error(loadError)
@@ -170,7 +171,7 @@ export function BalancePage() {
     } finally {
       if (requestId === ledgerRequestRef.current) setLoading(false)
     }
-  }, [kitchenId, ledgerThroughDate])
+  }, [kitchenId, kitchens, ledgerThroughDate]
 
   useEffect(() => {
     void Promise.resolve().then(loadKitchens)
@@ -213,11 +214,16 @@ export function BalancePage() {
   }, [kitchenId, scheduleLedgerRefresh])
 
   const selectedKitchen = kitchens.find((kitchen) => kitchen.id === kitchenId)
-  const openingEvent = events.find(
+  const isAllKitchens = !kitchenId
+  const openingEvents = events.filter(
     (event) => event.event_type === 'opening_balance' && event.status === 'posted'
   )
-  const latestEvent = events[events.length - 1]
-  const currentBalance = latestEvent ? toNumber(latestEvent.running_balance) : 0
+  const hasOpening = openingEvents.length > 0
+  const currentBalance = kitchens.reduce((total, kitchen) => {
+    if (kitchenId && kitchen.id !== kitchenId) return total
+    const latest = [...events].reverse().find((event) => event.kitchen_id === kitchen.id)
+    return total + (latest ? toNumber(latest.running_balance) : 0)
+  }, 0)
 
   const periodEvents = useMemo(
     () => events.filter((event) =>
@@ -228,31 +234,33 @@ export function BalancePage() {
   )
 
   const summary = useMemo(() => {
-    const beforePeriod = events.filter((event) => event.event_date < range.startDate)
-    const firstOpening = events.find(
-      (event) => event.event_type === 'opening_balance' && event.status === 'posted'
-    )
-    const startBalance = beforePeriod.length
-      ? toNumber(beforePeriod[beforePeriod.length - 1].running_balance)
-      : firstOpening && firstOpening.event_date <= range.startDate
-        ? toNumber(firstOpening.running_balance)
-        : 0
-    const throughPeriod = events.filter((event) => event.event_date <= range.endDate)
-    const endBalance = throughPeriod.length
-      ? toNumber(throughPeriod[throughPeriod.length - 1].running_balance)
-      : startBalance
+    const scopedKitchenIds = kitchenId ? [kitchenId] : kitchens.map((kitchen) => kitchen.id)
+    const balanceAt = (date: string) => scopedKitchenIds.reduce((total, id) => {
+      const eligible = events.filter((event) => event.kitchen_id === id && event.event_date <= date)
+      return total + (eligible.length ? toNumber(eligible[eligible.length - 1].running_balance) : 0)
+    }, 0)
+    const beforeStart = scopedKitchenIds.reduce((total, id) => {
+      const eligible = events.filter((event) => event.kitchen_id === id && event.event_date < range.startDate)
+      const opening = events.find((event) => event.kitchen_id === id && event.event_type === 'opening_balance')
+      const value = eligible.length
+        ? toNumber(eligible[eligible.length - 1].running_balance)
+        : opening && opening.event_date <= range.startDate
+          ? toNumber(opening.running_balance)
+          : 0
+      return total + value
+    }, 0)
     const active = periodEvents.filter((event) => event.status === 'posted')
     const sumOutflow = (rows: BalanceLedgerEvent[]) =>
       rows.reduce((total, event) => total + Math.max(0, -toNumber(event.signed_amount)), 0)
     const sumInflow = (rows: BalanceLedgerEvent[]) =>
       rows.reduce((total, event) => total + Math.max(0, toNumber(event.signed_amount)), 0)
     return {
-      startBalance,
-      endBalance,
+      startBalance: beforeStart,
+      endBalance: balanceAt(range.endDate),
       totalOut: sumOutflow(active),
       totalIn: sumInflow(active.filter((event) => event.event_type !== 'opening_balance'))
     }
-  }, [events, periodEvents, range.endDate, range.startDate])
+  }, [events, kitchens, kitchenId, periodEvents, range.endDate, range.startDate])
 
   const groupedEvents = useMemo(() => {
     const groups = new Map<string, BalanceLedgerEvent[]>()
@@ -263,6 +271,23 @@ export function BalancePage() {
     }
     return [...groups.entries()]
   }, [periodEvents])
+
+  const kitchenGroups = useMemo(() => {
+    const groups = new Map<string, BalanceLedgerEvent[]>()
+    for (const event of periodEvents) {
+      const group = groups.get(event.kitchen_id) ?? []
+      group.push(event)
+      groups.set(event.kitchen_id, group)
+    }
+    return [...groups.entries()].map(([id, rows]) => ({
+      id,
+      name: kitchens.find((kitchen) => kitchen.id === id)?.name ?? 'Dapur',
+      rows: rows.sort((a, b) => a.event_date.localeCompare(b.event_date) || a.event_at.localeCompare(b.event_at) || a.event_order - b.event_order)
+    }))
+  }, [kitchens, periodEvents])
+
+  const [expandedKitchens, setExpandedKitchens] = useState<Set<string>>(() => new Set())
+  const useKitchenAccordion = isAllKitchens && range.startDate !== range.endDate
 
   function openForm(mode: FormMode) {
     setFormMode(mode)
@@ -280,15 +305,17 @@ export function BalancePage() {
     setFormNote('')
     setFormReason('')
     setFormSource('admin_checked')
+    setBalanceBasis('opening_balance')
   }
 
   function openEditForm(event: BalanceLedgerEvent) {
     if (!event.entry_id || event.status !== 'posted' || !event.editable) return
     const entryType = event.event_type as BalanceEntryType
+    setBalanceBasis(event.balance_basis ?? 'opening_balance')
     setFormMode('edit')
     setEditingEvent(event)
     setFormEntryType(entryType)
-    setFormDate(event.event_date)
+    setFormDate(event.balance_as_of_date ?? event.event_date)
     setFormAmount(String(
       entryType === 'reconciliation'
         ? toNumber(event.actual_balance)
@@ -360,6 +387,7 @@ export function BalancePage() {
       reconciliation_expected_balance: expectedBalance,
       reconciliation_actual_balance: actualBalance,
       reconciliation_source: reconciliationSource,
+      balance_basis: entryType === 'opening_balance' ? balanceBasis : 'opening_balance',
       ...(formMode === 'edit' ? { last_change_reason: formReason.trim() } : {})
     }
 
@@ -429,15 +457,60 @@ export function BalancePage() {
     }
   }
 
-  const isLedgerLoading = loading || (Boolean(kitchenId) && loadedKitchenId !== kitchenId)
-  const hasOpening = loadedKitchenId === kitchenId && Boolean(openingEvent)
+  const requestKey = kitchenId || '__all__'
+  const isLedgerLoading = loading || (kitchens.length > 0 && loadedKitchenId !== requestKey)
   const lowBalance = hasOpening && currentBalance < LOW_BALANCE_LIMIT
   const timelinePeriodLabel = range.startDate === range.endDate
     ? formatDate(range.startDate)
     : `${formatDate(range.startDate)} – ${formatDate(range.endDate)}`
 
+  function renderBalanceRow(event: BalanceLedgerEvent, showKitchen: boolean) {
+    const signed = toNumber(event.signed_amount)
+    const inbound = signed > 0
+    const outbound = signed < 0
+    const cancelled = event.status === 'cancelled'
+    const canEdit = event.editable && Boolean(event.entry_id) && !cancelled
+    const kitchenName = kitchens.find((kitchen) => kitchen.id === event.kitchen_id)?.name ?? '—'
+    const autoEvent = event.event_type.startsWith('auto_')
+    return (
+      <tr key={event.event_id} className={cancelled ? 'is-cancelled' : ''}>
+        {showKitchen ? <td>{kitchenName}</td> : null}
+        <td>
+          <div className="balance-activity-cell">
+            <strong>{eventTitle(event)}</strong>
+            {!autoEvent && event.description ? <span>{event.description}</span> : null}
+            {!autoEvent && event.note ? <small>{event.note}</small> : null}
+            {event.event_type === 'reconciliation' ? <small className="balance-unverified-note">Selisih belum teridentifikasi</small> : null}
+            {cancelled ? <small className="balance-cancelled-label">Dibatalkan · tidak dihitung</small> : null}
+            {isAllKitchens ? <small>{formatDate(event.event_date)}</small> : null}
+          </div>
+        </td>
+        <td className="is-number">
+          {inbound ? <strong className={cancelled ? 'balance-strike' : 'balance-positive'}>{formatCurrency(Math.abs(signed))}</strong> : '—'}
+        </td>
+        <td className="is-number">
+          {outbound ? <strong className={cancelled ? 'balance-strike' : ''}>{formatCurrency(Math.abs(signed))}</strong> : '—'}
+        </td>
+        <td className="is-number balance-running-cell"><strong>{formatCurrency(toNumber(event.running_balance))}</strong></td>
+        <td className="is-actions">
+          <div className="balance-row-actions">
+            {canEdit ? (
+              <button type="button" className="balance-row-action" onClick={() => openEditForm(event)} title="Edit mutasi" aria-label="Edit mutasi"><Pencil aria-hidden="true" /></button>
+            ) : null}
+            {event.entry_id ? (
+              <button type="button" className="balance-row-action" onClick={() => void openHistory(event)} title="Riwayat perubahan" aria-label="Riwayat perubahan"><History aria-hidden="true" /></button>
+            ) : null}
+            {canEdit && event.event_type !== 'opening_balance' ? (
+              <button type="button" className="balance-row-action is-danger" onClick={() => void handleCancelEntry(event)} title="Batalkan mutasi" aria-label="Batalkan mutasi"><X aria-hidden="true" /></button>
+            ) : null}
+          </div>
+        </td>
+      </tr>
+    )
+  }
+
   return (
-    <div className="balance-page">
+    <div className="balance-page app-page--small">
       <section className="balance-filter-panel" aria-label="Filter saldo">
         <div className="balance-field">
           <select
@@ -450,7 +523,7 @@ export function BalancePage() {
             }}
             disabled={kitchens.length === 0}
           >
-            {kitchens.length === 0 ? <option value="">Tidak ada dapur aktif</option> : null}
+            <option value="">Semua dapur</option>
             {kitchens.map((kitchen) => (
               <option value={kitchen.id} key={kitchen.id}>{kitchen.name}</option>
             ))}
@@ -466,7 +539,7 @@ export function BalancePage() {
           />
         </div>
         <div className="balance-filter-actions">
-          {hasOpening ? (
+          {isAllKitchens ? null : hasOpening ? (
             <>
               <button type="button" className="balance-button" onClick={() => openForm('movement')}>
                 <Plus aria-hidden="true" /> Tambah Mutasi
@@ -549,7 +622,7 @@ export function BalancePage() {
         <div className="balance-panel-heading">
           <div>
             <h3>Timeline Mutasi Saldo</h3>
-            <p>{selectedKitchen?.name ?? 'Pilih dapur'} · {timelinePeriodLabel}</p>
+            <p>{selectedKitchen?.name ?? 'Semua Dapur'} · {timelinePeriodLabel}</p>
           </div>
         </div>
 
@@ -557,87 +630,59 @@ export function BalancePage() {
           <div className="balance-loading-list" role="status" aria-label="Memuat timeline">
             {Array.from({ length: 5 }, (_, index) => <Skeleton key={index} className="balance-loading-row" />)}
           </div>
-        ) : !hasOpening ? (
-          <div className="balance-empty">
-            <Wallet aria-hidden="true" />
-            <strong>Belum ada data saldo</strong>
-            <span>Input saldo awal untuk mengaktifkan timeline mutasi dapur ini.</span>
-          </div>
-        ) : groupedEvents.length === 0 ? (
+        ) : periodEvents.length === 0 ? (
           <div className="balance-empty">
             <CalendarClock aria-hidden="true" />
-            <strong>Tidak ada mutasi pada periode ini</strong>
-            <span>Saldo tetap mengikuti saldo terakhir sebelum periode yang dipilih.</span>
+            <strong>{hasOpening ? 'Tidak ada mutasi pada periode ini' : 'Belum ada data saldo'}</strong>
+            <span>{hasOpening ? 'Saldo tetap mengikuti saldo terakhir sebelum periode yang dipilih.' : 'Pilih satu dapur untuk mencatat saldo awal.'}</span>
           </div>
         ) : (
           <div className="balance-table-scroll">
             <table className="balance-table">
               <thead>
                 <tr>
+                  {isAllKitchens ? <th>Dapur</th> : null}
                   <th>Aktivitas</th>
-                  <th>Sumber</th>
                   <th className="is-number">Masuk</th>
                   <th className="is-number">Keluar</th>
                   <th className="is-number">Saldo Berjalan</th>
                   <th className="is-actions">Aksi</th>
                 </tr>
               </thead>
-              {groupedEvents.map(([date, dayEvents]) => (
+              {useKitchenAccordion ? kitchenGroups.map((group) => {
+                const expanded = expandedKitchens.has(group.id)
+                return (
+                  <tbody key={group.id}>
+                    <tr className="balance-kitchen-group-row">
+                      <td colSpan={6}>
+                        <button
+                          type="button"
+                          className={`balance-kitchen-group-toggle${expanded ? ' is-expanded' : ''}`}
+                          aria-expanded={expanded}
+                          onClick={() => setExpandedKitchens((current) => {
+                            const next = new Set(current)
+                            if (next.has(group.id)) next.delete(group.id)
+                            else next.add(group.id)
+                            return next
+                          })}
+                        >
+                          <span>{group.name}</span>
+                          <small>{group.rows.length} mutasi</small>
+                          <ChevronDown aria-hidden="true" />
+                        </button>
+                      </td>
+                    </tr>
+                    {expanded ? group.rows.map((event) => renderBalanceRow(event, false)) : null}
+                  </tbody>
+                )
+              }) : isAllKitchens ? (
+                <tbody>{periodEvents.map((event) => renderBalanceRow(event, true))}</tbody>
+              ) : groupedEvents.map(([date, dayEvents]) => (
                 <tbody key={date}>
                   <tr className="balance-day-heading">
-                    <td colSpan={6}>{formatDate(date)}</td>
+                    <td colSpan={5}>{formatDate(date)}</td>
                   </tr>
-                  {dayEvents.map((event) => {
-                    const signed = toNumber(event.signed_amount)
-                    const inbound = signed > 0
-                    const outbound = signed < 0
-                    const cancelled = event.status === 'cancelled'
-                    const canEdit = event.editable && Boolean(event.entry_id) && !cancelled
-                    return (
-                      <tr key={event.event_id} className={cancelled ? 'is-cancelled' : ''}>
-                        <td>
-                          <div className="balance-activity-cell">
-                            <strong>{eventTitle(event)}</strong>
-                            <span>{event.description}</span>
-                            {event.note ? <small>{event.note}</small> : null}
-                            {event.event_type === 'reconciliation' ? (
-                              <small className="balance-unverified-note">Selisih belum teridentifikasi</small>
-                            ) : null}
-                            {cancelled ? <small className="balance-cancelled-label">Dibatalkan · tidak dihitung</small> : null}
-                          </div>
-                        </td>
-                        <td><span className={`balance-source-tag balance-source-${event.source_type}`}>{event.source_label}</span></td>
-                        <td className="is-number">
-                          {inbound ? <strong className={cancelled ? 'balance-strike' : 'balance-positive'}>{formatCurrency(Math.abs(signed))}</strong> : '—'}
-                        </td>
-                        <td className="is-number">
-                          {outbound ? <strong className={cancelled ? 'balance-strike' : ''}>{formatCurrency(Math.abs(signed))}</strong> : '—'}
-                        </td>
-                        <td className="is-number balance-running-cell">
-                          <strong>{formatCurrency(toNumber(event.running_balance))}</strong>
-                        </td>
-                        <td className="is-actions">
-                          <div className="balance-row-actions">
-                            {canEdit ? (
-                              <button type="button" className="balance-row-action" onClick={() => openEditForm(event)} title="Edit mutasi" aria-label="Edit mutasi">
-                                <Pencil aria-hidden="true" />
-                              </button>
-                            ) : null}
-                            {event.entry_id ? (
-                              <button type="button" className="balance-row-action" onClick={() => void openHistory(event)} title="Riwayat perubahan" aria-label="Riwayat perubahan">
-                                <History aria-hidden="true" />
-                              </button>
-                            ) : null}
-                            {canEdit && event.event_type !== 'opening_balance' ? (
-                              <button type="button" className="balance-row-action is-danger" onClick={() => void handleCancelEntry(event)} title="Batalkan mutasi" aria-label="Batalkan mutasi">
-                                <X aria-hidden="true" />
-                              </button>
-                            ) : null}
-                          </div>
-                        </td>
-                      </tr>
-                    )
-                  })}
+                  {dayEvents.map((event) => renderBalanceRow(event, false))}
                 </tbody>
               ))}
             </table>
@@ -685,6 +730,16 @@ export function BalancePage() {
                     }}>
                       <option value="top_up">Penambahan / Top-up VA</option>
                       <option value="withdrawal">Penarikan kembali dari VA</option>
+                    </select>
+                  </label>
+                ) : null}
+
+                {(formMode === 'opening' || (formMode === 'edit' && editingEvent?.event_type === 'opening_balance')) ? (
+                  <label className="balance-field balance-field-full">
+                    <span>Jenis nominal saldo</span>
+                    <select value={balanceBasis} onChange={(event) => setBalanceBasis(event.target.value as 'opening_balance' | 'remaining_balance')}>
+                      <option value="opening_balance">Saldo Awal (sebelum pengurangan)</option>
+                      <option value="remaining_balance">Saldo Sisa (setelah pengurangan)</option>
                     </select>
                   </label>
                 ) : null}
