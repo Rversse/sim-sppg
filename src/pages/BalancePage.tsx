@@ -103,13 +103,13 @@ export function BalancePage() {
   const { user } = useAuth()
   const { success, error, warning } = useToast()
   const today = getTodayLocal()
-  const ledgerThroughDate = range.endDate > today ? range.endDate : today
   const [kitchens, setKitchens] = useState<BalanceKitchen[]>([])
   const [kitchenId, setKitchenId] = useState('')
   const [range, setRange] = useState<DateRangeValue>({
     startDate: today,
     endDate: today
   })
+  const ledgerThroughDate = range.endDate > today ? range.endDate : today
   const [events, setEvents] = useState<BalanceLedgerEvent[]>([])
   const [loading, setLoading] = useState(true)
   const loadedKitchenIdRef = useRef('')
