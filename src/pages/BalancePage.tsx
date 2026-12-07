@@ -172,7 +172,7 @@ export function BalancePage() {
     } finally {
       if (requestId === ledgerRequestRef.current) setLoading(false)
     }
-  }, [kitchenId, kitchens, ledgerThroughDate]
+  }, [kitchenId, kitchens, ledgerThroughDate])
 
   useEffect(() => {
     void Promise.resolve().then(loadKitchens)
