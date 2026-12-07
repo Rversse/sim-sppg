@@ -33,6 +33,8 @@ export type BalanceLedgerEvent = {
   expected_balance: number | string | null
   actual_balance: number | string | null
   reconciliation_source: 'admin_checked' | 'kitchen_reported' | null
+  balance_basis: 'opening_balance' | 'remaining_balance' | null
+  balance_as_of_date: string | null
   event_order: number
   running_balance: number | string
 }
@@ -53,6 +55,7 @@ export type BalanceEntryPayload = {
   reconciliation_expected_balance: number | null
   reconciliation_actual_balance: number | null
   reconciliation_source: 'admin_checked' | 'kitchen_reported' | null
+  balance_basis: 'opening_balance' | 'remaining_balance'
   last_change_reason?: string | null
 }
 
@@ -79,15 +82,16 @@ export async function getBalanceKitchens(): Promise<BalanceKitchen[]> {
 }
 
 export async function getBalanceLedger(
-  kitchenId: string,
+  kitchenIds: string[],
   throughDate: string
 ): Promise<BalanceLedgerEvent[]> {
+  if (kitchenIds.length === 0) return []
   const { data, error } = await supabase
     .from('kitchen_balance_ledger')
     .select(
-      'event_id,entry_id,kitchen_id,event_date,event_at,event_type,description,note,amount,signed_amount,status,source_type,source_label,editable,actor_id,source_flow_type,source_category,expected_balance,actual_balance,reconciliation_source,event_order,running_balance'
+      'event_id,entry_id,kitchen_id,event_date,event_at,event_type,description,note,amount,signed_amount,status,source_type,source_label,editable,actor_id,source_flow_type,source_category,expected_balance,actual_balance,reconciliation_source,event_order,running_balance,balance_basis,balance_as_of_date'
     )
-    .eq('kitchen_id', kitchenId)
+    .in('kitchen_id', kitchenIds)
     .lte('event_date', throughDate)
     .order('event_date', { ascending: true })
     .order('event_at', { ascending: true })
