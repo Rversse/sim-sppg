@@ -93,8 +93,8 @@
 
 .balance-filter-panel {
   display: grid;
-  grid-template-columns: minmax(220px, 1fr) minmax(260px, 320px) 40px;
-  align-items: end;
+  grid-template-columns: minmax(220px, 1fr) minmax(260px, 320px) auto 40px;
+  align-items: center;
   gap: 10px;
   padding: 12px;
   border: 1px solid var(--theme-border);
@@ -409,16 +409,6 @@
   font-size: 11px;
 }
 
-.balance-event-count {
-  flex: 0 0 auto;
-  padding: 5px 8px;
-  border-radius: 7px;
-  background: var(--theme-surface-soft);
-  color: var(--theme-text-secondary);
-  font-size: 10px;
-  font-weight: 600;
-}
-
 .balance-table-scroll {
   width: 100%;
   overflow-x: auto;
@@ -603,24 +593,6 @@
   border-color: var(--theme-danger);
   background: var(--theme-danger);
   color: var(--theme-danger-foreground);
-}
-
-.balance-timeline-footnote {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  padding: 11px 14px;
-  border-top: 1px solid var(--theme-border);
-  color: var(--theme-text-muted);
-  font-size: 10px;
-  line-height: 1.45;
-}
-
-.balance-timeline-footnote svg {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 14px;
-  margin-top: 1px;
 }
 
 .balance-empty {
@@ -855,6 +827,7 @@
 
   .balance-filter-panel {
     grid-template-columns: minmax(0, 1fr) 40px;
+    align-items: center;
   }
 
   .balance-filter-panel > .balance-field,
@@ -862,9 +835,24 @@
     grid-column: 1 / -1;
   }
 
+  .balance-filter-panel > .balance-field {
+    grid-row: 1;
+  }
+
+  .balance-filter-panel > .balance-date-filter {
+    grid-row: 2;
+    align-self: center;
+  }
+
+  .balance-filter-panel > .balance-button {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: stretch;
+  }
+
   .balance-filter-panel > .balance-icon-button {
     grid-column: 2;
-    grid-row: 1;
+    grid-row: 3;
   }
 
   .balance-summary-grid {
