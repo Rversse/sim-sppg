@@ -112,7 +112,7 @@ export function BalancePage() {
   const ledgerThroughDate = range.endDate > today ? range.endDate : today
   const [events, setEvents] = useState<BalanceLedgerEvent[]>([])
   const [loading, setLoading] = useState(true)
-  const loadedKitchenIdRef = useRef('')
+  const [loadedKitchenId, setLoadedKitchenId] = useState('')
   const ledgerRequestRef = useRef(0)
   const refreshTimerRef = useRef<number | null>(null)
   const [saving, setSaving] = useState(false)
@@ -144,14 +144,14 @@ export function BalancePage() {
   const loadLedger = useCallback(async () => {
     if (!kitchenId) {
       ledgerRequestRef.current += 1
-      loadedKitchenIdRef.current = ''
+      setLoadedKitchenId('')
       setEvents([])
       setLoading(false)
       return
     }
 
     const requestId = ++ledgerRequestRef.current
-    if (loadedKitchenIdRef.current !== kitchenId) setLoading(true)
+    if (loadedKitchenId !== kitchenId) setLoading(true)
 
     try {
       // Past-period filtering is client-side. Only a range extending into the future
@@ -160,7 +160,7 @@ export function BalancePage() {
       if (requestId !== ledgerRequestRef.current) return
       setEvents(rows)
       setLoadError('')
-      loadedKitchenIdRef.current = kitchenId
+      setLoadedKitchenId(kitchenId)
     } catch (loadError) {
       if (requestId !== ledgerRequestRef.current) return
       console.error(loadError)
@@ -168,7 +168,7 @@ export function BalancePage() {
     } finally {
       if (requestId === ledgerRequestRef.current) setLoading(false)
     }
-  }, [kitchenId, ledgerThroughDate])
+  }, [kitchenId, ledgerThroughDate, loadedKitchenId])
 
   useEffect(() => {
     void Promise.resolve().then(loadKitchens)
@@ -438,8 +438,8 @@ export function BalancePage() {
     }
   }
 
-  const isLedgerLoading = loading || (Boolean(kitchenId) && loadedKitchenIdRef.current !== kitchenId)
-  const hasOpening = loadedKitchenIdRef.current === kitchenId && Boolean(openingEvent)
+  const isLedgerLoading = loading || (Boolean(kitchenId) && loadedKitchenId !== kitchenId)
+  const hasOpening = loadedKitchenId === kitchenId && Boolean(openingEvent)
   const lowBalance = hasOpening && currentBalance < LOW_BALANCE_LIMIT
   const timelinePeriodLabel = range.startDate === range.endDate
     ? formatDate(range.startDate)
