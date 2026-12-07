@@ -516,6 +516,30 @@ export function BalancePage() {
     })
   }
 
+  function aggregatePeriodOutflow(rows: BalanceLedgerEvent[]): BalanceLedgerEvent[] {
+    const postedOutflows = rows.filter((event) =>
+      event.status === 'posted' && toNumber(event.signed_amount) < 0
+    )
+    if (postedOutflows.length === 0) return []
+
+    const totalOut = postedOutflows.reduce((total, event) => total + Math.abs(toNumber(event.signed_amount)), 0)
+    const lastEvent = postedOutflows[postedOutflows.length - 1]
+    const aggregate: BalanceLedgerEvent = {
+      ...lastEvent,
+      event_id: `aggregate-period-outflow-${lastEvent.kitchen_id}-${range.startDate}-${range.endDate}`,
+      entry_id: null,
+      event_date: range.endDate,
+      event_type: 'aggregate_outflow',
+      description: 'Pencairan Keluar',
+      note: null,
+      amount: totalOut,
+      signed_amount: -totalOut,
+      editable: false,
+      running_balance: lastEvent.running_balance
+    }
+    return [aggregate]
+  }
+
   function renderBalanceRow(event: BalanceLedgerEvent, showKitchen: boolean) {
     const signed = toNumber(event.signed_amount)
     const inbound = signed > 0
@@ -713,12 +737,12 @@ export function BalancePage() {
                           })}
                         >
                           <span>{group.name}</span>
-                          <small>{group.rows.length} mutasi</small>
+                          <small>{aggregatePeriodOutflow(group.rows).length ? 'Total pengeluaran' : 'Tidak ada pengeluaran'}</small>
                           <ChevronDown aria-hidden="true" />
                         </button>
                       </td>
                     </tr>
-                    {expanded ? group.rows.map((event) => renderBalanceRow(event, false)) : null}
+                    {expanded ? aggregatePeriodOutflow(group.rows).map((event) => renderBalanceRow(event, false)) : null}
                   </tbody>
                 )
               }) : isAllKitchens ? (
