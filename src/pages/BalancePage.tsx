@@ -320,7 +320,9 @@ export function BalancePage() {
     setFormAmount(String(
       entryType === 'reconciliation'
         ? toNumber(event.actual_balance)
-        : Math.abs(toNumber(event.signed_amount))
+        : entryType === 'opening_balance'
+          ? toNumber(event.balance_input_amount ?? event.signed_amount)
+          : Math.abs(toNumber(event.signed_amount))
     ))
     setFormDescription(event.description)
     setFormNote(event.note ?? '')
@@ -781,7 +783,7 @@ export function BalancePage() {
                   </label>
                 ) : (
                   <label className="balance-field">
-                    <span>{formEntryType === 'withdrawal' ? 'Nominal Penarikan' : formMode === 'opening' ? 'Nominal Saldo Awal' : 'Nominal'}</span>
+                    <span>{formEntryType === 'withdrawal' ? 'Nominal Penarikan' : formMode === 'opening' || (formMode === 'edit' && editingEvent?.event_type === 'opening_balance') ? balanceBasis === 'remaining_balance' ? 'Nominal Saldo Sisa' : 'Nominal Saldo Awal' : 'Nominal'}</span>
                     <input
                       type="text"
                       inputMode="numeric"
