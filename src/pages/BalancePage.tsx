@@ -35,7 +35,7 @@ type FormMode = 'opening' | 'movement' | 'reconciliation' | 'edit'
 const LOW_BALANCE_LIMIT = 100_000_000
 const numberFormatter = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 })
 
-function toNumber(value: number | string | null | undefined): number {
+function toNumber(value: unknown): number {
   return Number(value ?? 0) || 0
 }
 
@@ -381,7 +381,7 @@ export function BalancePage() {
   async function handleCancelEntry(event: BalanceLedgerEvent) {
     if (!event.entry_id || event.event_type === 'opening_balance') return
     const confirmed = window.confirm(
-      `Batalkan mutasi "${event.description}" sebesar ${formatCurrency(event.amount)}? Mutasi tidak akan dihapus dari riwayat.`
+      `Batalkan mutasi "${event.description}" sebesar ${formatCurrency(toNumber(event.amount))}? Mutasi tidak akan dihapus dari riwayat.`
     )
     if (!confirmed) return
     const reason = window.prompt('Alasan pembatalan (minimal 3 karakter):')?.trim() ?? ''
