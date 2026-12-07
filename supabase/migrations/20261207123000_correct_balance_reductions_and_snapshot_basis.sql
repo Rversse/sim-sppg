@@ -142,15 +142,7 @@ opening_dates as (
     e.kitchen_id,
     e.entry_date as balance_as_of_date,
     e.balance_basis,
-    case
-      when e.balance_basis = 'remaining_balance' then coalesce((
-        select min(d.event_date)
-        from daily_automatic_events d
-        where d.kitchen_id = e.kitchen_id
-          and d.event_date <= e.entry_date
-      ), e.entry_date)
-      else e.entry_date
-    end as opening_date
+    e.entry_date as opening_date
   from public.kitchen_balance_entries e
   where e.entry_type = 'opening_balance' and e.status = 'posted'
 ),
@@ -177,7 +169,7 @@ manual_events as (
           select sum(-d.signed_amount)
           from daily_automatic_events d
           where d.kitchen_id = e.kitchen_id
-            and d.event_date <= e.entry_date
+            and d.event_date = e.entry_date
             and d.signed_amount < 0
         ), 0)
       else abs(e.amount)
