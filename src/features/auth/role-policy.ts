@@ -15,6 +15,7 @@ export type Permission =
   | 'bank.transaction.create'
   | 'bank.export'
   | 'reports.view'
+  | 'balance.view'
   | 'salary-calculation.view'
   | 'maker-import.view'
   | 'real-import.view'
@@ -35,6 +36,7 @@ const permissions: Record<Permission, readonly UserRole[]> = {
   'bank.transaction.create': ['admin', 'operator'],
   'bank.export': ['admin', 'operator'],
   'reports.view': ['admin'],
+  'balance.view': ['admin'],
   'salary-calculation.view': ['admin'],
   'maker-import.view': ['admin'],
   'real-import.view': ['koperasi'],
