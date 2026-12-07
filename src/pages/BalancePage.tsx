@@ -479,11 +479,14 @@ export function BalancePage() {
 
   function aggregateDailyOutflows(rows: BalanceLedgerEvent[]): BalanceLedgerEvent[] {
     const inboundRows = rows.filter((event) => toNumber(event.signed_amount) >= 0)
-    const outboundRows = rows.filter((event) => toNumber(event.signed_amount) < 0)
-    if (outboundRows.length === 0) return rows
+    const cancelledRows = rows.filter((event) => event.status === 'cancelled')
+    const postedOutflows = rows.filter((event) =>
+      event.status === 'posted' && toNumber(event.signed_amount) < 0
+    )
+    if (postedOutflows.length === 0) return rows
 
-    const totalOut = outboundRows.reduce((total, event) => total + Math.abs(toNumber(event.signed_amount)), 0)
-    const lastEvent = outboundRows[outboundRows.length - 1]
+    const totalOut = postedOutflows.reduce((total, event) => total + Math.abs(toNumber(event.signed_amount)), 0)
+    const lastEvent = postedOutflows[postedOutflows.length - 1]
     const aggregate: BalanceLedgerEvent = {
       ...lastEvent,
       event_id: `aggregate-outflow-${lastEvent.kitchen_id}-${lastEvent.event_date}`,
@@ -496,7 +499,7 @@ export function BalancePage() {
       editable: false,
       running_balance: rows[rows.length - 1]?.running_balance ?? lastEvent.running_balance
     }
-    return [...inboundRows, aggregate].sort((a, b) =>
+    return [...inboundRows, ...cancelledRows.filter((event) => toNumber(event.signed_amount) < 0), aggregate].sort((a, b) =>
       a.event_date.localeCompare(b.event_date) ||
       a.event_at.localeCompare(b.event_at) ||
       (a.event_type === 'aggregate_outflow' ? 1 : b.event_type === 'aggregate_outflow' ? -1 : a.event_order - b.event_order)
