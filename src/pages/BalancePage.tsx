@@ -478,8 +478,7 @@ export function BalancePage() {
     const openingEvent = kitchenEvents.find((event) =>
       event.event_type === 'opening_balance' && event.event_date <= range.endDate
     )
-    const startingEvent = beforeStart[beforeStart.length - 1] ??
-      (openingEvent && openingEvent.event_date <= range.startDate ? openingEvent : null)
+    const startingEvent = beforeStart[beforeStart.length - 1] ?? openingEvent ?? null
     const startBalance = startingEvent ? toNumber(startingEvent.running_balance) : 0
     const periodRows = kitchenEvents.filter((event) =>
       event.event_date >= range.startDate &&
