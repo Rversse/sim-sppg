@@ -113,6 +113,7 @@ export function BalancePage() {
   const [events, setEvents] = useState<BalanceLedgerEvent[]>([])
   const [loading, setLoading] = useState(true)
   const [loadedKitchenId, setLoadedKitchenId] = useState('')
+  const loadedKitchenIdRef = useRef('')
   const ledgerRequestRef = useRef(0)
   const refreshTimerRef = useRef<number | null>(null)
   const [saving, setSaving] = useState(false)
@@ -144,6 +145,7 @@ export function BalancePage() {
   const loadLedger = useCallback(async () => {
     if (!kitchenId) {
       ledgerRequestRef.current += 1
+      loadedKitchenIdRef.current = ''
       setLoadedKitchenId('')
       setEvents([])
       setLoading(false)
@@ -151,7 +153,7 @@ export function BalancePage() {
     }
 
     const requestId = ++ledgerRequestRef.current
-    if (loadedKitchenId !== kitchenId) setLoading(true)
+    if (loadedKitchenIdRef.current !== kitchenId) setLoading(true)
 
     try {
       // Past-period filtering is client-side. Only a range extending into the future
@@ -160,6 +162,7 @@ export function BalancePage() {
       if (requestId !== ledgerRequestRef.current) return
       setEvents(rows)
       setLoadError('')
+      loadedKitchenIdRef.current = kitchenId
       setLoadedKitchenId(kitchenId)
     } catch (loadError) {
       if (requestId !== ledgerRequestRef.current) return
@@ -168,7 +171,7 @@ export function BalancePage() {
     } finally {
       if (requestId === ledgerRequestRef.current) setLoading(false)
     }
-  }, [kitchenId, ledgerThroughDate, loadedKitchenId])
+  }, [kitchenId, ledgerThroughDate])
 
   useEffect(() => {
     void Promise.resolve().then(loadKitchens)
