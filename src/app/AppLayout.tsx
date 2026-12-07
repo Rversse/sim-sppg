@@ -79,13 +79,13 @@ const navigationSections: NavigationSection[] = [
     label: 'Transaksi',
     items: [
       {
-        label: 'Transaksi Bank',
+        label: 'Transaksi Harian',
         to: '/bank',
         permission: 'bank.view',
         pageTitle: 'Transaksi Bank'
       },
       {
-        label: 'Import Maker',
+        label: 'Import Pencairan',
         to: '/maker-import',
         permission: 'maker-import.view',
         pageTitle: 'Import Maker'
@@ -96,13 +96,13 @@ const navigationSections: NavigationSection[] = [
     label: 'Laporan',
     items: [
       {
-        label: 'Laporan',
+        label: 'Harian',
         to: '/reports',
         permission: 'reports.view',
         pageTitle: 'Laporan'
       },
       {
-        label: 'Perhitungan Insentif',
+        label: 'Simulasi Insentif',
         to: '/salary-calculation',
         permission: 'salary-calculation.view',
         pageTitle: 'Perhitungan Insentif'
