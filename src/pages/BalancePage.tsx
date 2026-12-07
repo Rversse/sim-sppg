@@ -709,7 +709,11 @@ export function BalancePage() {
                     type="date"
                     value={formDate}
                     onChange={(event) => setFormDate(event.target.value)}
-                    disabled={formMode === 'edit' && editingEvent?.event_type === 'reconciliation'}
+                    disabled={
+                      formMode === 'edit' &&
+                      (editingEvent?.event_type === 'reconciliation' ||
+                        editingEvent?.event_type === 'opening_balance')
+                    }
                     required
                   />
                 </label>
