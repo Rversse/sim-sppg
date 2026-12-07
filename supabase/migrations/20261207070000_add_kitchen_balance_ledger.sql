@@ -55,6 +55,7 @@ create table if not exists public.kitchen_balance_entry_revisions (
   after_data jsonb not null,
   change_reason text not null,
   actor_id uuid references auth.users(id),
+  actor_name text not null default 'Admin',
   occurred_at timestamptz not null default now()
 );
 
@@ -185,15 +186,19 @@ as $function$
 declare
   v_action text;
   v_reason text;
+  v_actor_id uuid;
+  v_actor_name text;
 begin
   if tg_op = 'INSERT' then
     v_action := 'created';
     v_reason := 'Pencatatan awal';
+    v_actor_id := coalesce(auth.uid(), new.created_by);
+    select p.username into v_actor_name from public.profiles p where p.id = v_actor_id;
     insert into public.kitchen_balance_entry_revisions (
-      entry_id, kitchen_id, action, before_data, after_data, change_reason, actor_id
+      entry_id, kitchen_id, action, before_data, after_data, change_reason, actor_id, actor_name
     ) values (
       new.id, new.kitchen_id, v_action, null, to_jsonb(new), v_reason,
-      coalesce(auth.uid(), new.created_by)
+      v_actor_id, coalesce(nullif(btrim(v_actor_name), ''), 'Admin')
     );
     return new;
   end if;
@@ -203,12 +208,14 @@ begin
     else 'updated'
   end;
   v_reason := btrim(coalesce(new.last_change_reason, 'Perubahan saldo'));
+  v_actor_id := coalesce(auth.uid(), new.updated_by, new.created_by);
+  select p.username into v_actor_name from public.profiles p where p.id = v_actor_id;
 
   insert into public.kitchen_balance_entry_revisions (
-    entry_id, kitchen_id, action, before_data, after_data, change_reason, actor_id
+    entry_id, kitchen_id, action, before_data, after_data, change_reason, actor_id, actor_name
   ) values (
     new.id, new.kitchen_id, v_action, to_jsonb(old), to_jsonb(new), v_reason,
-    coalesce(auth.uid(), new.updated_by, new.created_by)
+    v_actor_id, coalesce(nullif(btrim(v_actor_name), ''), 'Admin')
   );
   return new;
 end;
