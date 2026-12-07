@@ -93,7 +93,7 @@
 
 .balance-filter-panel {
   display: grid;
-  grid-template-columns: minmax(220px, 1fr) minmax(260px, 320px) auto 40px;
+  grid-template-columns: minmax(220px, 1fr) minmax(220px, 320px) auto 40px;
   align-items: center;
   gap: 10px;
   padding: 12px;
@@ -163,12 +163,12 @@
 .balance-date-filter {
   display: grid;
   min-width: 0;
-  gap: 6px;
 }
 
 .balance-date-range,
 .balance-date-range .date-range-trigger {
   width: 100%;
+  max-width: none;
   min-width: 0;
 }
 
@@ -180,7 +180,18 @@
   background: var(--theme-surface);
   color: var(--theme-text-primary);
   box-shadow: none;
+  position: relative;
+  justify-content: space-between;
+  padding-inline: 10px;
   font-size: 12px;
+}
+
+.balance-date-range .date-range-trigger-text {
+  position: absolute;
+  right: 30px;
+  left: 30px;
+  text-align: center;
+  pointer-events: none;
 }
 
 .balance-date-range .date-range-trigger:hover:not(:disabled) {
