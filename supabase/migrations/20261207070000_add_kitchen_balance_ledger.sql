@@ -398,7 +398,6 @@ select
   e.expected_balance,
   e.actual_balance,
   e.reconciliation_source,
-  e.event_order,
   sum(case when e.status = 'posted' then e.signed_amount else 0 end)
     over (
       partition by e.kitchen_id
