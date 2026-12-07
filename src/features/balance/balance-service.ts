@@ -33,6 +33,7 @@ export type BalanceLedgerEvent = {
   expected_balance: number | string | null
   actual_balance: number | string | null
   reconciliation_source: 'admin_checked' | 'kitchen_reported' | null
+  event_order: number
   running_balance: number | string
 }
 
@@ -84,12 +85,13 @@ export async function getBalanceLedger(
   const { data, error } = await supabase
     .from('kitchen_balance_ledger')
     .select(
-      'event_id,entry_id,kitchen_id,event_date,event_at,event_type,description,note,amount,signed_amount,status,source_type,source_label,editable,actor_id,source_flow_type,source_category,expected_balance,actual_balance,reconciliation_source,running_balance'
+      'event_id,entry_id,kitchen_id,event_date,event_at,event_type,description,note,amount,signed_amount,status,source_type,source_label,editable,actor_id,source_flow_type,source_category,expected_balance,actual_balance,reconciliation_source,event_order,running_balance'
     )
     .eq('kitchen_id', kitchenId)
     .lte('event_date', throughDate)
     .order('event_date', { ascending: true })
     .order('event_at', { ascending: true })
+    .order('event_order', { ascending: true })
     .order('event_id', { ascending: true })
 
   if (error) throw error
