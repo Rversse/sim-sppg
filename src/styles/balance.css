@@ -324,7 +324,7 @@
 
 .balance-summary-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   min-width: 0;
 }
@@ -435,7 +435,7 @@
 
 .balance-table {
   width: 100%;
-  min-width: 1120px;
+  min-width: 900px;
   border-collapse: collapse;
   table-layout: auto;
 }
@@ -479,23 +479,6 @@
   color: var(--theme-text-primary) !important;
   font-size: 10px !important;
   font-weight: 600;
-}
-
-.balance-time-cell {
-  display: grid;
-  gap: 3px;
-  white-space: nowrap;
-}
-
-.balance-time-cell strong {
-  color: var(--theme-text-primary);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.balance-time-cell small {
-  color: var(--theme-text-muted);
-  font-size: 10px;
 }
 
 .balance-activity-cell {
