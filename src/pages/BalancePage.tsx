@@ -51,15 +51,6 @@ function amountValue(value: string): number {
   return Number(digitsOnly(value) || 0)
 }
 
-function timeLabel(value: string): string {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  return new Intl.DateTimeFormat('id-ID', {
-    hour: '2-digit',
-    minute: '2-digit'
-  }).format(date)
-}
-
 function eventTitle(event: BalanceLedgerEvent): string {
   switch (event.event_type) {
     case 'opening_balance': return 'Saldo Awal'
@@ -71,6 +62,14 @@ function eventTitle(event: BalanceLedgerEvent): string {
     case 'maker_disbursement': return 'Pencairan Import'
     case 'operational_disbursement': return 'Pencairan Insentif'
     case 'maker_audit': return 'Audit Import Pencairan'
+    case 'auto_rab_payout': return 'RAB - Pencairan'
+    case 'auto_rab_real': return 'RAB - Real (Total Supplier)'
+    case 'auto_ops_arutala': return 'OPS - Arutala'
+    case 'auto_ops_pencairan': return 'OPS - Pencairan'
+    case 'auto_sppg_incentive': return 'Insentif SPPG'
+    case 'auto_pic_incentive': return 'Insentif PIC'
+    case 'auto_relawan_salary': return 'Gaji Relawan'
+    case 'auto_combined_payroll': return 'Gaji & Insentif PIC (Audit)'
     default: return event.description || 'Mutasi Saldo'
   }
 }
@@ -247,20 +246,9 @@ export function BalancePage() {
       rows.reduce((total, event) => total + Math.max(0, -toNumber(event.signed_amount)), 0)
     const sumInflow = (rows: BalanceLedgerEvent[]) =>
       rows.reduce((total, event) => total + Math.max(0, toNumber(event.signed_amount)), 0)
-    const dashboard = active.filter((event) => event.source_type === 'dashboard')
-    const maker = active.filter((event) => event.source_type === 'maker_import')
-    const audit = active.filter((event) => event.source_type === 'maker_audit')
-    const incomingManual = active.filter(
-      (event) => event.source_type === 'manual' && event.event_type !== 'opening_balance'
-    )
-
     return {
       startBalance,
       endBalance,
-      dashboardOut: sumOutflow(dashboard),
-      makerOut: sumOutflow(maker),
-      auditOut: sumOutflow(audit),
-      manualIn: sumInflow(incomingManual),
       totalOut: sumOutflow(active),
       totalIn: sumInflow(active.filter((event) => event.event_type !== 'opening_balance'))
     }
@@ -521,7 +509,7 @@ export function BalancePage() {
 
       <section className="balance-summary-grid" aria-label="Ringkasan saldo periode">
         {isLedgerLoading ? (
-          Array.from({ length: 6 }, (_, index) => (
+          Array.from({ length: 4 }, (_, index) => (
             <div className="balance-summary-card" key={index}>
               <Skeleton className="balance-skeleton-label" />
               <Skeleton className="balance-skeleton-value" />
@@ -534,20 +522,12 @@ export function BalancePage() {
               <strong>{formatCurrency(summary.startBalance)}</strong>
             </article>
             <article className="balance-summary-card">
-              <span>Pengurangan Dashboard</span>
-              <strong>{formatCurrency(summary.dashboardOut)}</strong>
+              <span>Total Pemasukan</span>
+              <strong className="balance-positive">{formatCurrency(summary.totalIn)}</strong>
             </article>
             <article className="balance-summary-card">
-              <span>Import Pencairan</span>
-              <strong>{formatCurrency(summary.makerOut)}</strong>
-            </article>
-            <article className="balance-summary-card">
-              <span>Audit Maker</span>
-              <strong>{formatCurrency(summary.auditOut)}</strong>
-            </article>
-            <article className="balance-summary-card">
-              <span>Mutasi Masuk</span>
-              <strong className="balance-positive">{formatCurrency(summary.manualIn)}</strong>
+              <span>Total Pengurangan</span>
+              <strong>{formatCurrency(summary.totalOut)}</strong>
             </article>
             <article className="balance-summary-card balance-summary-card-emphasis">
               <span>Saldo Akhir Periode</span>
@@ -594,7 +574,6 @@ export function BalancePage() {
             <table className="balance-table">
               <thead>
                 <tr>
-                  <th>Tanggal / Waktu</th>
                   <th>Aktivitas</th>
                   <th>Sumber</th>
                   <th className="is-number">Masuk</th>
@@ -606,7 +585,7 @@ export function BalancePage() {
               {groupedEvents.map(([date, dayEvents]) => (
                 <tbody key={date}>
                   <tr className="balance-day-heading">
-                    <td colSpan={7}>{formatDate(date)}</td>
+                    <td colSpan={6}>{formatDate(date)}</td>
                   </tr>
                   {dayEvents.map((event) => {
                     const signed = toNumber(event.signed_amount)
@@ -616,12 +595,6 @@ export function BalancePage() {
                     const canEdit = event.editable && Boolean(event.entry_id) && !cancelled
                     return (
                       <tr key={event.event_id} className={cancelled ? 'is-cancelled' : ''}>
-                        <td>
-                          <div className="balance-time-cell">
-                            <strong>{formatDate(event.event_date)}</strong>
-                            <small>{timeLabel(event.event_at)}</small>
-                          </div>
-                        </td>
                         <td>
                           <div className="balance-activity-cell">
                             <strong>{eventTitle(event)}</strong>
