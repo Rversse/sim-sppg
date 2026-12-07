@@ -1483,10 +1483,10 @@ textarea:disabled {
   display: grid;
   gap: 4px;
   margin: auto 12px 14px;
-  padding: 10px 11px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--ui-radius-control);
-  background: var(--theme-surface);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   font-size: var(--ui-text-xs);
   line-height: 1.4;
 }
