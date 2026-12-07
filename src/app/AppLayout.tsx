@@ -364,23 +364,25 @@ export function AppLayout() {
                   })}
                 </div>
               ) : null}
+              {section.label === 'Laporan' ? (
+                <div className={`app-version-status is-${versionStatus}`} role="status" aria-live="polite">
+                  <span className="app-version-status-title">
+                    {versionStatus === 'current'
+                      ? 'Versi Terbaru'
+                      : versionStatus === 'update'
+                        ? 'Versi Terbaru Terdeteksi'
+                        : versionStatus === 'checking'
+                          ? 'Memeriksa Versi'
+                          : 'Status Versi Tidak Tersedia'}
+                  </span>
+                  {versionStatus === 'update' ? (
+                    <span className="app-version-status-description">Refresh (CTRL + F5) untuk menggunakan update terbaru</span>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
           ))}
         </nav>
-        <div className={`app-version-status is-${versionStatus}`} role="status" aria-live="polite">
-          <span className="app-version-status-title">
-            {versionStatus === 'current'
-              ? 'Versi Terbaru'
-              : versionStatus === 'update'
-                ? 'Versi Terbaru Terdeteksi'
-                : versionStatus === 'checking'
-                  ? 'Memeriksa Versi'
-                  : 'Status Versi Tidak Tersedia'}
-          </span>
-          {versionStatus === 'update' ? (
-            <span className="app-version-status-description">Refresh (CTRL + F5) untuk menggunakan update terbaru</span>
-          ) : null}
-        </div>
       </aside> : null}
       <div className="app-content">
         <header className="app-header">
