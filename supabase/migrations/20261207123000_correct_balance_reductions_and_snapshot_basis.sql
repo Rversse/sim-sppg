@@ -247,15 +247,15 @@ select
   e.expected_balance,
   e.actual_balance,
   e.reconciliation_source,
-  e.balance_basis,
-  e.balance_as_of_date,
   sum(case when e.status = 'posted' then e.signed_amount else 0 end)
     over (
       partition by e.kitchen_id
       order by e.event_date, e.event_at, e.event_order, e.event_id
       rows between unbounded preceding and current row
     ) as running_balance,
-  e.event_order
+  e.event_order,
+  e.balance_basis,
+  e.balance_as_of_date
 from eligible_events e;
 
 grant select on public.kitchen_balance_ledger to authenticated;
