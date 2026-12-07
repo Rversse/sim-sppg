@@ -263,19 +263,24 @@ export function BalancePage() {
     }
   }, [events, kitchens, kitchenId, periodEvents, range.endDate, range.startDate])
 
+  const visiblePeriodEvents = useMemo(
+    () => periodEvents.filter((event) => event.event_type !== 'auto_audit_hidden'),
+    [periodEvents]
+  )
+
   const groupedEvents = useMemo(() => {
     const groups = new Map<string, BalanceLedgerEvent[]>()
-    for (const event of periodEvents) {
+    for (const event of visiblePeriodEvents) {
       const group = groups.get(event.event_date) ?? []
       group.push(event)
       groups.set(event.event_date, group)
     }
     return [...groups.entries()]
-  }, [periodEvents])
+  }, [visiblePeriodEvents])
 
   const kitchenGroups = useMemo(() => {
     const groups = new Map<string, BalanceLedgerEvent[]>()
-    for (const event of periodEvents) {
+    for (const event of visiblePeriodEvents) {
       const group = groups.get(event.kitchen_id) ?? []
       group.push(event)
       groups.set(event.kitchen_id, group)
@@ -285,7 +290,7 @@ export function BalancePage() {
       name: kitchens.find((kitchen) => kitchen.id === id)?.name ?? 'Dapur',
       rows: rows.sort((a, b) => a.event_date.localeCompare(b.event_date) || a.event_at.localeCompare(b.event_at) || a.event_order - b.event_order)
     }))
-  }, [kitchens, periodEvents])
+  }, [kitchens, visiblePeriodEvents])
 
   const [expandedKitchens, setExpandedKitchens] = useState<Set<string>>(() => new Set())
   const useKitchenAccordion = isAllKitchens && range.startDate !== range.endDate
@@ -638,7 +643,7 @@ export function BalancePage() {
           <div className="balance-loading-list" role="status" aria-label="Memuat timeline">
             {Array.from({ length: 5 }, (_, index) => <Skeleton key={index} className="balance-loading-row" />)}
           </div>
-        ) : periodEvents.length === 0 ? (
+        ) : visiblePeriodEvents.length === 0 ? (
           <div className="balance-empty">
             <CalendarClock aria-hidden="true" />
             <strong>{hasOpening ? 'Tidak ada mutasi pada periode ini' : 'Belum ada data saldo'}</strong>
@@ -684,7 +689,7 @@ export function BalancePage() {
                   </tbody>
                 )
               }) : isAllKitchens ? (
-                <tbody>{periodEvents.map((event) => renderBalanceRow(event, true))}</tbody>
+                <tbody>{visiblePeriodEvents.map((event) => renderBalanceRow(event, true))}</tbody>
               ) : groupedEvents.map(([date, dayEvents]) => (
                 <tbody key={date}>
                   <tr className="balance-day-heading">
