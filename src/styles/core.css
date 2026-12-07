@@ -1482,13 +1482,14 @@ textarea:disabled {
 .app-version-status {
   display: grid;
   gap: 4px;
-  margin: auto 12px 14px;
+  margin: 10px 12px 14px;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
   font-size: var(--ui-text-xs);
   line-height: 1.4;
+  text-align: center;
 }
 
 .app-version-status-title {
@@ -1507,6 +1508,7 @@ textarea:disabled {
 .app-version-status-description {
   color: var(--theme-text-muted);
   font-size: 11px;
+  text-align: center;
 }
 
 .app-version-status.is-unavailable .app-version-status-title,
