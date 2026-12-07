@@ -55,6 +55,9 @@ function amountValue(value: string): number {
 function eventTitle(event: BalanceLedgerEvent): string {
   switch (event.event_type) {
     case 'opening_balance': return 'Saldo Awal'
+    case 'period_inflow': return 'Pemasukan'
+    case 'aggregate_outflow': return 'Pencairan Keluar'
+    case 'period_closing_balance': return 'Saldo Akhir'
     case 'top_up': return 'Top-up Manual'
     case 'withdrawal': return 'Penarikan Manual'
     case 'reconciliation': return 'Rekonsiliasi Saldo'
@@ -278,22 +281,14 @@ export function BalancePage() {
     return [...groups.entries()]
   }, [visiblePeriodEvents])
 
-  const kitchenGroups = useMemo(() => {
-    const groups = new Map<string, BalanceLedgerEvent[]>()
-    for (const event of visiblePeriodEvents) {
-      const group = groups.get(event.kitchen_id) ?? []
-      group.push(event)
-      groups.set(event.kitchen_id, group)
-    }
-    return [...groups.entries()].map(([id, rows]) => ({
-      id,
-      name: kitchens.find((kitchen) => kitchen.id === id)?.name ?? 'Dapur',
-      rows: rows.sort((a, b) => a.event_date.localeCompare(b.event_date) || a.event_at.localeCompare(b.event_at) || a.event_order - b.event_order)
-    }))
-  }, [kitchens, visiblePeriodEvents])
+  const kitchenGroups = useMemo(() => kitchens.map((kitchen) => ({
+    id: kitchen.id,
+    name: kitchen.name,
+    rows: visiblePeriodEvents.filter((event) => event.kitchen_id === kitchen.id)
+  })), [kitchens, visiblePeriodEvents])
 
   const [expandedKitchens, setExpandedKitchens] = useState<Set<string>>(() => new Set())
-  const useKitchenAccordion = isAllKitchens && range.startDate !== range.endDate
+  const useKitchenAccordion = isAllKitchens
 
   function openForm(mode: FormMode) {
     setFormMode(mode)
@@ -476,6 +471,86 @@ export function BalancePage() {
   const timelinePeriodLabel = range.startDate === range.endDate
     ? formatDate(range.startDate)
     : `${formatDate(range.startDate)} – ${formatDate(range.endDate)}`
+
+  function buildPeriodStatement(targetKitchenId: string): BalanceLedgerEvent[] {
+    const kitchenEvents = events.filter((event) => event.kitchen_id === targetKitchenId)
+    const beforeStart = kitchenEvents.filter((event) => event.event_date < range.startDate)
+    const openingEvent = kitchenEvents.find((event) =>
+      event.event_type === 'opening_balance' && event.event_date <= range.endDate
+    )
+    const startingEvent = beforeStart[beforeStart.length - 1] ??
+      (openingEvent && openingEvent.event_date <= range.startDate ? openingEvent : null)
+    const startBalance = startingEvent ? toNumber(startingEvent.running_balance) : 0
+    const periodRows = kitchenEvents.filter((event) =>
+      event.event_date >= range.startDate &&
+      event.event_date <= range.endDate &&
+      event.status === 'posted' &&
+      event.event_type !== 'opening_balance'
+    )
+    const totalIn = periodRows.reduce((sum, event) => sum + Math.max(0, toNumber(event.signed_amount)), 0)
+    const totalOut = periodRows.reduce((sum, event) => sum + Math.max(0, -toNumber(event.signed_amount)), 0)
+    const endingEvent = kitchenEvents.filter((event) => event.event_date <= range.endDate).at(-1)
+    const endBalance = endingEvent ? toNumber(endingEvent.running_balance) : startBalance
+    const reference = endingEvent ?? startingEvent ?? kitchenEvents[0]
+    if (!reference) return []
+
+    const makeRow = (
+      eventType: string,
+      id: string,
+      title: string,
+      signedAmount: number,
+      runningBalance: number,
+      date: string
+    ): BalanceLedgerEvent => ({
+      ...reference,
+      event_id: id,
+      entry_id: null,
+      event_date: date,
+      event_at: date,
+      event_type: eventType,
+      description: title,
+      note: null,
+      amount: Math.abs(signedAmount),
+      signed_amount: signedAmount,
+      status: 'posted',
+      editable: false,
+      running_balance: runningBalance
+    })
+
+    const openingRow = makeRow(
+      'opening_balance',
+      `period-opening-${targetKitchenId}-${range.startDate}`,
+      'Saldo Awal',
+      0,
+      startBalance,
+      range.startDate
+    )
+    const inflowRow = makeRow(
+      'period_inflow',
+      `period-inflow-${targetKitchenId}-${range.startDate}-${range.endDate}`,
+      'Pemasukan',
+      totalIn,
+      startBalance + totalIn,
+      range.endDate
+    )
+    const outflowRow = makeRow(
+      'aggregate_outflow',
+      `period-outflow-${targetKitchenId}-${range.startDate}-${range.endDate}`,
+      'Pencairan Keluar',
+      -totalOut,
+      endBalance,
+      range.endDate
+    )
+    const closingRow = makeRow(
+      'period_closing_balance',
+      `period-closing-${targetKitchenId}-${range.startDate}-${range.endDate}`,
+      'Saldo Akhir',
+      0,
+      endBalance,
+      range.endDate
+    )
+    return [openingRow, inflowRow, outflowRow, closingRow]
+  }
 
   function aggregateDailyOutflows(rows: BalanceLedgerEvent[]): BalanceLedgerEvent[] {
     const byDate = new Map<string, BalanceLedgerEvent[]>()
@@ -700,7 +775,7 @@ export function BalancePage() {
           <div className="balance-loading-list" role="status" aria-label="Memuat timeline">
             {Array.from({ length: 5 }, (_, index) => <Skeleton key={index} className="balance-loading-row" />)}
           </div>
-        ) : visiblePeriodEvents.length === 0 ? (
+        ) : !events.some((event) => event.event_date <= range.endDate) ? (
           <div className="balance-empty">
             <CalendarClock aria-hidden="true" />
             <strong>{hasOpening ? 'Tidak ada mutasi pada periode ini' : 'Belum ada data saldo'}</strong>
@@ -719,7 +794,7 @@ export function BalancePage() {
                   <th className="is-actions">Aksi</th>
                 </tr>
               </thead>
-              {useKitchenAccordion ? kitchenGroups.map((group) => {
+              {isAllKitchens ? kitchenGroups.map((group) => {
                 const expanded = expandedKitchens.has(group.id)
                 return (
                   <tbody key={group.id}>
@@ -737,27 +812,17 @@ export function BalancePage() {
                           })}
                         >
                           <span>{group.name}</span>
-                          <small>{aggregatePeriodOutflow(group.rows).length ? 'Total pengeluaran' : 'Tidak ada pengeluaran'}</small>
+                          <small>Ringkasan periode</small>
                           <ChevronDown aria-hidden="true" />
                         </button>
                       </td>
                     </tr>
-                    {expanded ? aggregatePeriodOutflow(group.rows).map((event) => renderBalanceRow(event, false)) : null}
+                    {expanded ? buildPeriodStatement(group.id).map((event) => renderBalanceRow(event, false)) : null}
                   </tbody>
                 )
-              }) : isAllKitchens ? (
-                <tbody>{kitchens.flatMap((kitchen) => {
-                  const kitchenRows = visiblePeriodEvents.filter((event) => event.kitchen_id === kitchen.id)
-                  return aggregateDailyOutflows(kitchenRows).map((event) => renderBalanceRow(event, true))
-                })}</tbody>
-              ) : groupedEvents.map(([date, dayEvents]) => (
-                <tbody key={date}>
-                  <tr className="balance-day-heading">
-                    <td colSpan={5}>{formatDate(date)}</td>
-                  </tr>
-                  {aggregateDailyOutflows(dayEvents).map((event) => renderBalanceRow(event, false))}
-                </tbody>
-              ))}
+              }) : (
+                <tbody>{buildPeriodStatement(kitchenId).map((event) => renderBalanceRow(event, false))}</tbody>
+              )}
             </table>
           </div>
         )}
