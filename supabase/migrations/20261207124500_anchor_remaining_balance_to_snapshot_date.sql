@@ -180,7 +180,7 @@ manual_events as (
           select sum(-d.signed_amount)
           from daily_automatic_events d
           where d.kitchen_id = e.kitchen_id
-            and d.event_date <= e.entry_date
+            and d.event_date = e.entry_date
             and d.signed_amount < 0
         ), 0)
       else e.amount
