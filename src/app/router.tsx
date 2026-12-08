@@ -20,7 +20,6 @@ const {
   SupplierPage,
   BankPage,
   ReportsPage,
-  BalancePage,
   SalaryCalculationPage,
   MakerImportPage,
   RealImportPage,
