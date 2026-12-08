@@ -44,11 +44,13 @@ export function subscribeToRealtimeTables(
   })
 
   window.addEventListener('focus', scheduleRefresh)
+  window.addEventListener('pageshow', scheduleRefresh)
   document.addEventListener('visibilitychange', handleVisibility)
 
   return () => {
     disposed = true
     window.removeEventListener('focus', scheduleRefresh)
+    window.removeEventListener('pageshow', scheduleRefresh)
     document.removeEventListener('visibilitychange', handleVisibility)
     if (refreshTimer !== null) window.clearTimeout(refreshTimer)
     void supabase.removeChannel(channel)
