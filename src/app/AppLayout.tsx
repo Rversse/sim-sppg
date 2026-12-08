@@ -371,16 +371,24 @@ export function AppLayout() {
                 {versionStatus === 'current'
                   ? 'Versi Terbaru'
                   : versionStatus === 'update'
-                    ? 'Versi Terbaru Terdeteksi'
+                    ? 'Update Tersedia'
                     : versionStatus === 'checking'
                       ? 'Memeriksa Versi'
                       : 'Status Versi Tidak Tersedia'}
               </span>
               {versionStatus === 'update' ? (
-                <>
-                  <span className="app-version-status-description">Refresh (CTRL + F5) untuk menggunakan update terbaru</span>
-                  <span className="app-version-status-mobile-hint">Muat ulang halaman</span>
-                </>
+                <button
+                  type="button"
+                  className="app-version-reload-button"
+                  onClick={() => {
+                    const confirmed = window.confirm(
+                      'Simpan pekerjaan yang sedang berlangsung terlebih dahulu. Muat ulang SIM-SPPG sekarang?'
+                    )
+                    if (confirmed) window.location.reload()
+                  }}
+                >
+                  Muat Ulang
+                </button>
               ) : null}
             </div>
             {user?.role !== 'koperasi' ? <VehicleExpiryNotification /> : null}
