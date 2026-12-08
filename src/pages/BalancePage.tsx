@@ -537,7 +537,12 @@ export function BalancePage() {
       endBalance,
       range.endDate
     )
-    return [openingRow, inflowRow, outflowRow, closingRow]
+    return [
+      openingRow,
+      ...(totalIn > 0 ? [inflowRow] : []),
+      ...(totalOut > 0 ? [outflowRow] : []),
+      closingRow
+    ]
   }
 
   function renderBalanceRow(event: BalanceLedgerEvent, showKitchen: boolean) {
