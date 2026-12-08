@@ -46,7 +46,7 @@ a[href] {
 }
 
 a[href]:visited {
-  color: var(--theme-link-visited);
+  color: var(--theme-link);
 }
 
 a[href]:hover {
