@@ -8,12 +8,11 @@ import { useAuth } from '@/features/auth/use-auth'
 import { useToast } from '@/features/ui/toast-context'
 import { loginWithUsername } from '@/features/auth/auth-service'
 
-type LoginUsername = 'admin' | 'operator' | 'koperasi' | 'guest'
+type LoginUsername = 'admin' | 'operator' | 'koperasi'
 const PIN_LENGTH = 8
 
 const accounts: Array<{ username: LoginUsername; label: string }> = [
   { username: 'admin', label: 'Admin' },
-  { username: 'guest', label: 'Guest' },
   { username: 'koperasi', label: 'Koperasi' },
   { username: 'operator', label: 'Operator' }
 ]
@@ -30,7 +29,7 @@ export function LoginPage() {
   const pinInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    if (selectedUsername && selectedUsername !== 'guest') {
+    if (selectedUsername && selectedUsername) {
       pinInputRef.current?.focus()
     }
   }, [selectedUsername])
@@ -43,7 +42,7 @@ export function LoginPage() {
             <Skeleton className="login-skeleton-mark" />
             <Skeleton className="login-skeleton-title" />
             <Skeleton className="login-skeleton-subtitle" />
-            <div className="login-skeleton-buttons">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} />)}</div>
+            <div className="login-skeleton-buttons">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} />)}</div>
             <Skeleton className="login-skeleton-input" />
             <Skeleton className="login-skeleton-submit" />
           </div>
@@ -54,13 +53,13 @@ export function LoginPage() {
 
   if (user) {
     return (
-      <Navigate to={user.role === 'viewer' || user.role === 'guest' ? '/bank' : user.role === 'koperasi' ? '/real-import' : '/dashboard'} replace />
+      <Navigate to={user.role === 'viewer' ? '/bank' : user.role === 'koperasi' ? '/real-import' : '/dashboard'} replace />
     )
   }
 
   async function login(username: LoginUsername, value?: string) {
     if (isLoggingIn) return
-    if (username !== 'guest' && value?.length !== PIN_LENGTH) return
+    if (value?.length !== PIN_LENGTH) return
 
     setErrorMessage('')
     setIsLoggingIn(true)
@@ -68,9 +67,9 @@ export function LoginPage() {
     try {
       await loginWithUsername(
         username,
-        username === 'guest' ? undefined : value
+        value
       )
-      navigate(username === 'guest' ? '/bank' : username === 'koperasi' ? '/real-import' : '/dashboard', { replace: true })
+      navigate(username === 'koperasi' ? '/real-import' : '/dashboard', { replace: true })
     } catch (error) {
       console.error('Login failed:', error)
       const message =
@@ -88,14 +87,10 @@ export function LoginPage() {
     setSelectedUsername(username)
     setPin('')
     setErrorMessage('')
-
-    if (username === 'guest') {
-      void login('guest')
-    }
   }
 
   function handlePinChange(value: string) {
-    if (!selectedUsername || selectedUsername === 'guest') return
+    if (!selectedUsername) return
 
     const sanitized = value.replace(/\D/g, '').slice(0, PIN_LENGTH)
     setErrorMessage('')
@@ -134,7 +129,7 @@ export function LoginPage() {
           ))}
         </div>
 
-        {selectedUsername && selectedUsername !== 'guest' && (
+        {selectedUsername && (
           <div className="login-pin-field">
             <label htmlFor="pin">PIN</label>
             <input
@@ -162,7 +157,7 @@ export function LoginPage() {
           </p>
         )}
 
-        {selectedUsername === 'guest' && isLoggingIn && (
+        {false && (
           <p className="login-status" aria-live="polite">
             Menyiapkan sesi Guest...
           </p>
