@@ -5,6 +5,7 @@ import { DateRangePicker, type DateRangeValue } from '@/components/ui/date-range
 import { AnimatedSelect } from '@/components/ui/animated-select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { supabase } from '@/lib/supabase'
+import { subscribeToRealtimeTables } from '@/lib/realtime-sync'
 import { formatDate, formatDateTime, formatNumber, getTodayLocal } from '@/lib/formatters'
 import { isWeekendOnlyDateRange } from '@/features/kpm/kpm-date-utils'
 
@@ -138,15 +139,11 @@ export function KpmHistoryPage() {
   }, [loadRows])
 
   useEffect(() => {
-    const refreshOnFocus = () => {
-      if (document.visibilityState === 'visible') void loadRows(true)
-    }
-    window.addEventListener('focus', refreshOnFocus)
-    document.addEventListener('visibilitychange', refreshOnFocus)
-    return () => {
-      window.removeEventListener('focus', refreshOnFocus)
-      document.removeEventListener('visibilitychange', refreshOnFocus)
-    }
+    return subscribeToRealtimeTables(
+      'kpm-history-live',
+      [{ table: 'sim_sppg_kpm_version' }, { table: 'transactions' }],
+      () => { void loadRows(true) }
+    )
   }, [loadRows])
 
   const sortedRows = useMemo(() => [...rows].sort((a, b) =>
