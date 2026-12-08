@@ -208,11 +208,13 @@ function useReportData<T>(
       if (document.visibilityState === 'visible') scheduleRealtimeRefresh()
     }
     window.addEventListener('focus', scheduleRealtimeRefresh)
+    window.addEventListener('pageshow', scheduleRealtimeRefresh)
     document.addEventListener('visibilitychange', handleVisibilityChange)
 
     return () => {
       cancelled = true
       window.removeEventListener('focus', scheduleRealtimeRefresh)
+      window.removeEventListener('pageshow', scheduleRealtimeRefresh)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
 
       if (refreshTimer !== null) {
