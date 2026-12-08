@@ -8,7 +8,8 @@
   min-height: 100vh;
   min-height: 100dvh;
   place-items: center;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   padding: clamp(18px, 4vw, 40px);
   background: var(--theme-page-bg);
 }
@@ -68,8 +69,10 @@
 }
 
 .login-account-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
   gap: 8px;
   margin-bottom: 20px;
   padding: 4px;
@@ -79,6 +82,7 @@
 }
 
 .login-account-button {
+  flex: 0 1 86px;
   min-height: 42px;
   border-radius: 10px !important;
   font-size: 12px !important;
@@ -190,9 +194,7 @@
   }
 
   .login-account-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
-    padding: 4px;
   }
 
   .login-account-button {
@@ -201,13 +203,6 @@
 }
 
 @media (max-height: 700px) and (min-width: 521px) {
-  .login-page {
-    align-items: start;
-    overflow-y: auto;
-    padding-top: 22px;
-    padding-bottom: 22px;
-  }
-
   .login-card {
     padding-top: 24px;
     padding-bottom: 24px;
