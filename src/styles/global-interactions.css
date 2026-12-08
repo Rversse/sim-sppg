@@ -1,0 +1,184 @@
+/*
+ * SIM-SPPG — Global dark interaction contract
+ * Mirrors Maker-Pencairan's Obsidian Executive visual language while
+ * retaining SIM-SPPG's component geometry and page-specific semantics.
+ * Imported last so global interaction states are deterministic.
+ */
+
+:root {
+  color-scheme: dark;
+
+  --theme-link: #60A5FA;
+  --theme-link-hover: #93C5FD;
+  --theme-link-visited: #A5B4FC;
+  --theme-interaction-hover: #2563EB;
+  --theme-interaction-border: #3B82F6;
+  --theme-interaction-selected: #172F50;
+  --theme-field-bg: #111923;
+  --theme-field-border: #344252;
+  --theme-field-disabled: #151E29;
+  --theme-focus-outline: 0 0 0 3px rgb(59 130 246 / 28%);
+  --theme-danger-border: #8D3945;
+  --theme-danger-surface: #351C24;
+}
+
+/* The document and native controls always render in dark mode. */
+html,
+body {
+  color-scheme: dark;
+  background-color: var(--theme-page-bg);
+}
+
+input,
+select,
+textarea,
+button {
+  color-scheme: dark;
+}
+
+/* Links have predictable default, visited, hover and keyboard states. */
+a[href] {
+  color: var(--theme-link);
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+  transition: color var(--theme-motion-fast) ease,
+    text-decoration-color var(--theme-motion-fast) ease;
+}
+
+a[href]:visited {
+  color: var(--theme-link-visited);
+}
+
+a[href]:hover {
+  color: var(--theme-link-hover);
+  text-decoration-color: currentColor;
+}
+
+a[href]:active {
+  color: var(--theme-primary);
+}
+
+/* Shared keyboard focus: one electric-blue indicator, never browser-default glow. */
+:where(
+  a[href],
+  button:not(:disabled),
+  input:not(:disabled),
+  select:not(:disabled),
+  textarea:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [tabindex]:not([tabindex='-1'])
+):focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
+}
+
+:where(
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+  select,
+  textarea,
+  .animated-select__trigger,
+  .single-date-picker__trigger,
+  .date-range-trigger
+):focus-visible {
+  border-color: var(--theme-primary);
+  box-shadow: var(--theme-focus-ring);
+  outline: none;
+}
+
+/* Standard pointer feedback for enabled neutral/action buttons.
+   Destructive and semantic status actions keep their own meaning. */
+button:not(:disabled):not([data-variant='destructive']):not([data-variant='danger']):not([data-tone='danger']):not(.danger):not(.delete):not(.delete-button):not(.danger-button):not(.btn-danger):not(.is-danger):not(.app-logout-button):hover {
+  border-color: var(--theme-interaction-border);
+  background-color: var(--theme-interaction-hover);
+  color: #FFFFFF;
+  box-shadow: none;
+  filter: none;
+}
+
+button:not(:disabled):not([data-variant='destructive']):not([data-variant='danger']):not([data-tone='danger']):not(.danger):not(.delete):not(.delete-button):not(.danger-button):not(.btn-danger):not(.is-danger):not(.app-logout-button) {
+  transition:
+    background-color var(--theme-motion-fast) ease,
+    border-color var(--theme-motion-fast) ease,
+    color var(--theme-motion-fast) ease,
+    box-shadow var(--theme-motion-fast) ease;
+}
+
+/* Destructive controls remain red instead of inheriting the blue action hover. */
+:where(
+  button[data-variant='destructive'],
+  button[data-variant='danger'],
+  button[data-tone='danger'],
+  button.danger,
+  button.delete,
+  button.delete-button,
+  button.danger-button,
+  button.btn-danger,
+  button.is-danger
+):hover:not(:disabled) {
+  border-color: var(--theme-danger-border);
+  background-color: var(--theme-danger-surface);
+  color: var(--theme-danger);
+}
+
+/* Pressed controls use a restrained dark-blue selected surface. */
+button[aria-pressed='true'],
+button[data-selected='true'],
+[role='button'][aria-pressed='true'] {
+  border-color: var(--theme-border-strong);
+  background-color: var(--theme-interaction-selected);
+}
+
+/* Disabled controls remain visibly inactive and do not receive hover effects. */
+:where(button, input, select, textarea, [role='button'])[disabled],
+:where(button, input, select, textarea, [role='button'])[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+button:disabled {
+  box-shadow: none;
+  filter: none;
+}
+
+/* Keep native form surfaces and autofill readable on Chromium/WebKit. */
+select option,
+select optgroup {
+  color: var(--theme-text-primary);
+  background-color: var(--theme-surface-raised);
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--theme-text-primary);
+  box-shadow: 0 0 0 1000px var(--theme-field-bg) inset;
+  caret-color: var(--theme-text-primary);
+}
+
+::selection {
+  color: #FFFFFF;
+  background: rgb(59 130 246 / 38%);
+}
+
+/* Preserve the existing semantic danger/success/warning colors. */
+:where([aria-invalid='true'], .is-invalid):focus-visible {
+  border-color: var(--theme-danger);
+  box-shadow: 0 0 0 3px rgb(240 82 82 / 18%);
+}
+
+/* Avoid hover/focus animation when the user requests reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  a[href],
+  button,
+  input,
+  select,
+  textarea,
+  .animated-select__trigger,
+  .single-date-picker__trigger,
+  .date-range-trigger {
+    transition: none !important;
+  }
+}
