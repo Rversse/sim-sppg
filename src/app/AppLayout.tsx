@@ -222,6 +222,7 @@ export function AppLayout() {
   const [collapsedSections, setCollapsedSections] = useState<string[]>([])
   const [menuOpen, setMenuOpen] = useState(false)
   const [reloadConfirmationOpen, setReloadConfirmationOpen] = useState(false)
+  const [reloadAcknowledged, setReloadAcknowledged] = useState(false)
   const menuTriggerRef = useRef<HTMLButtonElement>(null)
   const menuWasOpenRef = useRef(false)
   useEffect(() => {
@@ -253,7 +254,10 @@ export function AppLayout() {
     : visibleNavigation
   const overflowActive = hasOverflow && !mobileNavItems.some((item) => item.to === pathname)
   useEffect(() => {
-    if (versionStatus !== 'update') setReloadConfirmationOpen(false)
+    if (versionStatus !== 'update') {
+      setReloadConfirmationOpen(false)
+      setReloadAcknowledged(false)
+    }
   }, [versionStatus])
 
   async function handleLogout() {
@@ -382,29 +386,55 @@ export function AppLayout() {
                       : 'Status Versi Tidak Tersedia'}
               </span>
               {versionStatus === 'update' ? (
-                reloadConfirmationOpen ? (
-                  <div className="app-version-reload-confirm" id="app-version-reload-confirm">
-                    <span className="app-version-reload-warning">Pastikan perubahan dan transaksi sudah disimpan.</span>
+                <>
+                  <button
+                    type="button"
+                    className="app-version-reload-button"
+                    aria-expanded={reloadConfirmationOpen}
+                    aria-controls="app-version-reload-confirm"
+                    onClick={() => {
+                      setReloadConfirmationOpen((open) => !open)
+                      setReloadAcknowledged(false)
+                    }}
+                  >
+                    Muat Ulang
+                  </button>
+                  <div
+                    className="app-version-reload-confirm"
+                    id="app-version-reload-confirm"
+                    hidden={!reloadConfirmationOpen}
+                  >
+                    <span className="app-version-reload-warning">Simpan semua perubahan dan transaksi sebelum melanjutkan.</span>
+                    <label className="app-version-reload-check">
+                      <input
+                        type="checkbox"
+                        checked={reloadAcknowledged}
+                        onChange={(event) => setReloadAcknowledged(event.target.checked)}
+                      />
+                      <span>Sudah disimpan</span>
+                    </label>
                     <div className="app-version-reload-actions">
-                      <button type="button" className="app-version-reload-cancel" onClick={() => setReloadConfirmationOpen(false)}>
+                      <button
+                        type="button"
+                        className="app-version-reload-cancel"
+                        onClick={() => {
+                          setReloadConfirmationOpen(false)
+                          setReloadAcknowledged(false)
+                        }}
+                      >
                         Batal
                       </button>
-                      <button type="button" className="app-version-reload-button" onClick={() => window.location.reload()}>
+                      <button
+                        type="button"
+                        className="app-version-reload-button"
+                        disabled={!reloadAcknowledged}
+                        onClick={() => window.location.reload()}
+                      >
                         Lanjutkan
                       </button>
                     </div>
                   </div>
-                ) : (
-                  <button
-                    type="button"
-                    className="app-version-reload-button"
-                    aria-expanded={false}
-                    aria-controls="app-version-reload-confirm"
-                    onClick={() => setReloadConfirmationOpen(true)}
-                  >
-                    Muat Ulang
-                  </button>
-                )
+                </>
               ) : null}
             </div>
             {user?.role !== 'koperasi' ? <VehicleExpiryNotification /> : null}
