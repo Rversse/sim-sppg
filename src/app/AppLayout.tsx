@@ -354,22 +354,6 @@ export function AppLayout() {
                   })}
                 </div>
               ) : null}
-              {section.label === 'Laporan' ? (
-                <div className={`app-version-status is-${versionStatus}`} role="status" aria-live="polite">
-                  <span className="app-version-status-title">
-                    {versionStatus === 'current'
-                      ? 'Versi Terbaru'
-                      : versionStatus === 'update'
-                        ? 'Versi Terbaru Terdeteksi'
-                        : versionStatus === 'checking'
-                          ? 'Memeriksa Versi'
-                          : 'Status Versi Tidak Tersedia'}
-                  </span>
-                  {versionStatus === 'update' ? (
-                    <span className="app-version-status-description">Refresh (CTRL + F5) untuk menggunakan update terbaru</span>
-                  ) : null}
-                </div>
-              ) : null}
             </div>
           ))}
         </nav>
@@ -382,6 +366,23 @@ export function AppLayout() {
             </div>
           </div>
           <div className="app-user">
+            <div className={`app-version-status app-version-status--header is-${versionStatus}`} role="status" aria-live="polite">
+              <span className="app-version-status-title">
+                {versionStatus === 'current'
+                  ? 'Versi Terbaru'
+                  : versionStatus === 'update'
+                    ? 'Versi Terbaru Terdeteksi'
+                    : versionStatus === 'checking'
+                      ? 'Memeriksa Versi'
+                      : 'Status Versi Tidak Tersedia'}
+              </span>
+              {versionStatus === 'update' ? (
+                <>
+                  <span className="app-version-status-description">Refresh (CTRL + F5) untuk menggunakan update terbaru</span>
+                  <span className="app-version-status-mobile-hint">Muat ulang halaman</span>
+                </>
+              ) : null}
+            </div>
             {user?.role !== 'koperasi' ? <VehicleExpiryNotification /> : null}
             <span className="app-user-role">{getRoleLabel(user?.role)}</span>
             <button
