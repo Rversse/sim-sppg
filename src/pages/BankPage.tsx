@@ -474,7 +474,6 @@ export function BankPage() {
     useState(false)
   const [paymentAutocompleteOpen, setPaymentAutocompleteOpen] = useState(false)
 
-  const isGuest = user?.role === 'guest'
   const canSearchAccountHistory = canAccess(user?.role, 'reports.view')
   const canCreateTransaction = canAccess(user?.role, 'bank.transaction.create')
   const canExportBankTransactions = canAccess(user?.role, 'bank.export')
