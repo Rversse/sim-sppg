@@ -428,6 +428,7 @@ function AccountTableRow({
 
 export function BankPage() {
   const { user } = useAuth()
+  const isGuest = Boolean(user && (user.role as string) === 'guest')
 
   const [overview, setOverview] = useState<BankOverview | null>(null)
   const [loading, setLoading] = useState(true)
