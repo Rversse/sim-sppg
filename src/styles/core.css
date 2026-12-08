@@ -45,7 +45,7 @@
    ========================================================= */
 
 /* =========================================================
-   SIM SPPG — LIGHT CLEAN THEME
+   SIM SPPG — OBSIDIAN DARK THEME
    One canonical palette for the entire application.
    ========================================================= */
 
@@ -152,7 +152,7 @@
 }
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 html.theme-transitioning,
@@ -866,11 +866,6 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-
-button,
-input,
-select,
-textarea 
 
 /* =========================================================
    GENERIC CONTROLS
