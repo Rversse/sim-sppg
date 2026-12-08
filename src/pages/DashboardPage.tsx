@@ -651,7 +651,7 @@ export function DashboardPage() {
           schema: 'public',
           table: 'kitchen_operational_account_rules'
         },
-        scheduleRealtimeRefresh
+        scheduleMasterDataRefresh
       )
       .on(
         'postgres_changes',
@@ -660,7 +660,7 @@ export function DashboardPage() {
           schema: 'public',
           table: 'kitchens'
         },
-        scheduleRealtimeRefresh
+        scheduleMasterDataRefresh
       )
       .on(
         'postgres_changes',
@@ -669,21 +669,41 @@ export function DashboardPage() {
           schema: 'public',
           table: 'maker_master_data_version'
         },
-        scheduleRealtimeRefresh
+        scheduleMasterDataRefresh
       )
       .subscribe()
 
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') scheduleRealtimeRefresh()
+    const scheduleMasterDataRefresh = () => {
+      clearTransactionOptionsCache()
+      void Promise.all([
+        getOperationalDestinationRoles(),
+        getSupplierOptions({
+          kitchenId: filters.kitchenId,
+          flowType: filters.flowType
+        })
+      ])
+        .then(([roles, options]) => {
+          if (cancelled) return
+          setOperationalDestinationRoles(roles)
+          setSupplierOptions(options)
+        })
+        .catch((refreshError) => {
+          console.error('Gagal menyinkronkan referensi Dashboard:', refreshError)
+        })
+      scheduleRealtimeRefresh()
     }
-    window.addEventListener('focus', scheduleRealtimeRefresh)
-    window.addEventListener('pageshow', scheduleRealtimeRefresh)
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') scheduleMasterDataRefresh()
+    }
+    window.addEventListener('focus', scheduleMasterDataRefresh)
+    window.addEventListener('pageshow', scheduleMasterDataRefresh)
     document.addEventListener('visibilitychange', handleVisibilityChange)
 
     return () => {
       cancelled = true
-      window.removeEventListener('focus', scheduleRealtimeRefresh)
-      window.removeEventListener('pageshow', scheduleRealtimeRefresh)
+      window.removeEventListener('focus', scheduleMasterDataRefresh)
+      window.removeEventListener('pageshow', scheduleMasterDataRefresh)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
 
       if (refreshTimer !== null) {
@@ -693,7 +713,7 @@ export function DashboardPage() {
 
       void supabase.removeChannel(channel)
     }
-  }, [refreshDashboard])
+  }, [filters.flowType, filters.kitchenId, refreshDashboard])
 
   function getMappedOperationalDestination(kitchenName: string | null | undefined) {
     const kitchen = kitchens.find(
