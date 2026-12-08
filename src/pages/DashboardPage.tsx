@@ -40,6 +40,7 @@ import {
   getSuppliersForKitchen,
   getOperationalDestination,
   getOperationalDestinationRoles,
+  clearTransactionOptionsCache,
   type OperationalDestinationRoleMapping,
   type TransactionOption
 } from '@/features/transactions/transaction-options-service'
@@ -343,9 +344,7 @@ export function DashboardPage() {
   }
   const loadDashboardData = useCallback(
     async (page: number) => {
-      const kitchenPromise = kitchensRef.current.length
-        ? Promise.resolve(kitchensRef.current)
-        : getActiveKitchens()
+      const kitchenPromise = getActiveKitchens()
 
       const [nextSummary, nextStatus, nextKitchens, nextTransactions, nextRabBalance, nextOpsBalance] =
         await Promise.all([
@@ -591,6 +590,7 @@ export function DashboardPage() {
     let refreshTimer: ReturnType<typeof setTimeout> | null = null
 
     const scheduleRealtimeRefresh = () => {
+      clearTransactionOptionsCache()
       if (cancelled) {
         return
       }
@@ -613,7 +613,7 @@ export function DashboardPage() {
 
         refreshInFlight = true
 
-        void refreshDashboard(false, true)
+        void refreshDashboard(false, false)
           .catch((refreshError) => {
             console.error(
               'Gagal memperbarui Dashboard dari Realtime:',
@@ -651,9 +651,25 @@ export function DashboardPage() {
           schema: 'public',
           table: 'kitchen_operational_account_rules'
         },
-        () => {
-          scheduleRealtimeRefresh()
-        }
+        scheduleRealtimeRefresh
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'kitchens'
+        },
+        scheduleRealtimeRefresh
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'maker_master_data_version'
+        },
+        scheduleRealtimeRefresh
       )
       .subscribe()
 
@@ -661,11 +677,13 @@ export function DashboardPage() {
       if (document.visibilityState === 'visible') scheduleRealtimeRefresh()
     }
     window.addEventListener('focus', scheduleRealtimeRefresh)
+    window.addEventListener('pageshow', scheduleRealtimeRefresh)
     document.addEventListener('visibilitychange', handleVisibilityChange)
 
     return () => {
       cancelled = true
       window.removeEventListener('focus', scheduleRealtimeRefresh)
+      window.removeEventListener('pageshow', scheduleRealtimeRefresh)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
 
       if (refreshTimer !== null) {
