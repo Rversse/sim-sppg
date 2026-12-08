@@ -2,7 +2,7 @@ import type { Session } from '@supabase/supabase-js'
 
 import { supabase } from '@/lib/supabase'
 
-type LoginUsername = 'admin' | 'operator' | 'koperasi' | 'guest'
+type LoginUsername = 'admin' | 'operator' | 'koperasi'
 
 type LoginResponse = {
   access_token: string
@@ -20,9 +20,7 @@ export async function loginWithUsername(
     username
   }
 
-  if (username !== 'guest') {
-    body.pin = pin
-  }
+  body.pin = pin
 
   const { data, error } = await supabase.functions.invoke<LoginResponse>(
     'login-with-username',
