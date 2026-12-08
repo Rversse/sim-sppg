@@ -141,7 +141,7 @@ export function KpmHistoryPage() {
   useEffect(() => {
     return subscribeToRealtimeTables(
       'kpm-history-live',
-      [{ table: 'sim_sppg_kpm_version' }, { table: 'transactions' }],
+      [{ table: 'sim_sppg_kpm_version' }, { table: 'transactions' }, { table: 'kitchens' }],
       () => { void loadRows(true) }
     )
   }, [loadRows])
