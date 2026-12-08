@@ -1160,7 +1160,7 @@ canvas {
 }
 
 .app-user > .app-version-status--header.is-current .app-version-status-title {
-  color: #16803c;
+  color: #fff;
 }
 
 .app-user > .app-version-status--header.is-update {
