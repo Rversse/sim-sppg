@@ -72,8 +72,7 @@ export function LoginPage() {
       navigate(username === 'koperasi' ? '/real-import' : '/dashboard', { replace: true })
     } catch (error) {
       console.error('Login failed:', error)
-      const message =
-        username === 'guest' ? 'Login Guest gagal' : 'Username atau PIN salah'
+      const message = 'Username atau PIN salah'
       setErrorMessage(message)
       toastError('Login gagal', message)
       setPin('')
