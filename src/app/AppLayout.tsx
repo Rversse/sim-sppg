@@ -214,6 +214,76 @@ function useAppVersionStatus(): VersionStatus {
   return status
 }
 
+function AppVersionControl({ status }: { status: VersionStatus }) {
+  const [confirmationOpen, setConfirmationOpen] = useState(false)
+  const [acknowledged, setAcknowledged] = useState(false)
+
+  return (
+    <div className={`app-version-status app-version-status--header is-${status}`} role="status" aria-live="polite">
+      <span className="app-version-status-title">
+        {status === 'current'
+          ? 'Versi Terbaru'
+          : status === 'update'
+            ? 'Update tersedia'
+            : status === 'checking'
+              ? 'Memeriksa Versi'
+              : 'Status Versi Tidak Tersedia'}
+      </span>
+      {status === 'update' ? (
+        <>
+          <button
+            type="button"
+            className="app-version-reload-button"
+            aria-expanded={confirmationOpen}
+            aria-controls="app-version-reload-confirm"
+            onClick={() => {
+              setConfirmationOpen((open) => !open)
+              setAcknowledged(false)
+            }}
+          >
+            Muat Ulang
+          </button>
+          <div
+            className="app-version-reload-confirm"
+            id="app-version-reload-confirm"
+            hidden={!confirmationOpen}
+          >
+            <span className="app-version-reload-warning">Simpan semua perubahan dan transaksi sebelum melanjutkan.</span>
+            <label className="app-version-reload-check">
+              <input
+                type="checkbox"
+                checked={acknowledged}
+                onChange={(event) => setAcknowledged(event.target.checked)}
+              />
+              <span>Sudah disimpan</span>
+            </label>
+            <div className="app-version-reload-actions">
+              <button
+                type="button"
+                className="app-version-reload-cancel"
+                onClick={() => {
+                  setConfirmationOpen(false)
+                  setAcknowledged(false)
+                }}
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                className="app-version-reload-button"
+                disabled={!acknowledged}
+                onClick={() => window.location.reload()}
+              >
+                Lanjutkan
+              </button>
+            </div>
+          </div>
+        </>
+      ) : null}
+    </div>
+  )
+}
+
 export function AppLayout() {
   const { user } = useAuth()
   const { success, error } = useToast()
@@ -221,8 +291,6 @@ export function AppLayout() {
   const versionStatus = useAppVersionStatus()
   const [collapsedSections, setCollapsedSections] = useState<string[]>([])
   const [menuOpen, setMenuOpen] = useState(false)
-  const [reloadConfirmationOpen, setReloadConfirmationOpen] = useState(false)
-  const [reloadAcknowledged, setReloadAcknowledged] = useState(false)
   const menuTriggerRef = useRef<HTMLButtonElement>(null)
   const menuWasOpenRef = useRef(false)
   useEffect(() => {
@@ -253,13 +321,6 @@ export function AppLayout() {
         .filter((item): item is NavigationItem => Boolean(item))
     : visibleNavigation
   const overflowActive = hasOverflow && !mobileNavItems.some((item) => item.to === pathname)
-  useEffect(() => {
-    if (versionStatus !== 'update') {
-      setReloadConfirmationOpen(false)
-      setReloadAcknowledged(false)
-    }
-  }, [versionStatus])
-
   async function handleLogout() {
     const { error: signOutError } = await supabase.auth.signOut()
     if (signOutError) {
@@ -375,68 +436,7 @@ export function AppLayout() {
             </div>
           </div>
           <div className="app-user">
-            <div className={`app-version-status app-version-status--header is-${versionStatus}`} role="status" aria-live="polite">
-              <span className="app-version-status-title">
-                {versionStatus === 'current'
-                  ? 'Versi Terbaru'
-                  : versionStatus === 'update'
-                    ? 'Update tersedia'
-                    : versionStatus === 'checking'
-                      ? 'Memeriksa Versi'
-                      : 'Status Versi Tidak Tersedia'}
-              </span>
-              {versionStatus === 'update' ? (
-                <>
-                  <button
-                    type="button"
-                    className="app-version-reload-button"
-                    aria-expanded={reloadConfirmationOpen}
-                    aria-controls="app-version-reload-confirm"
-                    onClick={() => {
-                      setReloadConfirmationOpen((open) => !open)
-                      setReloadAcknowledged(false)
-                    }}
-                  >
-                    Muat Ulang
-                  </button>
-                  <div
-                    className="app-version-reload-confirm"
-                    id="app-version-reload-confirm"
-                    hidden={!reloadConfirmationOpen}
-                  >
-                    <span className="app-version-reload-warning">Simpan semua perubahan dan transaksi sebelum melanjutkan.</span>
-                    <label className="app-version-reload-check">
-                      <input
-                        type="checkbox"
-                        checked={reloadAcknowledged}
-                        onChange={(event) => setReloadAcknowledged(event.target.checked)}
-                      />
-                      <span>Sudah disimpan</span>
-                    </label>
-                    <div className="app-version-reload-actions">
-                      <button
-                        type="button"
-                        className="app-version-reload-cancel"
-                        onClick={() => {
-                          setReloadConfirmationOpen(false)
-                          setReloadAcknowledged(false)
-                        }}
-                      >
-                        Batal
-                      </button>
-                      <button
-                        type="button"
-                        className="app-version-reload-button"
-                        disabled={!reloadAcknowledged}
-                        onClick={() => window.location.reload()}
-                      >
-                        Lanjutkan
-                      </button>
-                    </div>
-                  </div>
-                </>
-              ) : null}
-            </div>
+            <AppVersionControl key={versionStatus} status={versionStatus} />
             {user?.role !== 'koperasi' ? <VehicleExpiryNotification /> : null}
             <span className="app-user-role">{getRoleLabel(user?.role)}</span>
             <button
