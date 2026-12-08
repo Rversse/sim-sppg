@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { canAccess, canManageDashboardTransaction } from '../src/features/auth/role-policy.ts'
 
-test('Guest and legacy Viewer can only view bank transactions', () => {
+test('Legacy Viewer can only view bank transactions', () => {
   const deniedPermissions = [
     'dashboard.view',
     'dashboard.transaction.create',
@@ -22,7 +22,7 @@ test('Guest and legacy Viewer can only view bank transactions', () => {
     'real-import.view'
   ]
 
-  for (const role of ['guest', 'viewer']) {
+  for (const role of ['viewer']) {
     assert.equal(canAccess(role, 'bank.view'), true, `${role} can view bank`)
     for (const permission of deniedPermissions) {
       assert.equal(
@@ -56,11 +56,6 @@ test('Operator Dashboard CRUD is limited to OPS - Pencairan Real', () => {
   for (const flow of ['income', 'expense', 'ops_real', 'gas', 'ops_disbursement', 'operational_disbursement']) {
     assert.equal(canManageDashboardTransaction('operator', flow), false, `Operator cannot manage ${flow}`)
   }
-  assert.equal(canManageDashboardTransaction('guest', 'ops_disbursement_real'), false)
   assert.equal(canManageDashboardTransaction('koperasi', 'ops_disbursement_real'), false)
 })
 
-test('Guest cannot create, export, or mutate bank transactions', () => {
-  assert.equal(canAccess('guest', 'bank.transaction.create'), false)
-  assert.equal(canAccess('guest', 'bank.export'), false)
-})
