@@ -157,11 +157,6 @@ export function LoginPage() {
           </p>
         )}
 
-        {false && (
-          <p className="login-status" aria-live="polite">
-            Menyiapkan sesi Guest...
-          </p>
-        )}
       </section>
     </main>
   )
