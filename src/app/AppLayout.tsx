@@ -221,6 +221,7 @@ export function AppLayout() {
   const versionStatus = useAppVersionStatus()
   const [collapsedSections, setCollapsedSections] = useState<string[]>([])
   const [menuOpen, setMenuOpen] = useState(false)
+  const [reloadConfirmationOpen, setReloadConfirmationOpen] = useState(false)
   const menuTriggerRef = useRef<HTMLButtonElement>(null)
   const menuWasOpenRef = useRef(false)
   useEffect(() => {
@@ -251,6 +252,10 @@ export function AppLayout() {
         .filter((item): item is NavigationItem => Boolean(item))
     : visibleNavigation
   const overflowActive = hasOverflow && !mobileNavItems.some((item) => item.to === pathname)
+  useEffect(() => {
+    if (versionStatus !== 'update') setReloadConfirmationOpen(false)
+  }, [versionStatus])
+
   async function handleLogout() {
     const { error: signOutError } = await supabase.auth.signOut()
     if (signOutError) {
@@ -371,16 +376,35 @@ export function AppLayout() {
                 {versionStatus === 'current'
                   ? 'Versi Terbaru'
                   : versionStatus === 'update'
-                    ? 'Versi Terbaru Terdeteksi'
+                    ? 'Update tersedia'
                     : versionStatus === 'checking'
                       ? 'Memeriksa Versi'
                       : 'Status Versi Tidak Tersedia'}
               </span>
               {versionStatus === 'update' ? (
-                <>
-                  <span className="app-version-status-description">Refresh (CTRL + F5) untuk menggunakan update terbaru</span>
-                  <span className="app-version-status-mobile-hint">Muat ulang halaman</span>
-                </>
+                reloadConfirmationOpen ? (
+                  <div className="app-version-reload-confirm" id="app-version-reload-confirm">
+                    <span className="app-version-reload-warning">Pastikan perubahan dan transaksi sudah disimpan.</span>
+                    <div className="app-version-reload-actions">
+                      <button type="button" className="app-version-reload-cancel" onClick={() => setReloadConfirmationOpen(false)}>
+                        Batal
+                      </button>
+                      <button type="button" className="app-version-reload-button" onClick={() => window.location.reload()}>
+                        Lanjutkan
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="app-version-reload-button"
+                    aria-expanded={false}
+                    aria-controls="app-version-reload-confirm"
+                    onClick={() => setReloadConfirmationOpen(true)}
+                  >
+                    Muat Ulang
+                  </button>
+                )
               ) : null}
             </div>
             {user?.role !== 'koperasi' ? <VehicleExpiryNotification /> : null}
