@@ -16,7 +16,6 @@ import {
   Store,
   Truck,
   UtensilsCrossed,
-  Wallet,
   Users,
   X,
   type LucideIcon
@@ -109,12 +108,6 @@ const navigationSections: NavigationSection[] = [
         pageTitle: 'Perhitungan Insentif'
       },
       {
-        label: 'Saldo',
-        to: '/balance',
-        permission: 'balance.view',
-        pageTitle: 'Saldo'
-      },
-      {
         label: 'KPM',
         to: '/kpm-report',
         permission: 'kpm-history.view',
@@ -134,7 +127,6 @@ const navIcons: Record<string, LucideIcon> = {
   '/reports': FileBarChart,
   '/salary-calculation': Calculator,
   '/kpm-report': Users,
-  '/balance': Wallet,
   '/real-import': ShoppingBasket
 }
 const mobileLabels: Record<string, string> = {
