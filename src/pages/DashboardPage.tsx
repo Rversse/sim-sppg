@@ -237,7 +237,6 @@ export function DashboardPage() {
 
   const [kitchens, setKitchens] = useState<DashboardKitchen[]>([])
   const [operationalDestinationRoles, setOperationalDestinationRoles] = useState<OperationalDestinationRoleMapping[]>([])
-  const kitchensRef = useRef<DashboardKitchen[]>([])
   const [supplierOptions, setSupplierOptions] = useState<
     { value: string; label: string }[]
   >([])
@@ -410,7 +409,6 @@ export function DashboardPage() {
       setTransactions(data.transactions.data)
       setTotalTransactions(data.transactions.total)
       setDailyStatus(data.dailyStatus)
-      kitchensRef.current = data.kitchens
       setKitchens(data.kitchens)
     },
     []
