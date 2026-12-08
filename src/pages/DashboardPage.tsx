@@ -631,6 +631,26 @@ export function DashboardPage() {
       }, 150)
     }
 
+    const scheduleMasterDataRefresh = () => {
+      clearTransactionOptionsCache()
+      void Promise.all([
+        getOperationalDestinationRoles(),
+        getSupplierOptions({
+          kitchenId: filters.kitchenId,
+          flowType: filters.flowType
+        })
+      ])
+        .then(([roles, options]) => {
+          if (cancelled) return
+          setOperationalDestinationRoles(roles)
+          setSupplierOptions(options)
+        })
+        .catch((refreshError) => {
+          console.error('Gagal menyinkronkan referensi Dashboard:', refreshError)
+        })
+      scheduleRealtimeRefresh()
+    }
+
     const channel = supabase
       .channel('dashboard-transactions-live')
       .on(
@@ -672,26 +692,6 @@ export function DashboardPage() {
         scheduleMasterDataRefresh
       )
       .subscribe()
-
-    const scheduleMasterDataRefresh = () => {
-      clearTransactionOptionsCache()
-      void Promise.all([
-        getOperationalDestinationRoles(),
-        getSupplierOptions({
-          kitchenId: filters.kitchenId,
-          flowType: filters.flowType
-        })
-      ])
-        .then(([roles, options]) => {
-          if (cancelled) return
-          setOperationalDestinationRoles(roles)
-          setSupplierOptions(options)
-        })
-        .catch((refreshError) => {
-          console.error('Gagal menyinkronkan referensi Dashboard:', refreshError)
-        })
-      scheduleRealtimeRefresh()
-    }
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') scheduleMasterDataRefresh()
