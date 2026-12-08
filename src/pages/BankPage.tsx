@@ -551,12 +551,14 @@ export function BankPage() {
       if (document.visibilityState === 'visible') scheduleOverviewRefresh()
     }
     window.addEventListener('focus', scheduleOverviewRefresh)
+    window.addEventListener('pageshow', scheduleOverviewRefresh)
     document.addEventListener('visibilitychange', handleVisibilityChange)
 
     if (isGuest) {
       return () => {
         cancelled = true
         window.removeEventListener('focus', scheduleOverviewRefresh)
+        window.removeEventListener('pageshow', scheduleOverviewRefresh)
         document.removeEventListener('visibilitychange', handleVisibilityChange)
         if (refreshTimer !== null) {
           window.clearTimeout(refreshTimer)
@@ -615,6 +617,7 @@ export function BankPage() {
       cancelled = true
       channelDisposed = true
       window.removeEventListener('focus', scheduleOverviewRefresh)
+      window.removeEventListener('pageshow', scheduleOverviewRefresh)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
 
       if (refreshTimer !== null) {
