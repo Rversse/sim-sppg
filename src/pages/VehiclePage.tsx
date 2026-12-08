@@ -195,6 +195,15 @@ export function VehiclePage() {
         },
         scheduleRealtimeRefresh
       )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'kitchens'
+        },
+        scheduleRealtimeRefresh
+      )
       .subscribe((status) => {
         if (cancelled) return
 
