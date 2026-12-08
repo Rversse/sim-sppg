@@ -99,10 +99,6 @@ export const router = createBrowserRouter(
               children: [{ path: 'reports', element: pageElement(ReportsPage) }]
             },
             {
-              element: <RoleRoute permission="balance.view" />,
-              children: [{ path: 'balance', element: pageElement(BalancePage) }]
-            },
-            {
               element: <RoleRoute permission="salary-calculation.view" />,
               children: [{ path: 'salary-calculation', element: pageElement(SalaryCalculationPage) }]
             },
