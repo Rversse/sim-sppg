@@ -67,6 +67,7 @@ function eventTitle(event: BalanceLedgerEvent): string {
     case 'operational_disbursement': return 'Pencairan Insentif'
     case 'maker_audit': return 'Audit Import Pencairan'
     case 'auto_rab_payout': return 'RAB - Pencairan'
+    case 'auto_gas': return 'GAS - Pencairan'
     case 'auto_ops_arutala': return 'OPS - Arutala'
     case 'auto_ops_pencairan': return 'OPS - Pencairan'
     case 'auto_sppg_incentive': return 'Insentif SPPG'
