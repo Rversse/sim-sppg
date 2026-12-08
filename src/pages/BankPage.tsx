@@ -600,6 +600,15 @@ export function BankPage() {
         },
         scheduleOverviewRefresh
       )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'income_suppliers'
+        },
+        scheduleOverviewRefresh
+      )
       .subscribe((status) => {
         if (cancelled || channelDisposed) {
           return
