@@ -1143,8 +1143,8 @@ canvas {
 .app-user > .app-version-status--header {
   display: grid;
   flex: 0 1 auto;
-  gap: 2px;
-  max-width: min(176px, 24vw);
+  gap: 3px;
+  max-width: min(190px, 25vw);
   margin: 0;
   padding: 5px 8px;
   border: 1px solid var(--theme-border);
@@ -1172,38 +1172,65 @@ canvas {
   color: var(--theme-primary);
 }
 
-.app-user > .app-version-status--header .app-version-status-description {
+.app-version-reload-button,
+.app-version-reload-cancel {
+  min-height: 23px;
+  padding: 2px 8px;
+  border: 1px solid var(--theme-primary);
+  border-radius: 6px;
+  background: var(--theme-primary);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.app-version-reload-button:hover {
+  filter: brightness(1.08);
+}
+
+.app-version-reload-cancel {
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
+  color: var(--theme-text-secondary);
+}
+
+.app-version-reload-confirm {
+  display: grid;
+  gap: 4px;
+}
+
+.app-version-reload-warning {
+  color: var(--theme-text-muted);
   font-size: 9px;
   line-height: 1.25;
   text-align: right;
 }
 
-.app-user > .app-version-status--header .app-version-status-mobile-hint {
-  display: none;
+.app-version-reload-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
 }
 
 @media (max-width: 960px) {
   .app-user > .app-version-status--header {
-    max-width: 112px;
+    max-width: 116px;
     padding: 4px 6px;
   }
 
-  .app-user > .app-version-status--header .app-version-status-description {
-    display: none;
-  }
-
-  .app-user > .app-version-status--header .app-version-status-mobile-hint {
-    display: block;
-    color: var(--theme-text-muted);
+  .app-version-reload-button,
+  .app-version-reload-cancel {
+    min-height: 21px;
+    padding-inline: 6px;
     font-size: 9px;
-    line-height: 1.2;
-    text-align: right;
   }
 }
 
 @media (max-width: 380px) {
   .app-user > .app-version-status--header {
-    max-width: 82px;
+    max-width: 88px;
     padding-inline: 4px;
   }
 
@@ -1211,7 +1238,14 @@ canvas {
     font-size: 9px;
   }
 
-  .app-user > .app-version-status--header .app-version-status-mobile-hint {
+  .app-version-reload-warning {
+    font-size: 8px;
+  }
+
+  .app-version-reload-button,
+  .app-version-reload-cancel {
+    min-height: 19px;
+    padding-inline: 4px;
     font-size: 8px;
   }
 }
