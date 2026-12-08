@@ -20,7 +20,6 @@ const {
   SupplierPage,
   BankPage,
   ReportsPage,
-  BalancePage,
   SalaryCalculationPage,
   MakerImportPage,
   RealImportPage,
@@ -98,10 +97,6 @@ export const router = createBrowserRouter(
             {
               element: <RoleRoute permission="reports.view" />,
               children: [{ path: 'reports', element: pageElement(ReportsPage) }]
-            },
-            {
-              element: <RoleRoute permission="balance.view" />,
-              children: [{ path: 'balance', element: pageElement(BalancePage) }]
             },
             {
               element: <RoleRoute permission="salary-calculation.view" />,
