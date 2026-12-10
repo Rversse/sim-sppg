@@ -2582,6 +2582,12 @@
   font-size: 16px;
   font-weight: var(--ui-weight-strong);
 }
+
+.dashboard-note-modal-date {
+  color: var(--theme-text-muted);
+  font-size: var(--ui-text-xs);
+  font-weight: var(--ui-weight-medium);
+}
 .dashboard-note-modal-header > button {
   display: grid;
   flex: 0 0 auto;
