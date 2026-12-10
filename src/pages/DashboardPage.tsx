@@ -2114,6 +2114,16 @@ export function DashboardPage() {
                                 </span>
                               </>
                             ) : null}
+                            {filters.startDate !== filters.endDate ? (
+                              <>
+                                <span className="dashboard-history-kitchen-separator">
+                                  /
+                                </span>
+                                <span className="dashboard-history-kitchen-id dashboard-history-transaction-date">
+                                  {formatDate(transaction.transaction_date).replace(/\s+/g, '-')}
+                                </span>
+                              </>
+                            ) : null}
                           </strong>
   
                         </div>
