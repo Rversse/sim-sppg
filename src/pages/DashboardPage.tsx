@@ -2697,6 +2697,9 @@ export function DashboardPage() {
                 <h2 id="dashboard-note-modal-title">
                   {kitchens.find((kitchen) => kitchen.id === noteDetailTransaction.kitchen_id)?.name || 'Dapur tidak diketahui'} / OPS - Pencairan Real
                 </h2>
+                <small className="dashboard-note-modal-date">
+                  Tanggal transaksi: {formatDate(noteDetailTransaction.transaction_date).replace(/\s+/g, '-')}
+                </small>
               </div>
               <button
                 type="button"
