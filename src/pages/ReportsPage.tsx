@@ -11,9 +11,11 @@ import {
 import {
   exportOverallReport,
   exportPencairanReport,
-  exportSupplierReport
+  exportSupplierReport,
+  exportOpsRealReport
 } from '@/features/report/report-export'
 import { printReport } from '@/features/report/report-print'
+import { getOpsRealKitchens, getOpsRealReport, type OpsRealReport } from '@/features/report/ops-real-report'
 import {
   DateRangePicker,
   type DateRangeValue
@@ -22,7 +24,7 @@ import { formatCurrency, formatDate, getTodayLocal } from '@/lib/formatters'
 import { supabase } from '@/lib/supabase'
 import { getOperationalMonthOptions, type OperationalMonthRange } from '@/features/operational-month/operational-month'
 
-type ReportTab = 'overall' | 'pencairan' | 'supplier'
+type ReportTab = 'overall' | 'pencairan' | 'supplier' | 'ops-real'
 
 type ReportLoader<T> = (startDate: string, endDate: string) => Promise<T>
 
@@ -815,6 +817,139 @@ function PencairanReportView() {
 
 
 
+
+function OpsRealReportView() {
+  const today = getTodayLocal()
+  const [startDate, setStartDate] = useState(today)
+  const [endDate, setEndDate] = useState(today)
+  const [kitchenId, setKitchenId] = useState('')
+  const [kitchens, setKitchens] = useState<Array<{ id: string; name: string }>>([])
+  const [report, setReport] = useState<OpsRealReport | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    void getOpsRealKitchens()
+      .then((items) => {
+        if (!cancelled) setKitchens(items)
+      })
+      .catch((loadError: unknown) => {
+        console.error(loadError)
+        if (!cancelled) setError('Gagal memuat daftar dapur')
+      })
+    return () => { cancelled = true }
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    void getOpsRealReport({ startDate, endDate, kitchenId })
+      .then((result) => {
+        if (cancelled) return
+        setReport(result)
+        setError(null)
+      })
+      .catch((loadError: unknown) => {
+        console.error(loadError)
+        if (!cancelled) setError('Gagal memuat laporan OPS - Pencairan Real')
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => { cancelled = true }
+  }, [startDate, endDate, kitchenId])
+
+  const selectedKitchenName = kitchens.find((item) => item.id === kitchenId)?.name
+
+  return (
+    <section className="reports-section" data-report-title="OPS - Pencairan Real" data-report-start-date={startDate} data-report-end-date={endDate}>
+      <div className="reports-filter-panel">
+        <ReportDateRange startDate={startDate} endDate={endDate} setStartDate={setStartDate} setEndDate={setEndDate} />
+        <div className="reports-kitchen-filter-field">
+          <select aria-label="Filter dapur OPS - Pencairan Real" value={kitchenId} onChange={(event) => setKitchenId(event.target.value)}>
+            <option value="">Semua dapur</option>
+            {kitchens.map((kitchen) => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
+          </select>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            if (!report) return
+            void exportOpsRealReport(report, startDate, endDate, selectedKitchenName).catch((exportError: unknown) => {
+              console.error(exportError)
+              setError('Gagal mengekspor laporan OPS - Pencairan Real')
+            })
+          }}
+          disabled={!report || loading || report.rows.length === 0}
+        >
+          Export Excel
+        </button>
+      </div>
+
+      {loading && <LoadingState />}
+      {error && <ErrorState message={error} />}
+
+      {!loading && !error && report && (
+        <>
+          <div className="reports-summary-grid">
+            <article className="reports-summary-card reports-summary-card--total">
+              <span>Total Transaksi</span>
+              <strong>{report.rows.length}</strong>
+            </article>
+            <article className="reports-summary-card reports-summary-card--total">
+              <span>Total OPS - Pencairan Real</span>
+              <strong>{formatCurrency(report.grandTotal)}</strong>
+            </article>
+          </div>
+
+          {report.rows.length === 0 ? <EmptyState /> : (
+            <>
+              <div className="reports-disbursement-block">
+                <h2 className="reports-subsection-title">Rekap per dapur</h2>
+                <div className="reports-table-wrapper">
+                  <table className="reports-table">
+                    <thead><tr><th>Dapur</th><th>Jumlah transaksi</th><th>Total nominal</th></tr></thead>
+                    <tbody>
+                      {report.kitchenTotals.map((row) => (
+                        <tr key={row.kitchenId}>
+                          <td>{row.kitchenName}</td>
+                          <td>{report.rows.filter((item) => item.kitchen_id === row.kitchenId).length}</td>
+                          <td>{formatCurrency(row.total)}</td>
+                        </tr>
+                      ))}
+                      <tr className="reports-total-row"><td>Grand total</td><td>{report.rows.length}</td><td>{formatCurrency(report.grandTotal)}</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div className="reports-disbursement-block">
+                <h2 className="reports-subsection-title">Detail transaksi</h2>
+                <div className="reports-table-wrapper">
+                  <table className="reports-table">
+                    <thead><tr><th>Tanggal</th><th>Dapur</th><th>Catatan</th><th>Nominal</th></tr></thead>
+                    <tbody>
+                      {report.rows.map((row) => (
+                        <tr key={row.id}>
+                          <td>{formatDate(row.transaction_date)}</td>
+                          <td>{row.kitchen_name}</td>
+                          <td>{row.note?.trim() || '—'}</td>
+                          <td>{formatCurrency(row.amount)}</td>
+                        </tr>
+                      ))}
+                      <tr className="reports-total-row"><td colSpan={3}>Grand total</td><td>{formatCurrency(report.grandTotal)}</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
+
 export function ReportsPage() {
   const [tab, setTab] = useState<ReportTab>('overall')
 
@@ -837,6 +972,13 @@ export function ReportsPage() {
         </button>
         <button
           type="button"
+          className={tab === 'ops-real' ? 'active' : ''}
+          onClick={() => setTab('ops-real')}
+        >
+          OPS - Pencairan Real
+        </button>
+        <button
+          type="button"
           className={tab === 'supplier' ? 'active' : ''}
           onClick={() => setTab('supplier')}
         >
@@ -847,6 +989,7 @@ export function ReportsPage() {
       {tab === 'pencairan' && <PencairanReportView />}
       {tab === 'overall' && <OverallReportView />}
       {tab === 'supplier' && <SupplierReportView />}
+      {tab === 'ops-real' && <OpsRealReportView />}
     </main>
   )
 }
