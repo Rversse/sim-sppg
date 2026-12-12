@@ -16,7 +16,10 @@ export type OpsRealKitchenOption = {
   name: string
 }
 
+export type OpsRealReconciliationKitchen = { kitchenId: string; kitchenName: string; pencairanDates: number; pencairanRealDates: number; dates: Array<{ date: string; hasPencairan: boolean; hasPencairanReal: boolean }> }
+
 export type OpsRealReport = {
+  reconciliation: OpsRealReconciliationKitchen[]
   rows: OpsRealReportRow[]
   kitchenTotals: Array<{ kitchenId: string; kitchenName: string; total: number }>
   grandTotal: number
@@ -91,6 +94,7 @@ export async function getOpsRealReport(filters: {
   }
 
   const opsBgnByDateKitchen = new Map<string, number>()
+  const opsBgnDatePresence = new Set<string>()
   const opsBgnByKitchen = new Map<string, number>()
   const kitchenNames = new Map<string, string>()
   let opsBgnTotal = 0
@@ -120,6 +124,7 @@ export async function getOpsRealReport(filters: {
       const key = `${item.transaction_date}|${item.kitchen_id}`
       const kitchen = Array.isArray(item.kitchens) ? item.kitchens[0] : item.kitchens
       if (kitchen?.name) kitchenNames.set(item.kitchen_id, kitchen.name)
+      opsBgnDatePresence.add(key)
       opsBgnByDateKitchen.set(key, (opsBgnByDateKitchen.get(key) ?? 0) + amount)
       opsBgnByKitchen.set(item.kitchen_id, (opsBgnByKitchen.get(item.kitchen_id) ?? 0) + amount)
       opsBgnTotal += amount
@@ -158,12 +163,30 @@ export async function getOpsRealReport(filters: {
     }))
     .sort((a, b) => a.kitchenName.localeCompare(b.kitchenName, 'id'))
 
+  const opsRealDatePresence = new Set(rows.map((row) => `${row.transaction_date}|${row.kitchen_id}`))
+  const reconciliationByKitchen = new Map<string, OpsRealReconciliationKitchen>()
+  for (const key of new Set([...opsBgnDatePresence, ...opsRealDatePresence])) {
+    const [date, kitchenId] = key.split('|')
+    const kitchenName = kitchenNames.get(kitchenId) ?? 'Dapur tidak diketahui'
+    const item = reconciliationByKitchen.get(kitchenId) ?? { kitchenId, kitchenName, pencairanDates: 0, pencairanRealDates: 0, dates: [] }
+    const hasPencairan = opsBgnDatePresence.has(key)
+    const hasPencairanReal = opsRealDatePresence.has(key)
+    if (hasPencairan) item.pencairanDates += 1
+    if (hasPencairanReal) item.pencairanRealDates += 1
+    item.dates.push({ date, hasPencairan, hasPencairanReal })
+    reconciliationByKitchen.set(kitchenId, item)
+  }
+  const reconciliation = [...reconciliationByKitchen.values()]
+    .map((item) => ({ ...item, dates: item.dates.sort((a, b) => a.date.localeCompare(b.date)) }))
+    .sort((a, b) => a.kitchenName.localeCompare(b.kitchenName, 'id'))
+
   const kitchenTotals = [...totals.values()].sort(
     (a, b) => a.kitchenName.localeCompare(b.kitchenName, 'id')
   )
 
   return {
     rows,
+    reconciliation,
     kitchenTotals,
     grandTotal: rows.reduce((total, row) => total + row.amount, 0),
     opsBgnTotal,
