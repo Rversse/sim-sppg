@@ -930,8 +930,8 @@ function OpsRealReportView() {
                           <Fragment key={item.kitchenId}>
                             <tr>
                               <td><button type="button" className="reports-ops-expand-button" aria-expanded={expanded} onClick={() => setExpandedKitchens((current) => { const next = new Set(current); if (next.has(item.kitchenId)) next.delete(item.kitchenId); else next.add(item.kitchenId); return next })}>{expanded ? '▾' : '▸'} {item.kitchenName}</button></td>
-                              <td><i className={`reports-ops-dot ${item.pencairanDates ? 'reports-ops-dot--green' : 'reports-ops-dot--red'}`} /> {item.pencairanDates}</td>
-                              <td><i className={`reports-ops-dot ${item.pencairanRealDates ? 'reports-ops-dot--green' : 'reports-ops-dot--red'}`} /> {item.pencairanRealDates}</td>
+                              <td><i className={`reports-ops-dot ${item.pencairanDates ? 'reports-ops-dot--green' : 'reports-ops-dot--red'}`} /> </td>
+                              <td><i className={`reports-ops-dot ${item.pencairanRealDates ? 'reports-ops-dot--green' : 'reports-ops-dot--red'}`} /> </td>
                               <td>{item.pencairanDates}/{item.pencairanRealDates}</td>
                             </tr>
                             {expanded && item.dates.map((dateItem) => (
