@@ -14,7 +14,7 @@ import {
   exportSupplierReport,
   exportOpsRealReport
 } from '@/features/report/report-export'
-import { printReport } from '@/features/report/report-print'
+import { printReport, printOpsRealReport } from '@/features/report/report-print'
 import { getOpsRealKitchens, getOpsRealReport, type OpsRealReport } from '@/features/report/ops-real-report'
 import {
   DateRangePicker,
@@ -883,6 +883,16 @@ function OpsRealReportView() {
           disabled={!report || loading || report.rows.length === 0}
         >
           Export Excel
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            if (!report) return
+            printOpsRealReport(report, startDate, endDate, selectedKitchenName)
+          }}
+          disabled={!report || loading || report.rows.length === 0}
+        >
+          Export PDF
         </button>
       </div>
 
