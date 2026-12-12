@@ -1,4 +1,5 @@
 import type ExcelJS from 'exceljs'
+import type { OpsRealReport } from './ops-real-report'
 
 import type {
   OverallReport,
@@ -658,5 +659,61 @@ export async function exportSupplierReport(
     startDate
   )}-${formatDateForFilename(endDate)}.xlsx`
 
+  await downloadWorkbook(workbook, filename)
+}
+
+export async function exportOpsRealReport(
+  report: OpsRealReport,
+  startDate: string,
+  endDate: string,
+  kitchenName?: string
+) {
+  const { default: ExcelJSRuntime } = await loadExcelJS()
+  const workbook = createWorkbook(ExcelJSRuntime)
+
+  const summary = workbook.addWorksheet('Rekap OPS Real')
+  setupWorksheet(summary)
+  summary.addRow(['LAPORAN OPS - PENCAIRAN REAL'])
+  summary.mergeCells(1, 1, 1, 3)
+  summary.getCell(1, 1).font = { bold: true, size: 16 }
+  summary.getCell(1, 1).alignment = { horizontal: 'center' }
+  summary.addRow([`Periode: ${startDate} s/d ${endDate}`])
+  if (kitchenName) summary.addRow([`Dapur: ${kitchenName}`])
+  const headerRow = kitchenName ? 4 : 3
+  summary.insertRow(headerRow, ['Dapur', 'Jumlah Transaksi', 'Total Nominal'])
+  styleHeader(summary.getRow(headerRow))
+
+  for (const row of report.kitchenTotals) {
+    summary.addRow([
+      row.kitchenName,
+      report.rows.filter((item) => item.kitchen_id === row.kitchenId).length,
+      row.total
+    ])
+  }
+
+  const totalRow = summary.addRow([
+    'GRAND TOTAL',
+    report.rows.length,
+    report.grandTotal
+  ])
+  styleTotalRow(totalRow)
+  setCurrencyColumns(summary, [3])
+  setColumnWidths(summary, { 1: 32, 2: 22, 3: 22 })
+  styleBody(summary)
+
+  const detail = workbook.addWorksheet('Detail Transaksi')
+  setupWorksheet(detail)
+  detail.addRow(['Tanggal', 'Dapur', 'Catatan', 'Nominal'])
+  styleHeader(detail.getRow(1))
+  for (const row of report.rows) {
+    detail.addRow([row.transaction_date, row.kitchen_name, row.note ?? '', row.amount])
+  }
+  const detailTotal = detail.addRow(['', 'GRAND TOTAL', '', report.grandTotal])
+  styleTotalRow(detailTotal)
+  setCurrencyColumns(detail, [4])
+  setColumnWidths(detail, { 1: 16, 2: 30, 3: 48, 4: 20 })
+  styleBody(detail)
+
+  const filename = `ops-pencairan-real-${formatDateForFilename(startDate)}-${formatDateForFilename(endDate)}.xlsx`
   await downloadWorkbook(workbook, filename)
 }
