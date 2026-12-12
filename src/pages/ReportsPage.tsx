@@ -906,9 +906,9 @@ function OpsRealReportView() {
         <>
           {report.rows.length === 0 && report.reconciliation.length === 0 ? <EmptyState /> : (
             <>
-              <div className="reports-disbursement-block">
+              <div className="reports-disbursement-block reports-ops-real-summary-block">
                 <h2 className="reports-subsection-title">Rekap per dapur</h2>
-                <div className="reports-table-wrapper">
+                <div className="reports-table-wrapper reports-ops-real-summary-wrapper">
                   <table className="reports-table reports-ops-real-summary-table">
                     <thead><tr><th>Dapur</th><th>Total nominal</th></tr></thead>
                     <tbody>
