@@ -1545,3 +1545,75 @@
     border-left: 1px solid var(--app-border);
   }
 }
+
+
+/* OPS Real report: compact summary and expandable daily reconciliation. */
+.reports-ops-real-summary-table {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  table-layout: fixed;
+}
+.reports-ops-real-summary-table th:first-child,
+.reports-ops-real-summary-table td:first-child { width: 58%; }
+.reports-ops-real-summary-table th:last-child,
+.reports-ops-real-summary-table td:last-child { width: 42%; }
+
+.reports-ops-reconciliation {
+  width: 100%;
+  max-width: 900px;
+  margin: 22px auto 0;
+}
+.reports-ops-reconciliation-table {
+  width: 100%;
+  table-layout: fixed;
+}
+.reports-ops-reconciliation-table th,
+.reports-ops-reconciliation-table td {
+  padding: 7px 10px !important;
+  text-align: center;
+  vertical-align: middle;
+}
+.reports-ops-reconciliation-table th:first-child,
+.reports-ops-reconciliation-table td:first-child { width: 40%; text-align: left; }
+.reports-ops-reconciliation-table th:nth-child(2),
+.reports-ops-reconciliation-table td:nth-child(2),
+.reports-ops-reconciliation-table th:nth-child(3),
+.reports-ops-reconciliation-table td:nth-child(3) { width: 20%; }
+.reports-ops-reconciliation-table th:last-child,
+.reports-ops-reconciliation-table td:last-child { width: 20%; }
+.reports-ops-expand-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.reports-ops-expand-button:hover { color: var(--app-primary); }
+.reports-ops-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.reports-ops-dot--green { background: #22c55e; }
+.reports-ops-dot--red { background: #ef4444; }
+.reports-ops-reconciliation-date { background: var(--app-bg-soft); }
+.reports-ops-reconciliation-date td:first-child { padding-left: 28px !important; }
+.reports-ops-reconciliation-date td:not(:first-child) { text-align: center; }
+@media (max-width: 760px) {
+  .reports-ops-real-summary-table { max-width: 100%; }
+  .reports-ops-reconciliation { max-width: 100%; }
+  .reports-ops-reconciliation-table th,
+  .reports-ops-reconciliation-table td { padding: 6px 5px !important; }
+  .reports-ops-reconciliation-table th:first-child,
+  .reports-ops-reconciliation-table td:first-child { width: 34%; }
+  .reports-ops-reconciliation-table th:last-child,
+  .reports-ops-reconciliation-table td:last-child { width: 24%; }
+}
