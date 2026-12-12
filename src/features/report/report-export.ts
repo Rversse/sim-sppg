@@ -713,6 +713,7 @@ export async function exportOpsRealReport(
   setCurrencyColumns(detail, [4])
   setColumnWidths(detail, { 1: 16, 2: 30, 3: 48, 4: 20 })
   styleBody(detail)
+  detail.getColumn(3).alignment = { vertical: 'top', wrapText: true }
 
   const filename = `ops-pencairan-real-${formatDateForFilename(startDate)}-${formatDateForFilename(endDate)}.xlsx`
   await downloadWorkbook(workbook, filename)
