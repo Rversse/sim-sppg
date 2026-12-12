@@ -705,15 +705,35 @@ export async function exportOpsRealReport(
   setupWorksheet(detail)
   detail.addRow(['Tanggal', 'Dapur', 'Catatan', 'Nominal'])
   styleHeader(detail.getRow(1))
-  for (const row of report.rows) {
-    detail.addRow([row.transaction_date, row.kitchen_name, row.note ?? '', row.amount])
+  const sortedRows = [...report.rows].sort((a, b) =>
+    a.transaction_date.localeCompare(b.transaction_date) ||
+    a.kitchen_name.localeCompare(b.kitchen_name, 'id', { sensitivity: 'base' })
+  )
+
+  for (const row of sortedRows) {
+    const [year, month, day] = row.transaction_date.split('-').map(Number)
+    detail.addRow([new Date(Date.UTC(year, month - 1, day)), row.kitchen_name, row.note ?? '', row.amount])
   }
   const detailTotal = detail.addRow(['', 'GRAND TOTAL', '', report.grandTotal])
   styleTotalRow(detailTotal)
   setCurrencyColumns(detail, [4])
   setColumnWidths(detail, { 1: 16, 2: 30, 3: 48, 4: 20 })
   styleBody(detail)
+  detail.getColumn(1).numFmt = 'dd-mmm-yyyy'
   detail.getColumn(3).alignment = { vertical: 'top', wrapText: true }
+
+  for (let rowNumber = 2; rowNumber < detail.rowCount; rowNumber += 1) {
+    const currentDate = sortedRows[rowNumber - 2]?.transaction_date
+    const nextDate = sortedRows[rowNumber - 1]?.transaction_date
+    if (currentDate !== nextDate) {
+      detail.getRow(rowNumber).eachCell({ includeEmpty: true }, (cell) => {
+        cell.border = {
+          ...cell.border,
+          bottom: { style: 'medium', color: { argb: 'FF64748B' } }
+        }
+      })
+    }
+  }
 
   const filename = `ops-pencairan-real-${formatDateForFilename(startDate)}-${formatDateForFilename(endDate)}.xlsx`
   await downloadWorkbook(workbook, filename)
