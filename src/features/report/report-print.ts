@@ -1102,6 +1102,7 @@ type OpsRealPrintReport = {
   grandTotal: number
   opsBgnTotal: number
   sisaOpsPencairan: number
+  kitchenDifferenceTotals: Array<{ kitchenId: string; kitchenName: string; total: number }>
 }
 
 function printOpsRealReport(
@@ -1167,7 +1168,9 @@ function printOpsRealReport(
   .total td { font-size: 13px; font-weight: 700; background: #eef2f7; border-top: 2px solid #64748b; vertical-align: middle; }
   .date-boundary td { border-top: 2px solid #64748b; }
   .amount { white-space: nowrap; }
-  .remaining-balance { display: flex; justify-content: space-between; gap: 16px; margin-top: 14px; padding: 10px 12px; border: 2px solid #64748b; background: #eef2f7; font-size: 15px; font-weight: 700; }
+  .kitchen-balance { margin-top: 18px; }
+  .kitchen-balance td:last-child { text-align: right; white-space: nowrap; font-weight: 700; }
+  .kitchen-balance .total td { border-top: 2px solid #64748b; }
   @media screen { body { padding: 18px; } }
 </style>
 </head>
@@ -1182,7 +1185,14 @@ function printOpsRealReport(
       <tr class="total"><td colspan="3">TOTAL</td><td class="number">Rp ${formatAmount(report.grandTotal)}</td><td class="number">Rp ${formatAmount(report.opsBgnTotal)}</td><td class="number">Rp ${formatAmount(report.sisaOpsPencairan)}</td></tr>
     </tbody>
   </table>
-  <section class="remaining-balance"><strong>SISA OPS - PENCAIRAN</strong><strong>Rp ${formatAmount(report.sisaOpsPencairan)}</strong></section>
+  <h2>TOTAL OPS DAPUR (PENCAIRAN - REAL)</h2>
+  <table class="kitchen-balance">
+    <thead><tr><th>Dapur</th><th>Total OPS Dapur</th></tr></thead>
+    <tbody>
+      ${report.kitchenDifferenceTotals.map((item) => `<tr><td>${escapeHtml(item.kitchenName)}</td><td>Rp ${formatAmount(item.total)}</td></tr>`).join('')}
+      <tr class="total"><td>GRAND TOTAL</td><td>Rp ${formatAmount(report.sisaOpsPencairan)}</td></tr>
+    </tbody>
+  </table>
 </body>
 </html>`
 
