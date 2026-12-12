@@ -1118,7 +1118,7 @@ function printOpsRealReport(
   const formatPdfDate = (value: string) => {
     const parsed = parsePrintDate(value)
     if (!parsed) return escapeHtml(value)
-    return new Intl.DateTimeFormat('en-GB', {
+    return new Intl.DateTimeFormat('id-ID', {
       day: '2-digit',
       month: 'short',
       year: 'numeric',
