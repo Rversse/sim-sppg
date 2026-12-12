@@ -1548,10 +1548,24 @@
 
 
 /* OPS Real report: compact summary and expandable daily reconciliation. */
+.reports-ops-real-summary-block {
+  width: min(100%, 760px);
+  margin-inline: auto;
+}
+.reports-ops-real-summary-wrapper {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: auto;
+}
 .reports-ops-real-summary-table {
   width: 100%;
-  max-width: 760px;
-  margin-inline: auto;
+  max-width: 100%;
+  margin-inline: 0;
+}
+.reports-ops-real-summary-table {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
   table-layout: fixed;
 }
 .reports-ops-real-summary-table th:first-child,
