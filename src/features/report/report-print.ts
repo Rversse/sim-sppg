@@ -1132,8 +1132,8 @@ function printOpsRealReport(
   const detailRows = sortedRows.map((row, index) => {
     const previousDate = sortedRows[index - 1]?.transaction_date
     const dateBoundary = previousDate && previousDate !== row.transaction_date ? ' date-boundary' : ''
-    const note = (row.note ?? '').replace(/\\r?\\n/g, '<br>')
-    return `<tr class="${dateBoundary.trim()}"><td class="date">${formatPdfDate(row.transaction_date)}</td><td>${escapeHtml(row.kitchen_name)}</td><td class="note">${escapeHtml(note).replaceAll('&lt;br&gt;', '<br>')}</td><td class="number amount">Rp ${formatAmount(row.amount)}</td></tr>`
+    const note = escapeHtml(row.note ?? '')
+    return `<tr class="${dateBoundary.trim()}"><td class="date">${formatPdfDate(row.transaction_date)}</td><td>${escapeHtml(row.kitchen_name)}</td><td class="note">${note}</td><td class="number amount">Rp ${formatAmount(row.amount)}</td></tr>`
   }).join('')
   const period = startDate === endDate
     ? formatPrintDate(startDate)
@@ -1163,7 +1163,7 @@ function printOpsRealReport(
   .details th:nth-child(3), .details td:nth-child(3) { width: 49%; }
   .details th:nth-child(4), .details td:nth-child(4) { width: 18%; }
   .date { white-space: nowrap; }
-  .note { white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
+  .note { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; }
   .number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .total td { font-weight: 700; background: #eef2f7; border-top: 2px solid #64748b; }
   .date-boundary td { border-top: 2px solid #64748b; }
