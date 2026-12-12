@@ -891,17 +891,6 @@ function OpsRealReportView() {
 
       {!loading && !error && report && (
         <>
-          <div className="reports-summary-grid">
-            <article className="reports-summary-card reports-summary-card--total">
-              <span>Total Transaksi</span>
-              <strong>{report.rows.length}</strong>
-            </article>
-            <article className="reports-summary-card reports-summary-card--total">
-              <span>Total OPS - Pencairan Real</span>
-              <strong>{formatCurrency(report.grandTotal)}</strong>
-            </article>
-          </div>
-
           {report.rows.length === 0 ? <EmptyState /> : (
             <>
               <div className="reports-disbursement-block">
@@ -922,25 +911,7 @@ function OpsRealReportView() {
                   </table>
                 </div>
               </div>
-              <div className="reports-disbursement-block">
-                <h2 className="reports-subsection-title">Detail transaksi</h2>
-                <div className="reports-table-wrapper">
-                  <table className="reports-table">
-                    <thead><tr><th>Tanggal</th><th>Dapur</th><th>Catatan</th><th>Nominal</th></tr></thead>
-                    <tbody>
-                      {report.rows.map((row) => (
-                        <tr key={row.id}>
-                          <td>{formatDate(row.transaction_date)}</td>
-                          <td>{row.kitchen_name}</td>
-                          <td>{row.note?.trim() || '—'}</td>
-                          <td>{formatCurrency(row.amount)}</td>
-                        </tr>
-                      ))}
-                      <tr className="reports-total-row"><td colSpan={3}>Grand total</td><td>{formatCurrency(report.grandTotal)}</td></tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+
             </>
           )}
         </>
