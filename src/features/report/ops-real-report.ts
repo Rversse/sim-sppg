@@ -7,6 +7,8 @@ export type OpsRealReportRow = {
   kitchen_name: string
   note: string | null
   amount: number
+  opsBgnAmount: number
+  difference: number
 }
 
 export type OpsRealKitchenOption = {
@@ -18,6 +20,8 @@ export type OpsRealReport = {
   rows: OpsRealReportRow[]
   kitchenTotals: Array<{ kitchenId: string; kitchenName: string; total: number }>
   grandTotal: number
+  opsBgnTotal: number
+  sisaOpsPencairan: number
 }
 
 export async function getOpsRealKitchens(): Promise<OpsRealKitchenOption[]> {
@@ -76,11 +80,50 @@ export async function getOpsRealReport(filters: {
         kitchen_id: item.kitchen_id,
         kitchen_name: kitchen?.name ?? 'Dapur tidak diketahui',
         note: item.note,
-        amount: Number(item.amount ?? 0) || 0
+        amount: Number(item.amount ?? 0) || 0,
+        opsBgnAmount: 0,
+        difference: 0
       }]
     }))
 
     if (page.length < pageSize) break
+  }
+
+  const opsBgnByDateKitchen = new Map<string, number>()
+  let opsBgnTotal = 0
+  for (let from = 0; ; from += pageSize) {
+    let query = supabase
+      .from('transactions')
+      .select('transaction_date, kitchen_id, amount')
+      .eq('flow_type', 'ops_disbursement')
+      .gte('transaction_date', filters.startDate)
+      .lte('transaction_date', filters.endDate)
+      .range(from, from + pageSize - 1)
+
+    if (filters.kitchenId) query = query.eq('kitchen_id', filters.kitchenId)
+
+    const { data, error } = await query
+    if (error) throw error
+
+    const page = (data ?? []) as Array<{
+      transaction_date: string
+      kitchen_id: string | null
+      amount: number | string | null
+    }>
+    for (const item of page) {
+      if (!item.kitchen_id) continue
+      const amount = Number(item.amount ?? 0) || 0
+      const key = `${item.transaction_date}|${item.kitchen_id}`
+      opsBgnByDateKitchen.set(key, (opsBgnByDateKitchen.get(key) ?? 0) + amount)
+      opsBgnTotal += amount
+    }
+    if (page.length < pageSize) break
+  }
+
+  for (const row of rows) {
+    const key = `${row.transaction_date}|${row.kitchen_id}`
+    row.opsBgnAmount = opsBgnByDateKitchen.get(key) ?? 0
+    row.difference = row.opsBgnAmount - row.amount
   }
 
   const totals = new Map<string, { kitchenId: string; kitchenName: string; total: number }>()
@@ -101,6 +144,8 @@ export async function getOpsRealReport(filters: {
   return {
     rows,
     kitchenTotals,
-    grandTotal: rows.reduce((total, row) => total + row.amount, 0)
+    grandTotal: rows.reduce((total, row) => total + row.amount, 0),
+    opsBgnTotal,
+    sisaOpsPencairan: opsBgnTotal - rows.reduce((total, row) => total + row.amount, 0)
   }
 }
