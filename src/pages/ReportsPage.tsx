@@ -871,6 +871,7 @@ function OpsRealReportView() {
             {kitchens.map((kitchen) => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
           </select>
         </div>
+        <div className="reports-print-actions">
         <button
           type="button"
           onClick={() => {
@@ -894,6 +895,7 @@ function OpsRealReportView() {
         >
           Export PDF
         </button>
+        </div>
       </div>
 
       {loading && <LoadingState />}
