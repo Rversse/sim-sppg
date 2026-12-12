@@ -843,7 +843,6 @@ function OpsRealReportView() {
 
   useEffect(() => {
     let cancelled = false
-    setLoading(true)
     void getOpsRealReport({ startDate, endDate, kitchenId })
       .then((result) => {
         if (cancelled) return
