@@ -904,7 +904,7 @@ function OpsRealReportView() {
 
       {!loading && !error && report && (
         <>
-          {report.rows.length === 0 ? <EmptyState /> : (
+          {report.rows.length === 0 && report.reconciliation.length === 0 ? <EmptyState /> : (
             <>
               <div className="reports-disbursement-block">
                 <h2 className="reports-subsection-title">Rekap per dapur</h2>
