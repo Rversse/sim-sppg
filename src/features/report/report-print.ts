@@ -1168,6 +1168,8 @@ function printOpsRealReport(
   .total td { font-size: 13px; font-weight: 700; background: #eef2f7; border-top: 2px solid #64748b; vertical-align: middle; }
   .date-boundary td { border-top: 2px solid #64748b; }
   .amount { white-space: nowrap; }
+  .kitchen-summary { break-before: page; page-break-before: always; }
+  .kitchen-summary h2, .kitchen-summary table { break-inside: avoid; page-break-inside: avoid; }
   .kitchen-balance { margin-top: 18px; }
   .kitchen-balance td:last-child { text-align: right; white-space: nowrap; font-weight: 700; }
   .kitchen-balance .total td { border-top: 2px solid #64748b; }
@@ -1185,6 +1187,7 @@ function printOpsRealReport(
       <tr class="total"><td colspan="3">TOTAL</td><td class="number">Rp ${formatAmount(report.grandTotal)}</td><td class="number">Rp ${formatAmount(report.opsBgnTotal)}</td><td class="number">Rp ${formatAmount(report.sisaOpsPencairan)}</td></tr>
     </tbody>
   </table>
+  <section class="kitchen-summary">
   <h2>TOTAL OPS DAPUR (PENCAIRAN - REAL)</h2>
   <table class="kitchen-balance">
     <thead><tr><th>Dapur</th><th>Total OPS Dapur</th></tr></thead>
@@ -1193,6 +1196,7 @@ function printOpsRealReport(
       <tr class="total"><td>GRAND TOTAL</td><td>Rp ${formatAmount(report.sisaOpsPencairan)}</td></tr>
     </tbody>
   </table>
+  </section>
 </body>
 </html>`
 
