@@ -1122,13 +1122,6 @@ function printOpsRealReport(
   }
   const formatAmount = (value: number) =>
     new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(value)
-  const kitchenRows = [...report.kitchenTotals].sort((a, b) =>
-    a.kitchenName.localeCompare(b.kitchenName, 'id', { sensitivity: 'base' })
-  )
-  const summaryRows = kitchenRows.map((row) => {
-    const count = report.rows.filter((item) => item.kitchen_id === row.kitchenId).length
-    return `<tr><td>${escapeHtml(row.kitchenName)}</td><td class="number">${count}</td><td class="number">Rp ${formatAmount(row.total)}</td></tr>`
-  }).join('')
   const detailRows = sortedRows.map((row, index) => {
     const previousDate = sortedRows[index - 1]?.transaction_date
     const dateBoundary = previousDate && previousDate !== row.transaction_date ? ' date-boundary' : ''
@@ -1146,15 +1139,15 @@ function printOpsRealReport(
 <style>
   @page { size: A4 landscape; margin: 12mm; }
   * { box-sizing: border-box; }
-  body { margin: 0; color: #172033; font: 10px Arial, sans-serif; }
-  h1 { margin: 0 0 4px; font-size: 19px; }
-  .meta { margin: 0 0 14px; color: #475569; font-size: 10px; }
-  h2 { margin: 14px 0 6px; font-size: 13px; }
+  body { margin: 0; color: #172033; font: 12px Arial, sans-serif; }
+  h1 { margin: 0 0 4px; font-size: 20px; }
+  .meta { margin: 0 0 14px; color: #475569; font-size: 12px; }
+  h2 { margin: 14px 0 8px; font-size: 16px; }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   thead { display: table-header-group; }
   tr { break-inside: avoid; page-break-inside: avoid; }
-  th, td { border: 1px solid #cbd5e1; padding: 5px 7px; vertical-align: top; }
-  th { background: #e8eef5; font-weight: 700; text-align: left; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 9px; vertical-align: middle; }
+  th { background: #e8eef5; font-size: 13px; font-weight: 700; text-align: center; text-transform: uppercase; vertical-align: middle; }
   .summary th:nth-child(1), .summary td:nth-child(1) { width: 55%; }
   .summary th:nth-child(2), .summary td:nth-child(2) { width: 20%; }
   .summary th:nth-child(3), .summary td:nth-child(3) { width: 25%; }
@@ -1163,9 +1156,9 @@ function printOpsRealReport(
   .details th:nth-child(3), .details td:nth-child(3) { width: 49%; }
   .details th:nth-child(4), .details td:nth-child(4) { width: 18%; }
   .date { white-space: nowrap; }
-  .note { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; }
-  .number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .total td { font-weight: 700; background: #eef2f7; border-top: 2px solid #64748b; }
+  .note { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+  .number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; vertical-align: middle; }
+  .total td { font-size: 13px; font-weight: 700; background: #eef2f7; border-top: 2px solid #64748b; vertical-align: middle; }
   .date-boundary td { border-top: 2px solid #64748b; }
   .amount { white-space: nowrap; }
   @media screen { body { padding: 18px; } }
@@ -1174,14 +1167,6 @@ function printOpsRealReport(
 <body>
   <h1>Laporan OPS - Pencairan Real</h1>
   <p class="meta">Periode: ${escapeHtml(period)} ${kitchenName ? ` · Dapur: ${escapeHtml(kitchenName)}` : ' · Semua dapur'}</p>
-  <h2>Rekap per dapur</h2>
-  <table class="summary">
-    <thead><tr><th>Dapur</th><th>Jumlah transaksi</th><th>Total nominal</th></tr></thead>
-    <tbody>
-      ${summaryRows}
-      <tr class="total"><td>Grand total</td><td class="number">${report.rows.length}</td><td class="number">Rp ${formatAmount(report.grandTotal)}</td></tr>
-    </tbody>
-  </table>
   <h2>Detail transaksi</h2>
   <table class="details">
     <thead><tr><th>Tanggal</th><th>Dapur</th><th>Catatan</th><th>Nominal</th></tr></thead>
