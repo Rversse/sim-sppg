@@ -1095,9 +1095,13 @@ type OpsRealPrintReport = {
     kitchen_name: string
     note: string | null
     amount: number
+    opsBgnAmount: number
+    difference: number
   }>
   kitchenTotals: Array<{ kitchenId: string; kitchenName: string; total: number }>
   grandTotal: number
+  opsBgnTotal: number
+  sisaOpsPencairan: number
 }
 
 function printOpsRealReport(
@@ -1126,7 +1130,7 @@ function printOpsRealReport(
     const previousDate = sortedRows[index - 1]?.transaction_date
     const dateBoundary = previousDate && previousDate !== row.transaction_date ? ' date-boundary' : ''
     const note = escapeHtml(row.note ?? '')
-    return `<tr class="${dateBoundary.trim()}"><td class="date">${formatPdfDate(row.transaction_date)}</td><td>${escapeHtml(row.kitchen_name)}</td><td class="note">${note}</td><td class="number amount">Rp ${formatAmount(row.amount)}</td></tr>`
+    return `<tr class="${dateBoundary.trim()}"><td class="date">${formatPdfDate(row.transaction_date)}</td><td>${escapeHtml(row.kitchen_name)}</td><td class="note">${note}</td><td class="number amount">Rp ${formatAmount(row.amount)}</td><td class="number amount">Rp ${formatAmount(row.opsBgnAmount)}</td><td class="number amount">Rp ${formatAmount(row.difference)}</td></tr>`
   }).join('')
   const period = startDate === endDate
     ? formatPrintDate(startDate)
@@ -1151,16 +1155,19 @@ function printOpsRealReport(
   .summary th:nth-child(1), .summary td:nth-child(1) { width: 55%; }
   .summary th:nth-child(2), .summary td:nth-child(2) { width: 20%; }
   .summary th:nth-child(3), .summary td:nth-child(3) { width: 25%; }
-  .details th:nth-child(1), .details td:nth-child(1) { width: 13%; }
-  .details th:nth-child(2), .details td:nth-child(2) { width: 20%; }
-  .details th:nth-child(3), .details td:nth-child(3) { width: 49%; }
-  .details th:nth-child(4), .details td:nth-child(4) { width: 18%; }
+  .details th:nth-child(1), .details td:nth-child(1) { width: 10%; }
+  .details th:nth-child(2), .details td:nth-child(2) { width: 15%; }
+  .details th:nth-child(3), .details td:nth-child(3) { width: 35%; }
+  .details th:nth-child(4), .details td:nth-child(4),
+  .details th:nth-child(5), .details td:nth-child(5),
+  .details th:nth-child(6), .details td:nth-child(6) { width: 13.33%; }
   .date { white-space: nowrap; }
   .note { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
   .number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; vertical-align: middle; }
   .total td { font-size: 13px; font-weight: 700; background: #eef2f7; border-top: 2px solid #64748b; vertical-align: middle; }
   .date-boundary td { border-top: 2px solid #64748b; }
   .amount { white-space: nowrap; }
+  .remaining-balance { display: flex; justify-content: space-between; gap: 16px; margin-top: 14px; padding: 10px 12px; border: 2px solid #64748b; background: #eef2f7; font-size: 15px; font-weight: 700; }
   @media screen { body { padding: 18px; } }
 </style>
 </head>
@@ -1169,12 +1176,13 @@ function printOpsRealReport(
   <p class="meta">Periode: ${escapeHtml(period)} ${kitchenName ? ` · Dapur: ${escapeHtml(kitchenName)}` : ' · Semua dapur'}</p>
   <h2>Detail transaksi</h2>
   <table class="details">
-    <thead><tr><th>Tanggal</th><th>Dapur</th><th>Catatan</th><th>Nominal</th></tr></thead>
+    <thead><tr><th>Tanggal</th><th>Dapur</th><th>Catatan</th><th>Nominal OPS Real</th><th>Nominal OPS Pencairan BGN</th><th>Selisih</th></tr></thead>
     <tbody>
       ${detailRows}
-      <tr class="total"><td colspan="3">Grand total</td><td class="number">Rp ${formatAmount(report.grandTotal)}</td></tr>
+      <tr class="total"><td colspan="3">TOTAL</td><td class="number">Rp ${formatAmount(report.grandTotal)}</td><td class="number">Rp ${formatAmount(report.opsBgnTotal)}</td><td class="number">Rp ${formatAmount(report.sisaOpsPencairan)}</td></tr>
     </tbody>
   </table>
+  <section class="remaining-balance"><strong>SISA OPS - PENCAIRAN</strong><strong>Rp ${formatAmount(report.sisaOpsPencairan)}</strong></section>
 </body>
 </html>`
 
