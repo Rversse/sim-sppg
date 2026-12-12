@@ -1084,4 +1084,133 @@ function escapeHtml(value: string) {
     .replaceAll("'", '&#039;')
 }
 
-export { printReport }
+export { printReport, printOpsRealReport }
+
+
+type OpsRealPrintReport = {
+  rows: Array<{
+    id: string
+    transaction_date: string
+    kitchen_id: string
+    kitchen_name: string
+    note: string | null
+    amount: number
+  }>
+  kitchenTotals: Array<{ kitchenId: string; kitchenName: string; total: number }>
+  grandTotal: number
+}
+
+function printOpsRealReport(
+  report: OpsRealPrintReport,
+  startDate: string,
+  endDate: string,
+  kitchenName?: string
+) {
+  const sortedRows = [...report.rows].sort((a, b) =>
+    a.transaction_date.localeCompare(b.transaction_date) ||
+    a.kitchen_name.localeCompare(b.kitchen_name, 'id', { sensitivity: 'base' })
+  )
+  const formatPdfDate = (value: string) => {
+    const parsed = parsePrintDate(value)
+    if (!parsed) return escapeHtml(value)
+    return new Intl.DateTimeFormat('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC'
+    }).format(parsed.date)
+  }
+  const formatAmount = (value: number) =>
+    new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(value)
+  const kitchenRows = [...report.kitchenTotals].sort((a, b) =>
+    a.kitchenName.localeCompare(b.kitchenName, 'id', { sensitivity: 'base' })
+  )
+  const summaryRows = kitchenRows.map((row) => {
+    const count = report.rows.filter((item) => item.kitchen_id === row.kitchenId).length
+    return `<tr><td>${escapeHtml(row.kitchenName)}</td><td class="number">${count}</td><td class="number">Rp ${formatAmount(row.total)}</td></tr>`
+  }).join('')
+  const detailRows = sortedRows.map((row, index) => {
+    const previousDate = sortedRows[index - 1]?.transaction_date
+    const dateBoundary = previousDate && previousDate !== row.transaction_date ? ' date-boundary' : ''
+    const note = (row.note ?? '').replace(/\\r?\\n/g, '<br>')
+    return `<tr class="${dateBoundary.trim()}"><td class="date">${formatPdfDate(row.transaction_date)}</td><td>${escapeHtml(row.kitchen_name)}</td><td class="note">${escapeHtml(note).replaceAll('&lt;br&gt;', '<br>')}</td><td class="number amount">Rp ${formatAmount(row.amount)}</td></tr>`
+  }).join('')
+  const period = startDate === endDate
+    ? formatPrintDate(startDate)
+    : `${formatPrintDate(startDate)} s/d ${formatPrintDate(endDate)}`
+  const html = `<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>OPS - Pencairan Real</title>
+<style>
+  @page { size: A4 landscape; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #172033; font: 10px Arial, sans-serif; }
+  h1 { margin: 0 0 4px; font-size: 19px; }
+  .meta { margin: 0 0 14px; color: #475569; font-size: 10px; }
+  h2 { margin: 14px 0 6px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; page-break-inside: avoid; }
+  th, td { border: 1px solid #cbd5e1; padding: 5px 7px; vertical-align: top; }
+  th { background: #e8eef5; font-weight: 700; text-align: left; }
+  .summary th:nth-child(1), .summary td:nth-child(1) { width: 55%; }
+  .summary th:nth-child(2), .summary td:nth-child(2) { width: 20%; }
+  .summary th:nth-child(3), .summary td:nth-child(3) { width: 25%; }
+  .details th:nth-child(1), .details td:nth-child(1) { width: 13%; }
+  .details th:nth-child(2), .details td:nth-child(2) { width: 20%; }
+  .details th:nth-child(3), .details td:nth-child(3) { width: 49%; }
+  .details th:nth-child(4), .details td:nth-child(4) { width: 18%; }
+  .date { white-space: nowrap; }
+  .note { white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
+  .number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .total td { font-weight: 700; background: #eef2f7; border-top: 2px solid #64748b; }
+  .date-boundary td { border-top: 2px solid #64748b; }
+  .amount { white-space: nowrap; }
+  @media screen { body { padding: 18px; } }
+</style>
+</head>
+<body>
+  <h1>Laporan OPS - Pencairan Real</h1>
+  <p class="meta">Periode: ${escapeHtml(period)} ${kitchenName ? ` · Dapur: ${escapeHtml(kitchenName)}` : ' · Semua dapur'}</p>
+  <h2>Rekap per dapur</h2>
+  <table class="summary">
+    <thead><tr><th>Dapur</th><th>Jumlah transaksi</th><th>Total nominal</th></tr></thead>
+    <tbody>
+      ${summaryRows}
+      <tr class="total"><td>Grand total</td><td class="number">${report.rows.length}</td><td class="number">Rp ${formatAmount(report.grandTotal)}</td></tr>
+    </tbody>
+  </table>
+  <h2>Detail transaksi</h2>
+  <table class="details">
+    <thead><tr><th>Tanggal</th><th>Dapur</th><th>Catatan</th><th>Nominal</th></tr></thead>
+    <tbody>
+      ${detailRows}
+      <tr class="total"><td colspan="3">Grand total</td><td class="number">Rp ${formatAmount(report.grandTotal)}</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>`
+
+  const iframe = document.createElement('iframe')
+  iframe.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;border:0;z-index:99999;background:white;'
+  document.body.appendChild(iframe)
+  const cleanup = () => {
+    if (iframe.parentNode) iframe.parentNode.removeChild(iframe)
+  }
+  const { contentDocument, contentWindow } = iframe
+  if (!contentDocument || !contentWindow) {
+    cleanup()
+    return
+  }
+  contentDocument.open()
+  contentDocument.write(html)
+  contentDocument.close()
+  contentWindow.onafterprint = cleanup
+  window.setTimeout(() => {
+    contentWindow.focus()
+    contentWindow.print()
+    window.setTimeout(cleanup, 1000)
+  }, 400)
+}
