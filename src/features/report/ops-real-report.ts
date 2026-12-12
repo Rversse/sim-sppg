@@ -91,11 +91,13 @@ export async function getOpsRealReport(filters: {
   }
 
   const opsBgnByDateKitchen = new Map<string, number>()
+  const opsBgnByKitchen = new Map<string, number>()
+  const kitchenNames = new Map<string, string>()
   let opsBgnTotal = 0
   for (let from = 0; ; from += pageSize) {
     let query = supabase
       .from('transactions')
-      .select('transaction_date, kitchen_id, amount')
+      .select('transaction_date, kitchen_id, amount, kitchens(name)')
       .eq('flow_type', 'ops_disbursement')
       .gte('transaction_date', filters.startDate)
       .lte('transaction_date', filters.endDate)
@@ -110,12 +112,16 @@ export async function getOpsRealReport(filters: {
       transaction_date: string
       kitchen_id: string | null
       amount: number | string | null
+      kitchens: { name: string } | { name: string }[] | null
     }>
     for (const item of page) {
       if (!item.kitchen_id) continue
       const amount = Number(item.amount ?? 0) || 0
       const key = `${item.transaction_date}|${item.kitchen_id}`
+      const kitchen = Array.isArray(item.kitchens) ? item.kitchens[0] : item.kitchens
+      if (kitchen?.name) kitchenNames.set(item.kitchen_id, kitchen.name)
       opsBgnByDateKitchen.set(key, (opsBgnByDateKitchen.get(key) ?? 0) + amount)
+      opsBgnByKitchen.set(item.kitchen_id, (opsBgnByKitchen.get(item.kitchen_id) ?? 0) + amount)
       opsBgnTotal += amount
     }
     if (page.length < pageSize) break
