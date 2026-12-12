@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 
 import {
@@ -827,6 +827,7 @@ function OpsRealReportView() {
   const [report, setReport] = useState<OpsRealReport | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [expandedKitchens, setExpandedKitchens] = useState<Set<string>>(() => new Set())
 
   useEffect(() => {
     let cancelled = false
@@ -908,22 +909,46 @@ function OpsRealReportView() {
               <div className="reports-disbursement-block">
                 <h2 className="reports-subsection-title">Rekap per dapur</h2>
                 <div className="reports-table-wrapper">
-                  <table className="reports-table">
-                    <thead><tr><th>Dapur</th><th>Jumlah transaksi</th><th>Total nominal</th></tr></thead>
+                  <table className="reports-table reports-ops-real-summary-table">
+                    <thead><tr><th>Dapur</th><th>Total nominal</th></tr></thead>
                     <tbody>
-                      {report.kitchenTotals.map((row) => (
-                        <tr key={row.kitchenId}>
-                          <td>{row.kitchenName}</td>
-                          <td>{report.rows.filter((item) => item.kitchen_id === row.kitchenId).length}</td>
-                          <td>{formatCurrency(row.total)}</td>
-                        </tr>
-                      ))}
-                      <tr className="reports-total-row"><td>Grand total</td><td>{report.rows.length}</td><td>{formatCurrency(report.grandTotal)}</td></tr>
+                      {report.kitchenTotals.map((row) => <tr key={row.kitchenId}><td>{row.kitchenName}</td><td>{formatCurrency(row.total)}</td></tr>)}
+                      <tr className="reports-total-row"><td>Grand total</td><td>{formatCurrency(report.grandTotal)}</td></tr>
                     </tbody>
                   </table>
                 </div>
               </div>
-
+              <div className="reports-disbursement-block reports-ops-reconciliation">
+                <h2 className="reports-subsection-title">Pengecekan pasangan OPS</h2>
+                <div className="reports-table-wrapper">
+                  <table className="reports-table reports-ops-reconciliation-table">
+                    <thead><tr><th>Dapur</th><th>Pencairan</th><th>Pencairan Real</th><th>Status</th></tr></thead>
+                    <tbody>
+                      {report.reconciliation.map((item) => {
+                        const expanded = expandedKitchens.has(item.kitchenId)
+                        return (
+                          <Fragment key={item.kitchenId}>
+                            <tr>
+                              <td><button type="button" className="reports-ops-expand-button" aria-expanded={expanded} onClick={() => setExpandedKitchens((current) => { const next = new Set(current); if (next.has(item.kitchenId)) next.delete(item.kitchenId); else next.add(item.kitchenId); return next })}>{expanded ? '▾' : '▸'} {item.kitchenName}</button></td>
+                              <td><i className={`reports-ops-dot ${item.pencairanDates ? 'reports-ops-dot--green' : 'reports-ops-dot--red'}`} /> {item.pencairanDates}</td>
+                              <td><i className={`reports-ops-dot ${item.pencairanRealDates ? 'reports-ops-dot--green' : 'reports-ops-dot--red'}`} /> {item.pencairanRealDates}</td>
+                              <td>{item.pencairanDates}/{item.pencairanRealDates}</td>
+                            </tr>
+                            {expanded && item.dates.map((dateItem) => (
+                              <tr key={`${item.kitchenId}-${dateItem.date}`} className="reports-ops-reconciliation-date">
+                                <td>{formatDate(dateItem.date)}</td>
+                                <td><i className={`reports-ops-dot ${dateItem.hasPencairan ? 'reports-ops-dot--green' : 'reports-ops-dot--red'}`} /></td>
+                                <td><i className={`reports-ops-dot ${dateItem.hasPencairanReal ? 'reports-ops-dot--green' : 'reports-ops-dot--red'}`} /></td>
+                                <td>{dateItem.hasPencairan ? 'Ada' : 'Kosong'} / {dateItem.hasPencairanReal ? 'Ada' : 'Kosong'}</td>
+                              </tr>
+                            ))}
+                          </Fragment>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </>
           )}
         </>
