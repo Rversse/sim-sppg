@@ -22,6 +22,7 @@ export type OpsRealReport = {
   grandTotal: number
   opsBgnTotal: number
   sisaOpsPencairan: number
+  kitchenDifferenceTotals: Array<{ kitchenId: string; kitchenName: string; total: number }>
 }
 
 export async function getOpsRealKitchens(): Promise<OpsRealKitchenOption[]> {
@@ -137,6 +138,20 @@ export async function getOpsRealReport(filters: {
     totals.set(row.kitchen_id, current)
   }
 
+  const opsRealByKitchen = new Map<string, number>()
+  for (const row of rows) {
+    kitchenNames.set(row.kitchen_id, row.kitchen_name)
+    opsRealByKitchen.set(row.kitchen_id, (opsRealByKitchen.get(row.kitchen_id) ?? 0) + row.amount)
+  }
+
+  const kitchenDifferenceTotals = [...kitchenNames.entries()]
+    .map(([kitchenId, kitchenName]) => ({
+      kitchenId,
+      kitchenName,
+      total: (opsBgnByKitchen.get(kitchenId) ?? 0) - (opsRealByKitchen.get(kitchenId) ?? 0)
+    }))
+    .sort((a, b) => a.kitchenName.localeCompare(b.kitchenName, 'id'))
+
   const kitchenTotals = [...totals.values()].sort(
     (a, b) => a.kitchenName.localeCompare(b.kitchenName, 'id')
   )
@@ -146,6 +161,7 @@ export async function getOpsRealReport(filters: {
     kitchenTotals,
     grandTotal: rows.reduce((total, row) => total + row.amount, 0),
     opsBgnTotal,
-    sisaOpsPencairan: opsBgnTotal - rows.reduce((total, row) => total + row.amount, 0)
+    sisaOpsPencairan: opsBgnTotal - rows.reduce((total, row) => total + row.amount, 0),
+    kitchenDifferenceTotals
   }
 }
