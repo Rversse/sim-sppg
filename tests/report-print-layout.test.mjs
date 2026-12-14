@@ -22,15 +22,14 @@ test('overall report print iframe wraps headers and vertically centers them', ()
   )
 })
 
-test('overall report print fits ten columns and keeps Dapur compact', () => {
-  assert.match(
-    printSource,
-    /\.reports-table-overall th:nth-child\(1\),[\s\S]*?\.reports-table-overall td:nth-child\(1\) \{ width: 9% !important; \}/
-  )
-  assert.match(
-    printSource,
-    /\.reports-table-overall th:nth-child\(10\),[\s\S]*?\.reports-table-overall td:nth-child\(10\) \{ width: 12% !important; \}/
-  )
+test('belanja print fits twelve owner-facing columns with compact KPM and Dapur widths', () => {
+  assert.ok(printSource.includes("'OPS - Akuntan'"))
+  assert.ok(printSource.includes("'OPS - Akuntan Real'"))
+  assert.ok(printSource.includes("'Total OPS Akuntan'"))
+  assert.ok(printSource.includes("{ width: 5% !important; }"))
+  assert.ok(printSource.includes("reports-table-print-summary th:nth-child(12)"))
+  assert.ok(printSource.includes("reports-table-print-summary--without-kpm th:nth-child(11)"))
+  assert.ok(printSource.includes(" [1, 2, 3, 7, 8, 9, 4, 5, 6]"))
   assert.ok(printSource.includes('background: #E5E7EB !important;'))
   assert.ok(printSource.includes('color: #1D4ED8 !important;'))
   assert.ok(!printSource.includes('background: #DBEAFE !important;'))
