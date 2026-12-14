@@ -1277,8 +1277,8 @@ function printOpsRealReport(
       <td class="date">${formatPdfDate(row.transaction_date)}</td>
       <td>${escapeHtml(row.kitchen_name)}</td>
       <td class="note">${note || '—'}</td>
-      <td class="number amount">Rp ${formatAmount(row.amount)}</td>
       <td class="number amount">Rp ${formatAmount(row.opsBgnAmount)}</td>
+      <td class="number amount">Rp ${formatAmount(row.amount)}</td>
       <td class="number amount">Rp ${formatAmount(row.difference)}</td>
       <td class="status">${statusLabel(row.status)}</td>
     </tr>`
@@ -1339,8 +1339,8 @@ function printOpsRealReport(
         <th>Tanggal</th>
         <th>Dapur</th>
         <th>Catatan OPS Real</th>
-        <th>Nominal OPS Pencairan Real</th>
         <th>Nominal OPS Pencairan BGN</th>
+        <th>Nominal OPS Pencairan Real</th>
         <th>Selisih</th>
         <th>Status</th>
       </tr>
@@ -1349,8 +1349,8 @@ function printOpsRealReport(
       ${detailRows}
       <tr class="total">
         <td colspan="3">GRAND TOTAL</td>
-        <td class="number">Rp ${formatAmount(report.grandTotal)}</td>
         <td class="number">Rp ${formatAmount(report.opsBgnTotal)}</td>
+        <td class="number">Rp ${formatAmount(report.grandTotal)}</td>
         <td class="number">Rp ${formatAmount(report.sisaOpsPencairan)}</td>
         <td></td>
       </tr>
