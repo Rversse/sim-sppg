@@ -5,6 +5,7 @@ export type OpsRealReportRow = {
   transaction_date: string
   kitchen_id: string
   kitchen_name: string
+  pencairanNote: string | null
   note: string | null
   amount: number
   opsBgnAmount: number
@@ -64,6 +65,7 @@ type OpsRealPairAccumulator = {
   realNotes: string[]
   pencairanAmount: number
   pencairanTransactionCount: number
+  pencairanNotes: string[]
 }
 
 type OpsTransactionRow = {
@@ -125,7 +127,8 @@ export async function getOpsRealReport(filters: {
       realTransactionCount: 0,
       realNotes: [],
       pencairanAmount: 0,
-      pencairanTransactionCount: 0
+      pencairanTransactionCount: 0,
+      pencairanNotes: []
     }
     pairs.set(key, created)
     return created
@@ -176,7 +179,7 @@ export async function getOpsRealReport(filters: {
   for (let from = 0; ; from += pageSize) {
     let query = supabase
       .from('transactions')
-      .select('id, created_at, transaction_date, kitchen_id, amount, kitchens(name)')
+      .select('id, created_at, transaction_date, kitchen_id, note, amount, kitchens(name)')
       .eq('flow_type', 'ops_disbursement')
       .eq('category', 'OPS')
       .gte('transaction_date', filters.startDate)
@@ -202,6 +205,7 @@ export async function getOpsRealReport(filters: {
 
       pair.pencairanAmount += Number(item.amount ?? 0) || 0
       pair.pencairanTransactionCount += 1
+      if (item.note?.trim()) pair.pencairanNotes.push(item.note.trim())
 
       kitchenNames.set(item.kitchen_id, kitchenName)
       pencairanDatePresence.add(`${item.transaction_date}|${item.kitchen_id}`)
@@ -227,6 +231,7 @@ export async function getOpsRealReport(filters: {
         transaction_date: pair.transactionDate,
         kitchen_id: pair.kitchenId,
         kitchen_name: pair.kitchenName,
+        pencairanNote: pair.pencairanNotes.length > 0 ? pair.pencairanNotes.join('\\n\\n') : null,
         note: pair.realNotes.length > 0 ? pair.realNotes.join('\n\n') : null,
         amount: pair.realAmount,
         opsBgnAmount: pair.pencairanAmount,
