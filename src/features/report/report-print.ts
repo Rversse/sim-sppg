@@ -654,7 +654,7 @@ async function printReport(mode: ReportPrintMode = 'default') {
 
     .reports-table-print-summary {
       table-layout: fixed !important;
-      font-size: 6.5px !important;
+      font-size: 7px !important;
     }
 
     .reports-table-print-summary th,
@@ -664,7 +664,7 @@ async function printReport(mode: ReportPrintMode = 'default') {
 
     .reports-table-print-summary th {
       padding: 3px 1px !important;
-      font-size: 6px !important;
+      font-size: 7px !important;
       line-height: 1.2 !important;
       font-weight: 700 !important;
       overflow-wrap: normal !important;
@@ -674,7 +674,7 @@ async function printReport(mode: ReportPrintMode = 'default') {
 
     .reports-table-print-summary td {
       padding: 3px 1px !important;
-      font-size: 6.5px !important;
+      font-size: 7px !important;
       line-height: 1.15 !important;
       font-weight: 600 !important;
       overflow-wrap: normal !important;
@@ -710,51 +710,51 @@ async function printReport(mode: ReportPrintMode = 'default') {
       overflow-wrap: anywhere !important;
       text-align: inherit !important;
     }
-    /* Twelve-column owner report: compact KPM, wider kitchen name and total columns. */
+    /* Belanja owner report: explicit 100% column allocation for predictable print widths. */
     .reports-table-print-summary th:nth-child(1),
-    .reports-table-print-summary td:nth-child(1) { width: 9% !important; text-align: left !important; }
+    .reports-table-print-summary td:nth-child(1) { width: 7% !important; text-align: left !important; }
     .reports-table-print-summary th:nth-child(2),
     .reports-table-print-summary td:nth-child(2) { width: 4% !important; }
     .reports-table-print-summary th:nth-child(3),
-    .reports-table-print-summary td:nth-child(3),
+    .reports-table-print-summary td:nth-child(3) { width: 8% !important; }
     .reports-table-print-summary th:nth-child(4),
-    .reports-table-print-summary td:nth-child(4),
+    .reports-table-print-summary td:nth-child(4) { width: 9% !important; }
     .reports-table-print-summary th:nth-child(5),
-    .reports-table-print-summary td:nth-child(5),
+    .reports-table-print-summary td:nth-child(5) { width: 8% !important; }
     .reports-table-print-summary th:nth-child(6),
-    .reports-table-print-summary td:nth-child(6),
+    .reports-table-print-summary td:nth-child(6) { width: 9% !important; }
     .reports-table-print-summary th:nth-child(7),
-    .reports-table-print-summary td:nth-child(7),
+    .reports-table-print-summary td:nth-child(7) { width: 8% !important; }
     .reports-table-print-summary th:nth-child(8),
-    .reports-table-print-summary td:nth-child(8),
+    .reports-table-print-summary td:nth-child(8) { width: 8% !important; }
     .reports-table-print-summary th:nth-child(9),
-    .reports-table-print-summary td:nth-child(9),
+    .reports-table-print-summary td:nth-child(9) { width: 9% !important; }
     .reports-table-print-summary th:nth-child(10),
-    .reports-table-print-summary td:nth-child(10),
+    .reports-table-print-summary td:nth-child(10) { width: 8% !important; }
     .reports-table-print-summary th:nth-child(11),
     .reports-table-print-summary td:nth-child(11) { width: 8% !important; }
     .reports-table-print-summary th:nth-child(12),
-    .reports-table-print-summary td:nth-child(12) { width: 15% !important; }
+    .reports-table-print-summary td:nth-child(12) { width: 14% !important; }
 
-    /* Eleven-column layout when the selected print period has no single-day KPM value. */
+    /* Eleven-column layout when KPM is unavailable. */
     .reports-table-print-summary--without-kpm th:nth-child(1),
-    .reports-table-print-summary--without-kpm td:nth-child(1) { width: 9% !important; text-align: left !important; }
+    .reports-table-print-summary--without-kpm td:nth-child(1) { width: 7% !important; text-align: left !important; }
     .reports-table-print-summary--without-kpm th:nth-child(2),
-    .reports-table-print-summary--without-kpm td:nth-child(2) { width: 9% !important; }
+    .reports-table-print-summary--without-kpm td:nth-child(2) { width: 8% !important; }
     .reports-table-print-summary--without-kpm th:nth-child(3),
-    .reports-table-print-summary--without-kpm td:nth-child(3),
+    .reports-table-print-summary--without-kpm td:nth-child(3) { width: 9% !important; }
     .reports-table-print-summary--without-kpm th:nth-child(4),
-    .reports-table-print-summary--without-kpm td:nth-child(4),
+    .reports-table-print-summary--without-kpm td:nth-child(4) { width: 8% !important; }
     .reports-table-print-summary--without-kpm th:nth-child(5),
-    .reports-table-print-summary--without-kpm td:nth-child(5),
+    .reports-table-print-summary--without-kpm td:nth-child(5) { width: 9% !important; }
     .reports-table-print-summary--without-kpm th:nth-child(6),
-    .reports-table-print-summary--without-kpm td:nth-child(6),
+    .reports-table-print-summary--without-kpm td:nth-child(6) { width: 8% !important; }
     .reports-table-print-summary--without-kpm th:nth-child(7),
-    .reports-table-print-summary--without-kpm td:nth-child(7),
+    .reports-table-print-summary--without-kpm td:nth-child(7) { width: 8% !important; }
     .reports-table-print-summary--without-kpm th:nth-child(8),
-    .reports-table-print-summary--without-kpm td:nth-child(8),
+    .reports-table-print-summary--without-kpm td:nth-child(8) { width: 9% !important; }
     .reports-table-print-summary--without-kpm th:nth-child(9),
-    .reports-table-print-summary--without-kpm td:nth-child(9),
+    .reports-table-print-summary--without-kpm td:nth-child(9) { width: 8% !important; }
     .reports-table-print-summary--without-kpm th:nth-child(10),
     .reports-table-print-summary--without-kpm td:nth-child(10) { width: 8% !important; }
     .reports-table-print-summary--without-kpm th:nth-child(11),
@@ -1038,31 +1038,31 @@ async function printReport(mode: ReportPrintMode = 'default') {
 
     /* Belanja print overrides shared report styles and overall-table column widths. */
     .reports-table.reports-table-print-summary th {
-      font-size: 6px !important;
+      font-size: 7px !important;
       padding: 3px 1px !important;
     }
     .reports-table.reports-table-print-summary td {
-      font-size: 6.5px !important;
+      font-size: 7px !important;
       padding: 3px 1px !important;
     }
     .reports-overall-belanja-block .reports-table-overall.reports-table-print-summary thead th {
-      font-size: 6px !important;
+      font-size: 7px !important;
       padding: 3px 1px !important;
     }
     .reports-overall-belanja-block .reports-table-overall.reports-table-print-summary tbody td {
-      font-size: 6.5px !important;
+      font-size: 7px !important;
       padding: 3px 1px !important;
     }
     .reports-table-overall.reports-table-print-summary th:nth-child(1),
-    .reports-table-overall.reports-table-print-summary td:nth-child(1) { width: 9% !important; }
+    .reports-table-overall.reports-table-print-summary td:nth-child(1) { width: 7% !important; }
     .reports-table-overall.reports-table-print-summary th:nth-child(2),
     .reports-table-overall.reports-table-print-summary td:nth-child(2) { width: 4% !important; }
     .reports-table-overall.reports-table-print-summary th:nth-child(12),
-    .reports-table-overall.reports-table-print-summary td:nth-child(12) { width: 15% !important; }
+    .reports-table-overall.reports-table-print-summary td:nth-child(12) { width: 14% !important; }
     .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(1),
-    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(1) { width: 9% !important; }
+    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(1) { width: 7% !important; }
     .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(2),
-    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(2) { width: 9% !important; }
+    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(2) { width: 8% !important; }
     .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(11),
     .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(11) { width: 18% !important; }
 
