@@ -180,7 +180,17 @@ async function printReport(mode: ReportPrintMode = 'default') {
         })
         body.append(nextRow)
       })
-      sourceTable.replaceChildren(head, body)
+      // Explicit colgroup is the source of truth for print widths.
+      const columnWidths = showKpmColumn
+        ? [8, 4, 8, 9, 8, 9, 8, 8, 9, 8, 8, 13]
+        : [8, 8, 9, 8, 9, 8, 8, 9, 8, 8, 17]
+      const colgroup = document.createElement('colgroup')
+      columnWidths.forEach((width) => {
+        const col = document.createElement('col')
+        col.style.width = `${width}%`
+        colgroup.append(col)
+      })
+      sourceTable.replaceChildren(colgroup, head, body)
       sourceTable.classList.add('reports-table-print-summary')
       if (!showKpmColumn) {
         sourceTable.classList.add('reports-table-print-summary--without-kpm')
@@ -654,7 +664,7 @@ async function printReport(mode: ReportPrintMode = 'default') {
 
     .reports-table-print-summary {
       table-layout: fixed !important;
-      font-size: 7px !important;
+      font-size: 8px !important;
     }
 
     .reports-table-print-summary th,
@@ -663,8 +673,8 @@ async function printReport(mode: ReportPrintMode = 'default') {
     }
 
     .reports-table-print-summary th {
-      padding: 3px 1px !important;
-      font-size: 7px !important;
+      padding: 4px 2px !important;
+      font-size: 8px !important;
       line-height: 1.2 !important;
       font-weight: 700 !important;
       overflow-wrap: normal !important;
@@ -673,8 +683,8 @@ async function printReport(mode: ReportPrintMode = 'default') {
     }
 
     .reports-table-print-summary td {
-      padding: 3px 1px !important;
-      font-size: 7px !important;
+      padding: 4px 2px !important;
+      font-size: 8px !important;
       line-height: 1.15 !important;
       font-weight: 600 !important;
       overflow-wrap: normal !important;
@@ -710,56 +720,21 @@ async function printReport(mode: ReportPrintMode = 'default') {
       overflow-wrap: anywhere !important;
       text-align: inherit !important;
     }
-    /* Specificity intentionally exceeds later shared .reports-table-overall widths. */
-    .reports-table-overall.reports-table-print-summary th:nth-child(1),
-    .reports-table-overall.reports-table-print-summary td:nth-child(1) { width: 7% !important; text-align: left !important; }
-    .reports-table-overall.reports-table-print-summary th:nth-child(2),
-    .reports-table-overall.reports-table-print-summary td:nth-child(2) { width: 4% !important; }
-    .reports-table-overall.reports-table-print-summary th:nth-child(3),
-    .reports-table-overall.reports-table-print-summary td:nth-child(3) { width: 8% !important; }
-    .reports-table-overall.reports-table-print-summary th:nth-child(4),
-    .reports-table-overall.reports-table-print-summary td:nth-child(4) { width: 9% !important; }
-    .reports-table-overall.reports-table-print-summary th:nth-child(5),
-    .reports-table-overall.reports-table-print-summary td:nth-child(5) { width: 8% !important; }
-    .reports-table-overall.reports-table-print-summary th:nth-child(6),
-    .reports-table-overall.reports-table-print-summary td:nth-child(6) { width: 9% !important; }
-    .reports-table-overall.reports-table-print-summary th:nth-child(7),
-    .reports-table-overall.reports-table-print-summary td:nth-child(7) { width: 8% !important; }
-    .reports-table-overall.reports-table-print-summary th:nth-child(8),
-    .reports-table-overall.reports-table-print-summary td:nth-child(8) { width: 8% !important; }
-    .reports-table-overall.reports-table-print-summary th:nth-child(9),
-    .reports-table-overall.reports-table-print-summary td:nth-child(9) { width: 9% !important; }
-    .reports-table-overall.reports-table-print-summary th:nth-child(10),
-    .reports-table-overall.reports-table-print-summary td:nth-child(10) { width: 8% !important; }
-    .reports-table-overall.reports-table-print-summary th:nth-child(11),
-    .reports-table-overall.reports-table-print-summary td:nth-child(11) { width: 8% !important; }
-    .reports-table-overall.reports-table-print-summary th:nth-child(12),
-    .reports-table-overall.reports-table-print-summary td:nth-child(12) { width: 14% !important; }
+    .reports-table-overall.reports-table-print-summary {
+      width: 100% !important;
+      min-width: 0 !important;
+      table-layout: fixed !important;
+    }
+    .reports-table-overall.reports-table-print-summary colgroup col {
+      width: auto;
+    }
+    .reports-table-print-summary th,
+    .reports-table-print-summary td {
+      white-space: normal !important;
+      overflow-wrap: anywhere !important;
+      word-break: normal !important;
+    }
 
-    /* Eleven-column layout when KPM is unavailable. */
-    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(1),
-    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(1) { width: 7% !important; text-align: left !important; }
-    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(2),
-    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(2) { width: 8% !important; }
-    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(3),
-    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(3) { width: 9% !important; }
-    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(4),
-    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(4) { width: 8% !important; }
-    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(5),
-    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(5) { width: 9% !important; }
-    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(6),
-    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(6) { width: 8% !important; }
-    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(7),
-    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(7) { width: 8% !important; }
-    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(8),
-    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(8) { width: 9% !important; }
-    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(9),
-    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(9) { width: 8% !important; }
-    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(10),
-    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(10) { width: 8% !important; }
-    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(11),
-    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(11) { width: 18% !important; }
-    .reports-table-print-summary th { white-space: normal !important; }
 
     .reports-table-overall th:nth-child(1),
     .reports-table-overall td:nth-child(1) { width: 9% !important; }
@@ -1038,33 +1013,22 @@ async function printReport(mode: ReportPrintMode = 'default') {
 
     /* Belanja print overrides shared report styles and overall-table column widths. */
     .reports-table.reports-table-print-summary th {
-      font-size: 7px !important;
-      padding: 3px 1px !important;
+      font-size: 8px !important;
+      padding: 4px 2px !important;
     }
     .reports-table.reports-table-print-summary td {
-      font-size: 7px !important;
-      padding: 3px 1px !important;
+      font-size: 8px !important;
+      padding: 4px 2px !important;
     }
     .reports-overall-belanja-block .reports-table-overall.reports-table-print-summary thead th {
-      font-size: 7px !important;
-      padding: 3px 1px !important;
+      font-size: 8px !important;
+      padding: 4px 2px !important;
     }
     .reports-overall-belanja-block .reports-table-overall.reports-table-print-summary tbody td {
-      font-size: 7px !important;
-      padding: 3px 1px !important;
+      font-size: 8px !important;
+      padding: 4px 2px !important;
     }
-    .reports-table-overall.reports-table-print-summary th:nth-child(1),
-    .reports-table-overall.reports-table-print-summary td:nth-child(1) { width: 7% !important; }
-    .reports-table-overall.reports-table-print-summary th:nth-child(2),
-    .reports-table-overall.reports-table-print-summary td:nth-child(2) { width: 4% !important; }
-    .reports-table-overall.reports-table-print-summary th:nth-child(12),
-    .reports-table-overall.reports-table-print-summary td:nth-child(12) { width: 14% !important; }
-    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(1),
-    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(1) { width: 7% !important; }
-    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(2),
-    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(2) { width: 8% !important; }
-    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(11),
-    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(11) { width: 18% !important; }
+    /* Column proportions are supplied by the explicit colgroup above. */
 
   </style>
 </head>

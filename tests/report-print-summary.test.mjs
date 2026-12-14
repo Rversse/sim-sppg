@@ -9,32 +9,17 @@ const printSource = await readFile(
 )
 
 test('belanja print keeps the three net totals with formula labels', () => {
-  assert.equal(
-    getBelanjaPrintSummaryLabel('Total RAB'),
-    'TOTAL RAB'
-  )
-  assert.equal(
-    getBelanjaPrintSummaryLabel('Total OPS Arutala'),
-    'TOTAL OPS ARUTALA'
-  )
-  assert.equal(
-    getBelanjaPrintSummaryLabel('Total OPS Dapur'),
-    'TOTAL OPS AKUNTAN'
-  )
+  assert.equal(getBelanjaPrintSummaryLabel('Total RAB'), 'TOTAL RAB')
+  assert.equal(getBelanjaPrintSummaryLabel('Total OPS Arutala'), 'TOTAL OPS ARUTALA')
+  assert.equal(getBelanjaPrintSummaryLabel('Total OPS Dapur'), 'TOTAL OPS AKUNTAN')
   assert.equal(getBelanjaPrintSummaryLabel('OPS - Pencairan'), null)
   assert.equal(getBelanjaPrintSummaryLabel('OPS - Arutala'), null)
 })
 
 test('belanja print shows the requested explanation under each summary amount', () => {
   assert.equal(getBelanjaPrintSummaryDescription('Total RAB'), 'Belanja Harian')
-  assert.equal(
-    getBelanjaPrintSummaryDescription('Total OPS Arutala'),
-    'Belanja Ops Harian ke Arutala'
-  )
-  assert.equal(
-    getBelanjaPrintSummaryDescription('Total OPS Dapur'),
-    'Belanja Ops Harian ke Akuntan / Aslap / PIC Yayasan'
-  )
+  assert.equal(getBelanjaPrintSummaryDescription('Total OPS Arutala'), 'Belanja Ops Harian ke Arutala')
+  assert.equal(getBelanjaPrintSummaryDescription('Total OPS Dapur'), 'Belanja Ops Harian ke Akuntan / Aslap / PIC Yayasan')
   assert.equal(getBelanjaPrintSummaryDescription('OPS - Pencairan'), null)
   assert.ok(printSource.includes('descriptionElement.textContent = description'))
   assert.ok(printSource.includes('display: block !important;'))
@@ -57,15 +42,12 @@ test('print report uses four summary cards only in belanja print mode', () => {
   assert.ok(printSource.includes('reports-summary-grid.reports-summary-belanja .reports-summary-card::before'))
   assert.ok(printSource.includes('border-top: 3px solid #294766 !important;'))
   assert.ok(!printSource.includes('.reports-summary-card--rent'))
-  assert.ok(printSource.includes('font-size: 7px !important;'))
-  assert.ok(printSource.includes('font-size: 7px !important;'))
-  assert.ok(printSource.includes('padding: 3px 1px !important;'))
+  assert.ok(printSource.includes('font-size: 8px !important;'))
+  assert.ok(printSource.includes('padding: 4px 2px !important;'))
   assert.ok(printSource.includes('.reports-overall-belanja-block .reports-table-overall.reports-table-print-summary thead th'))
-  assert.ok(printSource.includes('.reports-table-overall.reports-table-print-summary th:nth-child(2)'))
-  assert.ok(printSource.includes('width: 7% !important; text-align: left !important;'))
-  assert.ok(printSource.includes('width: 4% !important;'))
-  assert.ok(printSource.includes('width: 14% !important;'))
-  assert.ok(printSource.includes('font-size: 7px !important;'))
+  assert.ok(printSource.includes('const columnWidths = showKpmColumn'))
+  assert.ok(printSource.includes('[8, 4, 8, 9, 8, 9, 8, 8, 9, 8, 8, 13]'))
+  assert.ok(printSource.includes('sourceTable.replaceChildren(colgroup, head, body)'))
   assert.ok(printSource.includes('reports-table-print-summary .reports-currency-value'))
   assert.ok(printSource.includes('padding-left: 0 !important;'))
   assert.ok(printSource.includes('color: #475569 !important;'))
