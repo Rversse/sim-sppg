@@ -181,9 +181,11 @@ async function printReport(mode: ReportPrintMode = 'default') {
         body.append(nextRow)
       })
       // Explicit colgroup is the source of truth for print widths.
+      // Dapur and KPM keep dedicated widths; every nominal column shares
+      // the exact same width so long labels wrap instead of widening columns.
       const columnWidths = showKpmColumn
-        ? [8, 4, 8, 9, 8, 9, 8, 8, 9, 8, 8, 13]
-        : [8, 8, 9, 8, 9, 8, 8, 9, 8, 8, 17]
+        ? [8, 4, ...Array(10).fill(8.8)]
+        : [8, ...Array(10).fill(9.2)]
       const colgroup = document.createElement('colgroup')
       columnWidths.forEach((width) => {
         const col = document.createElement('col')
@@ -1012,23 +1014,29 @@ async function printReport(mode: ReportPrintMode = 'default') {
     }
 
     /* Belanja print overrides shared report styles and overall-table column widths. */
-    .reports-table.reports-table-print-summary th {
-      font-size: 8px !important;
-      padding: 4px 2px !important;
+    .reports-table.reports-table-print-summary {
+      width: 100% !important;
+      table-layout: fixed !important;
     }
-    .reports-table.reports-table-print-summary td {
-      font-size: 8px !important;
-      padding: 4px 2px !important;
-    }
+    .reports-table.reports-table-print-summary th,
     .reports-overall-belanja-block .reports-table-overall.reports-table-print-summary thead th {
-      font-size: 8px !important;
-      padding: 4px 2px !important;
+      font-size: 8.5px !important;
+      line-height: 1.15 !important;
+      padding: 3px 2px !important;
+      white-space: normal !important;
+      overflow-wrap: anywhere !important;
+      word-break: normal !important;
     }
+    .reports-table.reports-table-print-summary td,
     .reports-overall-belanja-block .reports-table-overall.reports-table-print-summary tbody td {
-      font-size: 8px !important;
-      padding: 4px 2px !important;
+      font-size: 8.5px !important;
+      line-height: 1.2 !important;
+      padding: 3px 2px !important;
+      white-space: normal !important;
+      overflow-wrap: anywhere !important;
+      word-break: normal !important;
     }
-    /* Column proportions are supplied by the explicit colgroup above. */
+    /* Dapur/KPM are narrower; all ten nominal columns are equal-width. */
 
   </style>
 </head>
