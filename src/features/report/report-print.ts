@@ -654,7 +654,7 @@ async function printReport(mode: ReportPrintMode = 'default') {
 
     .reports-table-print-summary {
       table-layout: fixed !important;
-      font-size: 9px !important;
+      font-size: 7.5px !important;
     }
 
     .reports-table-print-summary th,
@@ -663,8 +663,8 @@ async function printReport(mode: ReportPrintMode = 'default') {
     }
 
     .reports-table-print-summary th {
-      padding: 7px 4px !important;
-      font-size: 8.5px !important;
+      padding: 5px 2px !important;
+      font-size: 7px !important;
       line-height: 1.2 !important;
       font-weight: 700 !important;
       overflow-wrap: normal !important;
@@ -673,9 +673,9 @@ async function printReport(mode: ReportPrintMode = 'default') {
     }
 
     .reports-table-print-summary td {
-      padding: 7px 4px !important;
-      font-size: 9px !important;
-      line-height: 1.2 !important;
+      padding: 5px 2px !important;
+      font-size: 7.5px !important;
+      line-height: 1.15 !important;
       font-weight: 600 !important;
       overflow-wrap: normal !important;
       word-break: normal !important;
@@ -683,7 +683,32 @@ async function printReport(mode: ReportPrintMode = 'default') {
     }
 
     .reports-table-print-summary td:not(:first-child) {
+      white-space: normal !important;
+      overflow-wrap: anywhere !important;
+    }
+
+    .reports-table-print-summary .reports-currency {
+      display: inline !important;
+      width: auto !important;
+      min-height: 0 !important;
+      white-space: normal !important;
+      text-align: inherit !important;
+    }
+
+    .reports-table-print-summary .reports-currency-prefix {
+      position: static !important;
+      display: inline !important;
+      transform: none !important;
       white-space: nowrap !important;
+    }
+
+    .reports-table-print-summary .reports-currency-value {
+      display: inline !important;
+      width: auto !important;
+      padding-left: 0 !important;
+      white-space: normal !important;
+      overflow-wrap: anywhere !important;
+      text-align: inherit !important;
     }
     /* Twelve-column owner report: compact KPM, wider kitchen name and total columns. */
     .reports-table-print-summary th:nth-child(1),
