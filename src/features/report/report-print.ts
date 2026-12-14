@@ -1323,6 +1323,8 @@ function printOpsRealReport(
   .date-boundary td { border-top: 2px solid #64748b; }
   .kitchen-summary { break-before: page; page-break-before: always; }
   .kitchen-summary h2, .kitchen-summary table { break-inside: avoid; page-break-inside: avoid; }
+  .kitchen-summary h2 { text-align: center; }
+  .kitchen-balance .negative td:last-child { color: #dc2626; }
   /* Match summary columns to the Dapur (11%) and Selisih (13%) columns above. */
   .kitchen-balance {
     width: 24%;
@@ -1366,12 +1368,12 @@ function printOpsRealReport(
     </tbody>
   </table>
   <section class="kitchen-summary">
-    <h2>TOTAL OPS DAPUR (PENCAIRAN - REAL)</h2>
+    <h2>RINGKASAN</h2>
     <table class="kitchen-balance">
       <thead><tr><th>Dapur</th><th>Total OPS Dapur</th></tr></thead>
       <tbody>
-        ${report.kitchenDifferenceTotals.map((item) => `<tr><td>${escapeHtml(item.kitchenName)}</td><td>Rp ${formatAmount(item.total)}</td></tr>`).join('')}
-        <tr class="total"><td>GRAND TOTAL</td><td>Rp ${formatAmount(report.sisaOpsPencairan)}</td></tr>
+        ${report.kitchenDifferenceTotals.map((item) => `<tr class="${item.total < 0 ? 'negative' : ''}"><td>${escapeHtml(item.kitchenName)}</td><td>Rp ${formatAmount(item.total)}</td></tr>`).join('')}
+        <tr class="total ${report.sisaOpsPencairan < 0 ? 'negative' : ''}"><td>GRAND TOTAL</td><td>Rp ${formatAmount(report.sisaOpsPencairan)}</td></tr>
       </tbody>
     </table>
   </section>
