@@ -674,53 +674,122 @@ export async function exportOpsRealReport(
   const summary = workbook.addWorksheet('Rekap OPS Real')
   setupWorksheet(summary)
   summary.addRow(['LAPORAN OPS - PENCAIRAN REAL'])
-  summary.mergeCells(1, 1, 1, 3)
+  summary.mergeCells(1, 1, 1, 6)
   summary.getCell(1, 1).font = { bold: true, size: 16 }
   summary.getCell(1, 1).alignment = { horizontal: 'center' }
   summary.addRow([`Periode: ${startDate} s/d ${endDate}`])
   if (kitchenName) summary.addRow([`Dapur: ${kitchenName}`])
   const headerRow = kitchenName ? 4 : 3
-  summary.insertRow(headerRow, ['Dapur', 'Jumlah Transaksi', 'Total Nominal'])
+  summary.insertRow(headerRow, [
+    'Dapur',
+    'Jumlah Pencairan',
+    'Total Pencairan',
+    'Jumlah OPS Real',
+    'Total OPS Real',
+    'Selisih'
+  ])
   styleHeader(summary.getRow(headerRow))
 
   for (const row of report.kitchenTotals) {
     summary.addRow([
       row.kitchenName,
-      report.rows.filter((item) => item.kitchen_id === row.kitchenId).length,
-      row.total
+      row.opsBgnTransactionCount,
+      row.opsBgnTotal,
+      row.transactionCount,
+      row.total,
+      row.difference
     ])
   }
 
+  const totalPencairanCount = report.kitchenTotals.reduce(
+    (total, row) => total + row.opsBgnTransactionCount,
+    0
+  )
+  const totalRealCount = report.kitchenTotals.reduce(
+    (total, row) => total + row.transactionCount,
+    0
+  )
   const totalRow = summary.addRow([
     'GRAND TOTAL',
-    report.rows.length,
-    report.grandTotal
+    totalPencairanCount,
+    report.opsBgnTotal,
+    totalRealCount,
+    report.grandTotal,
+    report.sisaOpsPencairan
   ])
   styleTotalRow(totalRow)
-  setCurrencyColumns(summary, [3])
-  setColumnWidths(summary, { 1: 32, 2: 22, 3: 22 })
+  setCurrencyColumns(summary, [3, 5, 6])
+  setColumnWidths(summary, {
+    1: 30,
+    2: 20,
+    3: 22,
+    4: 20,
+    5: 22,
+    6: 22
+  })
   styleBody(summary)
 
   const detail = workbook.addWorksheet('Detail Transaksi')
   setupWorksheet(detail)
-  detail.addRow(['Tanggal', 'Dapur', 'Catatan', 'Nominal'])
+  detail.addRow([
+    'Tanggal',
+    'Dapur',
+    'Catatan OPS Real',
+    'Nominal Pencairan BGN',
+    'Nominal OPS Real',
+    'Selisih',
+    'Status'
+  ])
   styleHeader(detail.getRow(1))
+
   const sortedRows = [...report.rows].sort((a, b) =>
     a.transaction_date.localeCompare(b.transaction_date) ||
     a.kitchen_name.localeCompare(b.kitchen_name, 'id', { sensitivity: 'base' })
   )
 
+  const statusLabel = (status: OpsRealReport['rows'][number]['status']) => {
+    if (status === 'missing-real') return 'Belum input OPS Real'
+    if (status === 'missing-pencairan') return 'Tidak ada Pencairan'
+    return 'Keduanya ada'
+  }
+
   for (const row of sortedRows) {
     const [year, month, day] = row.transaction_date.split('-').map(Number)
-    detail.addRow([new Date(Date.UTC(year, month - 1, day)), row.kitchen_name, row.note ?? '', row.amount])
+    detail.addRow([
+      new Date(Date.UTC(year, month - 1, day)),
+      row.kitchen_name,
+      row.note ?? '',
+      row.opsBgnAmount,
+      row.amount,
+      row.difference,
+      statusLabel(row.status)
+    ])
   }
-  const detailTotal = detail.addRow(['', 'GRAND TOTAL', '', report.grandTotal])
+
+  const detailTotal = detail.addRow([
+    '',
+    'GRAND TOTAL',
+    '',
+    report.opsBgnTotal,
+    report.grandTotal,
+    report.sisaOpsPencairan,
+    ''
+  ])
   styleTotalRow(detailTotal)
-  setCurrencyColumns(detail, [4])
-  setColumnWidths(detail, { 1: 16, 2: 30, 3: 48, 4: 20 })
+  setCurrencyColumns(detail, [4, 5, 6])
+  setColumnWidths(detail, {
+    1: 16,
+    2: 28,
+    3: 48,
+    4: 24,
+    5: 22,
+    6: 20,
+    7: 26
+  })
   styleBody(detail)
   detail.getColumn(1).numFmt = 'dd-mmm-yyyy'
   detail.getColumn(3).alignment = { vertical: 'top', wrapText: true }
+  detail.getColumn(7).alignment = { vertical: 'middle', wrapText: true }
 
   for (let rowNumber = 2; rowNumber < detail.rowCount; rowNumber += 1) {
     const currentDate = sortedRows[rowNumber - 2]?.transaction_date
