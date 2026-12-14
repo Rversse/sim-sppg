@@ -1265,7 +1265,7 @@ function printOpsRealReport(
   const statusLabel = (status: OpsRealPrintReport['rows'][number]['status']) => {
     if (status === 'missing-real') return 'Belum input OPS Real'
     if (status === 'missing-pencairan') return 'Tidak ada Pencairan'
-    return 'Keduanya ada'
+    return 'Valid'
   }
 
   const detailRows = sortedRows.map((row, index) => {
@@ -1306,13 +1306,13 @@ function printOpsRealReport(
   th, td { border: 1px solid #cbd5e1; padding: 7px 7px; vertical-align: middle; }
   th { background: #e8eef5; font-size: 10px; font-weight: 700; text-align: center; text-transform: uppercase; }
   .details th:nth-child(1), .details td:nth-child(1) { width: 9%; }
-  .details th:nth-child(2), .details td:nth-child(2) { width: 13%; }
-  .details th:nth-child(3), .details td:nth-child(3) { width: 27%; }
+  .details th:nth-child(2), .details td:nth-child(2) { width: 11%; }
+  .details th:nth-child(3), .details td:nth-child(3) { width: 29%; }
   .details th:nth-child(4), .details td:nth-child(4),
   .details th:nth-child(5), .details td:nth-child(5),
   .details th:nth-child(6), .details td:nth-child(6) { width: 13%; }
   .details th:nth-child(7), .details td:nth-child(7) { width: 12%; }
-  .date { white-space: nowrap; }
+  .date { white-space: nowrap; text-align: center; }
   .note { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; }
   .number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .amount { white-space: nowrap; }
@@ -1332,17 +1332,17 @@ function printOpsRealReport(
 <body>
   <h1>Laporan OPS - Pencairan Real</h1>
   <p class="meta">Periode: ${escapeHtml(period)} ${kitchenName ? ` · Dapur: ${escapeHtml(kitchenName)}` : ' · Semua dapur'}</p>
-  <h2>Detail transaksi per tanggal dan dapur</h2>
+  
   <table class="details">
     <thead>
       <tr>
         <th>Tanggal</th>
         <th>Dapur</th>
         <th>Catatan OPS Real</th>
-        <th>Nominal OPS Real</th>
+        <th>Nominal OPS Pencairan Real</th>
         <th>Nominal OPS Pencairan BGN</th>
         <th>Selisih</th>
-        <th>Status pasangan</th>
+        <th>Status</th>
       </tr>
     </thead>
     <tbody>
