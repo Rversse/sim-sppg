@@ -1323,7 +1323,16 @@ function printOpsRealReport(
   .date-boundary td { border-top: 2px solid #64748b; }
   .kitchen-summary { break-before: page; page-break-before: always; }
   .kitchen-summary h2, .kitchen-summary table { break-inside: avoid; page-break-inside: avoid; }
-  .kitchen-balance { margin-top: 18px; }
+  /* Match summary columns to the Dapur (11%) and Selisih (13%) columns above. */
+  .kitchen-balance {
+    width: 24%;
+    margin: 18px auto 0;
+    table-layout: fixed;
+  }
+  .kitchen-balance th:first-child,
+  .kitchen-balance td:first-child { width: 45.8333%; }
+  .kitchen-balance th:last-child,
+  .kitchen-balance td:last-child { width: 54.1667%; }
   .kitchen-balance td:last-child { text-align: right; white-space: nowrap; font-weight: 700; }
   .kitchen-balance .total td { border-top: 2px solid #64748b; }
   @media screen { body { padding: 18px; } }
