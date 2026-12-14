@@ -738,9 +738,9 @@ async function printReport(mode: ReportPrintMode = 'default') {
 
     /* Eleven-column layout when the selected print period has no single-day KPM value. */
     .reports-table-print-summary--without-kpm th:nth-child(1),
-    .reports-table-print-summary--without-kpm td:nth-child(1) { width: 10% !important; text-align: left !important; }
+    .reports-table-print-summary--without-kpm td:nth-child(1) { width: 9% !important; text-align: left !important; }
     .reports-table-print-summary--without-kpm th:nth-child(2),
-    .reports-table-print-summary--without-kpm td:nth-child(2) { width: 8% !important; }
+    .reports-table-print-summary--without-kpm td:nth-child(2) { width: 9% !important; }
     .reports-table-print-summary--without-kpm th:nth-child(3),
     .reports-table-print-summary--without-kpm td:nth-child(3),
     .reports-table-print-summary--without-kpm th:nth-child(4),
@@ -756,15 +756,15 @@ async function printReport(mode: ReportPrintMode = 'default') {
     .reports-table-print-summary--without-kpm th:nth-child(9),
     .reports-table-print-summary--without-kpm td:nth-child(9),
     .reports-table-print-summary--without-kpm th:nth-child(10),
-    .reports-table-print-summary--without-kpm td:nth-child(10) { width: 9% !important; }
+    .reports-table-print-summary--without-kpm td:nth-child(10) { width: 8% !important; }
     .reports-table-print-summary--without-kpm th:nth-child(11),
-    .reports-table-print-summary--without-kpm td:nth-child(11) { width: 9% !important; }
+    .reports-table-print-summary--without-kpm td:nth-child(11) { width: 18% !important; }
     .reports-table-print-summary th { white-space: normal !important; }
 
     .reports-table-overall th:nth-child(1),
     .reports-table-overall td:nth-child(1) { width: 9% !important; }
     .reports-table-overall th:nth-child(2),
-    .reports-table-overall td:nth-child(2) { width: 9% !important; }
+    .reports-table-overall td:nth-child(2) { width: 10% !important; }
     .reports-table-overall th:nth-child(3),
     .reports-table-overall td:nth-child(3) { width: 9% !important; }
     .reports-table-overall th:nth-child(4),
