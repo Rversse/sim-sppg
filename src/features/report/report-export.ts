@@ -681,12 +681,12 @@ export async function exportOpsRealReport(
   if (kitchenName) summary.addRow([`Dapur: ${kitchenName}`])
   const headerRow = kitchenName ? 4 : 3
   summary.insertRow(headerRow, [
-    'Dapur',
-    'Jumlah Pencairan',
-    'Total Pencairan',
-    'Jumlah OPS Real',
-    'Total OPS Real',
-    'Selisih'
+    'DAPUR',
+    'JUMLAH PENCAIRAN',
+    'TOTAL PENCAIRAN',
+    'JUMLAH OPS PENCAIRAN REAL',
+    'TOTAL OPS PENCAIRAN REAL',
+    'SELISIH'
   ])
   styleHeader(summary.getRow(headerRow))
 
@@ -732,13 +732,13 @@ export async function exportOpsRealReport(
   const detail = workbook.addWorksheet('Detail Transaksi')
   setupWorksheet(detail)
   detail.addRow([
-    'Tanggal',
-    'Dapur',
-    'Catatan OPS Real',
-    'Nominal Pencairan BGN',
-    'Nominal OPS Real',
-    'Selisih',
-    'Status'
+    'TANGGAL',
+    'DAPUR',
+    'CATATAN OPS REAL',
+    'NOMINAL OPS PENCAIRAN BGN',
+    'NOMINAL OPS PENCAIRAN REAL',
+    'SELISIH',
+    'STATUS'
   ])
   styleHeader(detail.getRow(1))
 
@@ -750,7 +750,7 @@ export async function exportOpsRealReport(
   const statusLabel = (status: OpsRealReport['rows'][number]['status']) => {
     if (status === 'missing-real') return 'Belum input OPS Real'
     if (status === 'missing-pencairan') return 'Tidak ada Pencairan'
-    return 'Keduanya ada'
+    return 'Valid'
   }
 
   for (const row of sortedRows) {
@@ -779,8 +779,8 @@ export async function exportOpsRealReport(
   setCurrencyColumns(detail, [4, 5, 6])
   setColumnWidths(detail, {
     1: 16,
-    2: 28,
-    3: 48,
+    2: 20,
+    3: 54,
     4: 24,
     5: 22,
     6: 20,
@@ -788,8 +788,10 @@ export async function exportOpsRealReport(
   })
   styleBody(detail)
   detail.getColumn(1).numFmt = 'dd-mmm-yyyy'
+  detail.getColumn(1).alignment = { horizontal: 'center', vertical: 'middle' }
+  detail.getColumn(2).alignment = { vertical: 'middle' }
   detail.getColumn(3).alignment = { vertical: 'top', wrapText: true }
-  detail.getColumn(7).alignment = { vertical: 'middle', wrapText: true }
+  detail.getColumn(7).alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }
 
   for (let rowNumber = 2; rowNumber < detail.rowCount; rowNumber += 1) {
     const currentDate = sortedRows[rowNumber - 2]?.transaction_date
