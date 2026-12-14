@@ -734,7 +734,8 @@ export async function exportOpsRealReport(
   detail.addRow([
     'TANGGAL',
     'DAPUR',
-    'CATATAN OPS REAL',
+    'CATATAN OPS PENCAIRAN',
+    'CATATAN PENCAIRAN OPS REAL',
     'NOMINAL OPS PENCAIRAN BGN',
     'NOMINAL OPS PENCAIRAN REAL',
     'SELISIH',
@@ -758,6 +759,7 @@ export async function exportOpsRealReport(
     detail.addRow([
       new Date(Date.UTC(year, month - 1, day)),
       row.kitchen_name,
+      row.pencairanNote ?? '',
       row.note ?? '',
       row.opsBgnAmount,
       row.amount,
@@ -770,28 +772,31 @@ export async function exportOpsRealReport(
     '',
     'GRAND TOTAL',
     '',
+    '',
     report.opsBgnTotal,
     report.grandTotal,
     report.sisaOpsPencairan,
     ''
   ])
   styleTotalRow(detailTotal)
-  setCurrencyColumns(detail, [4, 5, 6])
+  setCurrencyColumns(detail, [5, 6, 7])
   setColumnWidths(detail, {
-    1: 16,
-    2: 20,
-    3: 54,
-    4: 24,
-    5: 22,
+    1: 18,
+    2: 22,
+    3: 40,
+    4: 40,
+    5: 20,
     6: 20,
-    7: 26
+    7: 20,
+    8: 20
   })
   styleBody(detail)
   detail.getColumn(1).numFmt = 'dd-mmm-yyyy'
   detail.getColumn(1).alignment = { horizontal: 'center', vertical: 'middle' }
   detail.getColumn(2).alignment = { vertical: 'middle' }
   detail.getColumn(3).alignment = { vertical: 'top', wrapText: true }
-  detail.getColumn(7).alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }
+  detail.getColumn(4).alignment = { vertical: 'top', wrapText: true }
+  detail.getColumn(8).alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }
 
   for (let rowNumber = 2; rowNumber < detail.rowCount; rowNumber += 1) {
     const currentDate = sortedRows[rowNumber - 2]?.transaction_date
