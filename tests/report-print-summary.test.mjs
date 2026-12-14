@@ -11,15 +11,15 @@ const printSource = await readFile(
 test('belanja print keeps the three net totals with formula labels', () => {
   assert.equal(
     getBelanjaPrintSummaryLabel('Total RAB'),
-    'TOTAL RAB (PENCAIRAN - REAL)'
+    'TOTAL RAB'
   )
   assert.equal(
     getBelanjaPrintSummaryLabel('Total OPS Arutala'),
-    'TOTAL OPS ARUTALA (ARUTALA - REAL)'
+    'TOTAL OPS ARUTALA'
   )
   assert.equal(
     getBelanjaPrintSummaryLabel('Total OPS Dapur'),
-    'TOTAL OPS DAPUR (PENCAIRAN - REAL)'
+    'TOTAL OPS AKUNTAN'
   )
   assert.equal(getBelanjaPrintSummaryLabel('OPS - Pencairan'), null)
   assert.equal(getBelanjaPrintSummaryLabel('OPS - Arutala'), null)
@@ -57,9 +57,11 @@ test('print report uses four summary cards only in belanja print mode', () => {
   assert.ok(printSource.includes('reports-summary-grid.reports-summary-belanja .reports-summary-card::before'))
   assert.ok(printSource.includes('border-top: 3px solid #294766 !important;'))
   assert.ok(!printSource.includes('.reports-summary-card--rent'))
-  assert.ok(printSource.includes('font-size: 9px !important;'))
-  assert.ok(printSource.includes('font-size: 8.5px !important;'))
-  assert.ok(printSource.includes('padding: 7px 4px !important;'))
+  assert.ok(printSource.includes('font-size: 7.5px !important;'))
+  assert.ok(printSource.includes('font-size: 7px !important;'))
+  assert.ok(printSource.includes('padding: 5px 2px !important;'))
+  assert.ok(printSource.includes('reports-table-print-summary .reports-currency-value'))
+  assert.ok(printSource.includes('padding-left: 0 !important;'))
   assert.ok(printSource.includes('color: #475569 !important;'))
   assert.ok(printSource.includes('opacity: 1 !important;'))
   assert.ok(printSource.includes('background: #FFFEFA;'))
