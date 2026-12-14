@@ -710,55 +710,55 @@ async function printReport(mode: ReportPrintMode = 'default') {
       overflow-wrap: anywhere !important;
       text-align: inherit !important;
     }
-    /* Belanja owner report: explicit 100% column allocation for predictable print widths. */
-    .reports-table-print-summary th:nth-child(1),
-    .reports-table-print-summary td:nth-child(1) { width: 7% !important; text-align: left !important; }
-    .reports-table-print-summary th:nth-child(2),
-    .reports-table-print-summary td:nth-child(2) { width: 4% !important; }
-    .reports-table-print-summary th:nth-child(3),
-    .reports-table-print-summary td:nth-child(3) { width: 8% !important; }
-    .reports-table-print-summary th:nth-child(4),
-    .reports-table-print-summary td:nth-child(4) { width: 9% !important; }
-    .reports-table-print-summary th:nth-child(5),
-    .reports-table-print-summary td:nth-child(5) { width: 8% !important; }
-    .reports-table-print-summary th:nth-child(6),
-    .reports-table-print-summary td:nth-child(6) { width: 9% !important; }
-    .reports-table-print-summary th:nth-child(7),
-    .reports-table-print-summary td:nth-child(7) { width: 8% !important; }
-    .reports-table-print-summary th:nth-child(8),
-    .reports-table-print-summary td:nth-child(8) { width: 8% !important; }
-    .reports-table-print-summary th:nth-child(9),
-    .reports-table-print-summary td:nth-child(9) { width: 9% !important; }
-    .reports-table-print-summary th:nth-child(10),
-    .reports-table-print-summary td:nth-child(10) { width: 8% !important; }
-    .reports-table-print-summary th:nth-child(11),
-    .reports-table-print-summary td:nth-child(11) { width: 8% !important; }
-    .reports-table-print-summary th:nth-child(12),
-    .reports-table-print-summary td:nth-child(12) { width: 14% !important; }
+    /* Specificity intentionally exceeds later shared .reports-table-overall widths. */
+    .reports-table-overall.reports-table-print-summary th:nth-child(1),
+    .reports-table-overall.reports-table-print-summary td:nth-child(1) { width: 7% !important; text-align: left !important; }
+    .reports-table-overall.reports-table-print-summary th:nth-child(2),
+    .reports-table-overall.reports-table-print-summary td:nth-child(2) { width: 4% !important; }
+    .reports-table-overall.reports-table-print-summary th:nth-child(3),
+    .reports-table-overall.reports-table-print-summary td:nth-child(3) { width: 8% !important; }
+    .reports-table-overall.reports-table-print-summary th:nth-child(4),
+    .reports-table-overall.reports-table-print-summary td:nth-child(4) { width: 9% !important; }
+    .reports-table-overall.reports-table-print-summary th:nth-child(5),
+    .reports-table-overall.reports-table-print-summary td:nth-child(5) { width: 8% !important; }
+    .reports-table-overall.reports-table-print-summary th:nth-child(6),
+    .reports-table-overall.reports-table-print-summary td:nth-child(6) { width: 9% !important; }
+    .reports-table-overall.reports-table-print-summary th:nth-child(7),
+    .reports-table-overall.reports-table-print-summary td:nth-child(7) { width: 8% !important; }
+    .reports-table-overall.reports-table-print-summary th:nth-child(8),
+    .reports-table-overall.reports-table-print-summary td:nth-child(8) { width: 8% !important; }
+    .reports-table-overall.reports-table-print-summary th:nth-child(9),
+    .reports-table-overall.reports-table-print-summary td:nth-child(9) { width: 9% !important; }
+    .reports-table-overall.reports-table-print-summary th:nth-child(10),
+    .reports-table-overall.reports-table-print-summary td:nth-child(10) { width: 8% !important; }
+    .reports-table-overall.reports-table-print-summary th:nth-child(11),
+    .reports-table-overall.reports-table-print-summary td:nth-child(11) { width: 8% !important; }
+    .reports-table-overall.reports-table-print-summary th:nth-child(12),
+    .reports-table-overall.reports-table-print-summary td:nth-child(12) { width: 14% !important; }
 
     /* Eleven-column layout when KPM is unavailable. */
-    .reports-table-print-summary--without-kpm th:nth-child(1),
-    .reports-table-print-summary--without-kpm td:nth-child(1) { width: 7% !important; text-align: left !important; }
-    .reports-table-print-summary--without-kpm th:nth-child(2),
-    .reports-table-print-summary--without-kpm td:nth-child(2) { width: 8% !important; }
-    .reports-table-print-summary--without-kpm th:nth-child(3),
-    .reports-table-print-summary--without-kpm td:nth-child(3) { width: 9% !important; }
-    .reports-table-print-summary--without-kpm th:nth-child(4),
-    .reports-table-print-summary--without-kpm td:nth-child(4) { width: 8% !important; }
-    .reports-table-print-summary--without-kpm th:nth-child(5),
-    .reports-table-print-summary--without-kpm td:nth-child(5) { width: 9% !important; }
-    .reports-table-print-summary--without-kpm th:nth-child(6),
-    .reports-table-print-summary--without-kpm td:nth-child(6) { width: 8% !important; }
-    .reports-table-print-summary--without-kpm th:nth-child(7),
-    .reports-table-print-summary--without-kpm td:nth-child(7) { width: 8% !important; }
-    .reports-table-print-summary--without-kpm th:nth-child(8),
-    .reports-table-print-summary--without-kpm td:nth-child(8) { width: 9% !important; }
-    .reports-table-print-summary--without-kpm th:nth-child(9),
-    .reports-table-print-summary--without-kpm td:nth-child(9) { width: 8% !important; }
-    .reports-table-print-summary--without-kpm th:nth-child(10),
-    .reports-table-print-summary--without-kpm td:nth-child(10) { width: 8% !important; }
-    .reports-table-print-summary--without-kpm th:nth-child(11),
-    .reports-table-print-summary--without-kpm td:nth-child(11) { width: 18% !important; }
+    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(1),
+    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(1) { width: 7% !important; text-align: left !important; }
+    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(2),
+    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(2) { width: 8% !important; }
+    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(3),
+    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(3) { width: 9% !important; }
+    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(4),
+    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(4) { width: 8% !important; }
+    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(5),
+    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(5) { width: 9% !important; }
+    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(6),
+    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(6) { width: 8% !important; }
+    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(7),
+    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(7) { width: 8% !important; }
+    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(8),
+    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(8) { width: 9% !important; }
+    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(9),
+    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(9) { width: 8% !important; }
+    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(10),
+    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(10) { width: 8% !important; }
+    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(11),
+    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(11) { width: 18% !important; }
     .reports-table-print-summary th { white-space: normal !important; }
 
     .reports-table-overall th:nth-child(1),
