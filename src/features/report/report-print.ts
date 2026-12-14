@@ -564,10 +564,11 @@ async function printReport(mode: ReportPrintMode = 'default') {
       display: block !important;
       max-width: 100% !important;
       margin: 0 !important;
-      color: #64748B !important;
+      color: #475569 !important;
+      opacity: 1 !important;
       font-family: inherit !important;
-      font-size: 8px !important;
-      font-weight: 400 !important;
+      font-size: 8.5px !important;
+      font-weight: 500 !important;
       letter-spacing: 0 !important;
       line-height: 1.35 !important;
       text-align: center !important;
@@ -653,7 +654,7 @@ async function printReport(mode: ReportPrintMode = 'default') {
 
     .reports-table-print-summary {
       table-layout: fixed !important;
-      font-size: 14px !important;
+      font-size: 9px !important;
     }
 
     .reports-table-print-summary th,
@@ -661,12 +662,28 @@ async function printReport(mode: ReportPrintMode = 'default') {
       border: 1.5px solid #AEBCCB !important;
     }
 
+    .reports-table-print-summary th {
+      padding: 7px 4px !important;
+      font-size: 8.5px !important;
+      line-height: 1.2 !important;
+      font-weight: 700 !important;
+      overflow-wrap: normal !important;
+      word-break: normal !important;
+      hyphens: none !important;
+    }
+
     .reports-table-print-summary td {
-      padding: 13px 10px !important;
-      font-size: 14px !important;
-      line-height: 1.45 !important;
+      padding: 7px 4px !important;
+      font-size: 9px !important;
+      line-height: 1.2 !important;
       font-weight: 600 !important;
-      overflow-wrap: anywhere;
+      overflow-wrap: normal !important;
+      word-break: normal !important;
+      font-variant-numeric: tabular-nums !important;
+    }
+
+    .reports-table-print-summary td:not(:first-child) {
+      white-space: nowrap !important;
     }
     /* Twelve-column owner report: compact KPM, wider kitchen name and total columns. */
     .reports-table-print-summary th:nth-child(1),
