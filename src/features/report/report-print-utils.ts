@@ -1,7 +1,7 @@
 const BELANJA_PRINT_SUMMARY_LABELS: Record<string, string> = {
-  'TOTAL RAB': 'TOTAL RAB (PENCAIRAN - REAL)',
-  'TOTAL OPS ARUTALA': 'TOTAL OPS ARUTALA (ARUTALA - REAL)',
-  'TOTAL OPS DAPUR': 'TOTAL OPS DAPUR (PENCAIRAN - REAL)'
+  'TOTAL RAB': 'TOTAL RAB',
+  'TOTAL OPS ARUTALA': 'TOTAL OPS ARUTALA',
+  'TOTAL OPS DAPUR': 'TOTAL OPS AKUNTAN'
 }
 
 export function getBelanjaPrintSummaryLabel(label: string): string | null {
