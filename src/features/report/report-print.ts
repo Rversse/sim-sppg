@@ -46,7 +46,7 @@ async function printReport(mode: ReportPrintMode = 'default') {
    * elemen yang memang tidak boleh masuk hasil cetak.
    */
   const showKpmColumn =
-    mode === 'belanja' && Boolean(startDate) && startDate === endDate
+    mode === 'belanja' && Boolean(startDate) && Boolean(endDate)
   const kpmByKitchen = new Map<string, number>()
   if (showKpmColumn) {
     const { supabase } = await import('@/lib/supabase')
