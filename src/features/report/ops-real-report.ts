@@ -231,7 +231,7 @@ export async function getOpsRealReport(filters: {
         transaction_date: pair.transactionDate,
         kitchen_id: pair.kitchenId,
         kitchen_name: pair.kitchenName,
-        pencairanNote: pair.pencairanNotes.length > 0 ? pair.pencairanNotes.join('\\n\\n') : null,
+        pencairanNote: pair.pencairanNotes.length > 0 ? pair.pencairanNotes.join('\n\n') : null,
         note: pair.realNotes.length > 0 ? pair.realNotes.join('\n\n') : null,
         amount: pair.realAmount,
         opsBgnAmount: pair.pencairanAmount,
