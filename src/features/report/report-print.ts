@@ -1035,6 +1035,37 @@ async function printReport(mode: ReportPrintMode = 'default') {
       font-size: 10px;
       color: #637A96;
     }
+
+    /* Belanja print overrides shared report styles and overall-table column widths. */
+    .reports-table.reports-table-print-summary th {
+      font-size: 6px !important;
+      padding: 3px 1px !important;
+    }
+    .reports-table.reports-table-print-summary td {
+      font-size: 6.5px !important;
+      padding: 3px 1px !important;
+    }
+    .reports-overall-belanja-block .reports-table-overall.reports-table-print-summary thead th {
+      font-size: 6px !important;
+      padding: 3px 1px !important;
+    }
+    .reports-overall-belanja-block .reports-table-overall.reports-table-print-summary tbody td {
+      font-size: 6.5px !important;
+      padding: 3px 1px !important;
+    }
+    .reports-table-overall.reports-table-print-summary th:nth-child(1),
+    .reports-table-overall.reports-table-print-summary td:nth-child(1) { width: 9% !important; }
+    .reports-table-overall.reports-table-print-summary th:nth-child(2),
+    .reports-table-overall.reports-table-print-summary td:nth-child(2) { width: 4% !important; }
+    .reports-table-overall.reports-table-print-summary th:nth-child(12),
+    .reports-table-overall.reports-table-print-summary td:nth-child(12) { width: 15% !important; }
+    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(1),
+    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(1) { width: 9% !important; }
+    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(2),
+    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(2) { width: 9% !important; }
+    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(11),
+    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(11) { width: 18% !important; }
+
   </style>
 </head>
 
