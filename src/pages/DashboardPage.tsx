@@ -77,8 +77,11 @@ const FLOW_OPTIONS: { value: DashboardFlow | ''; label: string }[] = [
 const ADMIN_ENTRY_FLOW_OPTIONS: { value: DashboardFlow; label: string }[] = [
   { value: 'income', label: 'RAB - Pencairan' },
   { value: 'expense', label: 'RAB - Pencairan Real' },
+  { value: 'ops_real', label: 'OPS - Arutala Real' },
   { value: 'gas', label: 'OPS - Arutala' },
-  { value: 'ops_real', label: 'OPS - Arutala Real' }
+  { value: 'ops_disbursement', label: 'OPS - Pencairan' },
+  { value: 'ops_disbursement_real', label: 'OPS - Pencairan Real' },
+  { value: 'operational_disbursement', label: 'Pencairan Insentif' }
 ]
 
 function isKoperasiArutalaAccount(account: DashboardTransaction['accounts'] | undefined) {
@@ -1157,9 +1160,19 @@ export function DashboardPage() {
 
     try {
       const selectedKitchen = kitchens.find((kitchen) => kitchen.id === value)
+      const destinationRoles = operationalDestinationRoles.length
+        ? operationalDestinationRoles
+        : await getOperationalDestinationRoles()
+      if (destinationRoles !== operationalDestinationRoles) {
+        setOperationalDestinationRoles(destinationRoles)
+      }
       const availableFlows = isOperator
         ? ['ops_disbursement_real'] as DashboardFlow[]
-        : ADMIN_ENTRY_FLOW_OPTIONS.map((option) => option.value)
+        : getAvailableFlowsForKitchen(selectedKitchen?.name, includeSppgRent).filter(
+            (flow) =>
+              flow !== 'ops_disbursement' ||
+              destinationRoles.some((mapping) => mapping.kitchen_id === value)
+          )
       const nextFlowType = isOperator
         ? 'ops_disbursement_real'
         : preserveSupplierFlow && availableFlows.includes('expense')
