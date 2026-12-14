@@ -46,7 +46,7 @@ async function printReport(mode: ReportPrintMode = 'default') {
    * elemen yang memang tidak boleh masuk hasil cetak.
    */
   const showKpmColumn =
-    mode === 'belanja' && Boolean(startDate) && startDate === endDate
+    mode === 'belanja' && Boolean(startDate) && Boolean(endDate)
   const kpmByKitchen = new Map<string, number>()
   if (showKpmColumn) {
     const { supabase } = await import('@/lib/supabase')
@@ -107,8 +107,33 @@ async function printReport(mode: ReportPrintMode = 'default') {
       const head = document.createElement('thead')
       const headerRow = document.createElement('tr')
       const printHeaders = showKpmColumn
-        ? ['Dapur', 'KPM', 'Sewa SPPG', 'Total RAB', 'Total OPS Dapur', 'Total OPS Arutala']
-        : ['Dapur', 'Sewa SPPG', 'Total RAB', 'Total OPS Dapur', 'Total OPS Arutala']
+        ? [
+            'Dapur',
+            'KPM',
+            'Sewa SPPG',
+            'RAB - Pencairan',
+            'RAB - Real',
+            'Total RAB',
+            'OPS - Arutala',
+            'OPS - Arutala Real',
+            'Total OPS Arutala',
+            'OPS - Akuntan',
+            'OPS - Akuntan Real',
+            'Total OPS Akuntan'
+          ]
+        : [
+            'Dapur',
+            'Sewa SPPG',
+            'RAB - Pencairan',
+            'RAB - Real',
+            'Total RAB',
+            'OPS - Arutala',
+            'OPS - Arutala Real',
+            'Total OPS Arutala',
+            'OPS - Akuntan',
+            'OPS - Akuntan Real',
+            'Total OPS Akuntan'
+          ]
       printHeaders.forEach((label) => {
         const th = document.createElement('th')
         th.textContent = label
@@ -147,7 +172,10 @@ async function printReport(mode: ReportPrintMode = 'default') {
           ? formatPrintCurrency(sppgRentTotal)
           : formatPrintCurrency(sppgRentByKitchen.get(kitchenId) ?? 0)
         nextRow.append(rentCell)
-        ;[3, 6, 9].forEach((index) => {
+
+        // Source columns: RAB(1-3), OPS Akuntan(4-6), OPS Arutala(7-9).
+        // Print order groups Arutala first, then Akuntan for owner readability.
+        ;[1, 2, 3, 7, 8, 9, 4, 5, 6].forEach((index) => {
           if (cells[index]) nextRow.append(cells[index].cloneNode(true))
         })
         body.append(nextRow)
@@ -640,29 +668,55 @@ async function printReport(mode: ReportPrintMode = 'default') {
       font-weight: 600 !important;
       overflow-wrap: anywhere;
     }
+    /* Twelve-column owner report: compact KPM, wider kitchen name and total columns. */
     .reports-table-print-summary th:nth-child(1),
-    .reports-table-print-summary td:nth-child(1) { width: 18% !important; text-align: left !important; }
+    .reports-table-print-summary td:nth-child(1) { width: 10% !important; text-align: left !important; }
     .reports-table-print-summary th:nth-child(2),
-    .reports-table-print-summary td:nth-child(2) { width: 9% !important; }
+    .reports-table-print-summary td:nth-child(2) { width: 5% !important; }
     .reports-table-print-summary th:nth-child(3),
-    .reports-table-print-summary td:nth-child(3) { width: 16% !important; }
+    .reports-table-print-summary td:nth-child(3),
     .reports-table-print-summary th:nth-child(4),
-    .reports-table-print-summary td:nth-child(4) { width: 17% !important; }
+    .reports-table-print-summary td:nth-child(4),
     .reports-table-print-summary th:nth-child(5),
-    .reports-table-print-summary td:nth-child(5) { width: 18% !important; }
+    .reports-table-print-summary td:nth-child(5),
     .reports-table-print-summary th:nth-child(6),
-    .reports-table-print-summary td:nth-child(6) { width: 22% !important; }
+    .reports-table-print-summary td:nth-child(6),
+    .reports-table-print-summary th:nth-child(7),
+    .reports-table-print-summary td:nth-child(7),
+    .reports-table-print-summary th:nth-child(8),
+    .reports-table-print-summary td:nth-child(8),
+    .reports-table-print-summary th:nth-child(9),
+    .reports-table-print-summary td:nth-child(9),
+    .reports-table-print-summary th:nth-child(10),
+    .reports-table-print-summary td:nth-child(10),
+    .reports-table-print-summary th:nth-child(11),
+    .reports-table-print-summary td:nth-child(11) { width: 8% !important; }
+    .reports-table-print-summary th:nth-child(12),
+    .reports-table-print-summary td:nth-child(12) { width: 13% !important; }
 
+    /* Eleven-column layout when the selected print period has no single-day KPM value. */
     .reports-table-print-summary--without-kpm th:nth-child(1),
-    .reports-table-print-summary--without-kpm td:nth-child(1) { width: 18% !important; }
+    .reports-table-print-summary--without-kpm td:nth-child(1) { width: 10% !important; text-align: left !important; }
     .reports-table-print-summary--without-kpm th:nth-child(2),
-    .reports-table-print-summary--without-kpm td:nth-child(2) { width: 18% !important; }
+    .reports-table-print-summary--without-kpm td:nth-child(2) { width: 9% !important; }
     .reports-table-print-summary--without-kpm th:nth-child(3),
-    .reports-table-print-summary--without-kpm td:nth-child(3) { width: 20% !important; }
+    .reports-table-print-summary--without-kpm td:nth-child(3),
     .reports-table-print-summary--without-kpm th:nth-child(4),
-    .reports-table-print-summary--without-kpm td:nth-child(4) { width: 22% !important; }
+    .reports-table-print-summary--without-kpm td:nth-child(4),
     .reports-table-print-summary--without-kpm th:nth-child(5),
-    .reports-table-print-summary--without-kpm td:nth-child(5) { width: 22% !important; }
+    .reports-table-print-summary--without-kpm td:nth-child(5),
+    .reports-table-print-summary--without-kpm th:nth-child(6),
+    .reports-table-print-summary--without-kpm td:nth-child(6),
+    .reports-table-print-summary--without-kpm th:nth-child(7),
+    .reports-table-print-summary--without-kpm td:nth-child(7),
+    .reports-table-print-summary--without-kpm th:nth-child(8),
+    .reports-table-print-summary--without-kpm td:nth-child(8),
+    .reports-table-print-summary--without-kpm th:nth-child(9),
+    .reports-table-print-summary--without-kpm td:nth-child(9),
+    .reports-table-print-summary--without-kpm th:nth-child(10),
+    .reports-table-print-summary--without-kpm td:nth-child(10) { width: 9% !important; }
+    .reports-table-print-summary--without-kpm th:nth-child(11),
+    .reports-table-print-summary--without-kpm td:nth-child(11) { width: 9% !important; }
     .reports-table-print-summary th { white-space: normal !important; }
 
     .reports-table-overall th:nth-child(1),
