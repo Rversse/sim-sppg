@@ -1038,6 +1038,29 @@ async function printReport(mode: ReportPrintMode = 'default') {
     }
     /* Dapur/KPM are narrower; all ten nominal columns are equal-width. */
 
+    /* Override legacy nth-child widths from the general report table.
+       The print version has 12 columns, so every print column is pinned here. */
+    .reports-table-overall.reports-table-print-summary {
+      width: 100% !important;
+      min-width: 0 !important;
+      table-layout: fixed !important;
+    }
+    .reports-table-overall.reports-table-print-summary colgroup col {
+      min-width: 0 !important;
+    }
+    .reports-table-overall.reports-table-print-summary th:nth-child(1),
+    .reports-table-overall.reports-table-print-summary td:nth-child(1) { width: 8% !important; min-width: 0 !important; }
+    .reports-table-overall.reports-table-print-summary th:nth-child(2),
+    .reports-table-overall.reports-table-print-summary td:nth-child(2) { width: 4% !important; min-width: 0 !important; }
+    .reports-table-overall.reports-table-print-summary th:nth-child(n+3),
+    .reports-table-overall.reports-table-print-summary td:nth-child(n+3) { width: 8.8% !important; min-width: 0 !important; }
+
+    /* Without KPM: one Dapur column plus ten equal-width nominal columns. */
+    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(1),
+    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(1) { width: 8% !important; min-width: 0 !important; }
+    .reports-table-overall.reports-table-print-summary--without-kpm th:nth-child(n+2),
+    .reports-table-overall.reports-table-print-summary--without-kpm td:nth-child(n+2) { width: 9.2% !important; min-width: 0 !important; }
+
   </style>
 </head>
 
