@@ -9,6 +9,9 @@ export type OpsRealReportRow = {
   amount: number
   opsBgnAmount: number
   difference: number
+  realTransactionCount: number
+  pencairanTransactionCount: number
+  status: 'both' | 'missing-real' | 'missing-pencairan'
 }
 
 export type OpsRealKitchenOption = {
@@ -16,16 +19,64 @@ export type OpsRealKitchenOption = {
   name: string
 }
 
-export type OpsRealReconciliationKitchen = { kitchenId: string; kitchenName: string; pencairanDates: number; pencairanRealDates: number; dates: Array<{ date: string; hasPencairan: boolean; hasPencairanReal: boolean }> }
+export type OpsRealReconciliationKitchen = {
+  kitchenId: string
+  kitchenName: string
+  pencairanDates: number
+  pencairanRealDates: number
+  dates: Array<{
+    date: string
+    hasPencairan: boolean
+    hasPencairanReal: boolean
+  }>
+}
+
+export type OpsRealKitchenTotal = {
+  kitchenId: string
+  kitchenName: string
+  total: number
+  transactionCount: number
+  opsBgnTotal: number
+  opsBgnTransactionCount: number
+  difference: number
+}
 
 export type OpsRealReport = {
   reconciliation: OpsRealReconciliationKitchen[]
   rows: OpsRealReportRow[]
-  kitchenTotals: Array<{ kitchenId: string; kitchenName: string; total: number }>
+  kitchenTotals: OpsRealKitchenTotal[]
   grandTotal: number
   opsBgnTotal: number
   sisaOpsPencairan: number
-  kitchenDifferenceTotals: Array<{ kitchenId: string; kitchenName: string; total: number }>
+  kitchenDifferenceTotals: Array<{
+    kitchenId: string
+    kitchenName: string
+    total: number
+  }>
+}
+
+type OpsRealPairAccumulator = {
+  transactionDate: string
+  kitchenId: string
+  kitchenName: string
+  realAmount: number
+  realTransactionCount: number
+  realNotes: string[]
+  pencairanAmount: number
+  pencairanTransactionCount: number
+}
+
+type OpsTransactionRow = {
+  id: string
+  created_at: string
+  transaction_date: string
+  kitchen_id: string | null
+  note?: string | null
+  amount: number | string | null
+  kitchens:
+    | { name: string }
+    | { name: string }[]
+    | null
 }
 
 export async function getOpsRealKitchens(): Promise<OpsRealKitchenOption[]> {
@@ -44,12 +95,47 @@ export async function getOpsRealReport(filters: {
   kitchenId: string
 }): Promise<OpsRealReport> {
   const pageSize = 1000
-  const rows: OpsRealReportRow[] = []
+  const pairs = new Map<string, OpsRealPairAccumulator>()
+  const pencairanDatePresence = new Set<string>()
+  const pencairanRealDatePresence = new Set<string>()
+  const kitchenNames = new Map<string, string>()
 
+  const getPair = (
+    transactionDate: string,
+    kitchenId: string,
+    kitchenName: string
+  ): OpsRealPairAccumulator => {
+    const key = `${transactionDate}|${kitchenId}`
+    const existing = pairs.get(key)
+    if (existing) {
+      if (
+        existing.kitchenName === 'Dapur tidak diketahui' &&
+        kitchenName !== 'Dapur tidak diketahui'
+      ) {
+        existing.kitchenName = kitchenName
+      }
+      return existing
+    }
+
+    const created: OpsRealPairAccumulator = {
+      transactionDate,
+      kitchenId,
+      kitchenName,
+      realAmount: 0,
+      realTransactionCount: 0,
+      realNotes: [],
+      pencairanAmount: 0,
+      pencairanTransactionCount: 0
+    }
+    pairs.set(key, created)
+    return created
+  }
+
+  // Load OPS Real first. Keep its actual notes and transaction count per day/kitchen.
   for (let from = 0; ; from += pageSize) {
     let query = supabase
       .from('transactions')
-      .select('id, transaction_date, kitchen_id, note, amount, kitchens(name)')
+      .select('id, created_at, transaction_date, kitchen_id, note, amount, kitchens(name)')
       .eq('flow_type', 'ops_disbursement_real')
       .eq('category', 'OPS')
       .gte('transaction_date', filters.startDate)
@@ -66,131 +152,166 @@ export async function getOpsRealReport(filters: {
     const { data, error } = await query
     if (error) throw error
 
-    const page = (data ?? []) as unknown as Array<{
-      id: string
-      transaction_date: string
-      kitchen_id: string | null
-      note: string | null
-      amount: number | string | null
-      kitchens: { name: string } | { name: string }[] | null
-    }>
-
-    rows.push(...page.flatMap((item) => {
-      if (!item.kitchen_id) return []
+    const page = (data ?? []) as unknown as OpsTransactionRow[]
+    for (const item of page) {
+      if (!item.kitchen_id) continue
       const kitchen = Array.isArray(item.kitchens) ? item.kitchens[0] : item.kitchens
-      return [{
-        id: item.id,
-        transaction_date: item.transaction_date,
-        kitchen_id: item.kitchen_id,
-        kitchen_name: kitchen?.name ?? 'Dapur tidak diketahui',
-        note: item.note,
-        amount: Number(item.amount ?? 0) || 0,
-        opsBgnAmount: 0,
-        difference: 0
-      }]
-    }))
+      const kitchenName = kitchen?.name ?? 'Dapur tidak diketahui'
+      const pair = getPair(item.transaction_date, item.kitchen_id, kitchenName)
+      const amount = Number(item.amount ?? 0) || 0
+
+      pair.realAmount += amount
+      pair.realTransactionCount += 1
+      if (item.note?.trim()) pair.realNotes.push(item.note.trim())
+
+      kitchenNames.set(item.kitchen_id, kitchenName)
+      pencairanRealDatePresence.add(`${item.transaction_date}|${item.kitchen_id}`)
+    }
 
     if (page.length < pageSize) break
   }
 
-  const opsBgnByDateKitchen = new Map<string, number>()
-  const opsBgnDatePresence = new Set<string>()
-  const opsBgnByKitchen = new Map<string, number>()
-  const kitchenNames = new Map<string, string>()
-  let opsBgnTotal = 0
+  // Load all OPS disbursements independently so days without an OPS Real entry
+  // still become visible in the report and in the reconciliation totals.
   for (let from = 0; ; from += pageSize) {
     let query = supabase
       .from('transactions')
-      .select('transaction_date, kitchen_id, amount, kitchens(name)')
+      .select('id, created_at, transaction_date, kitchen_id, amount, kitchens(name)')
       .eq('flow_type', 'ops_disbursement')
+      .eq('category', 'OPS')
       .gte('transaction_date', filters.startDate)
       .lte('transaction_date', filters.endDate)
+      .order('transaction_date', { ascending: true })
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true })
       .range(from, from + pageSize - 1)
 
-    if (filters.kitchenId) query = query.eq('kitchen_id', filters.kitchenId)
+    if (filters.kitchenId) {
+      query = query.eq('kitchen_id', filters.kitchenId)
+    }
 
     const { data, error } = await query
     if (error) throw error
 
-    const page = (data ?? []) as Array<{
-      transaction_date: string
-      kitchen_id: string | null
-      amount: number | string | null
-      kitchens: { name: string } | { name: string }[] | null
-    }>
+    const page = (data ?? []) as unknown as OpsTransactionRow[]
     for (const item of page) {
       if (!item.kitchen_id) continue
-      const amount = Number(item.amount ?? 0) || 0
-      const key = `${item.transaction_date}|${item.kitchen_id}`
       const kitchen = Array.isArray(item.kitchens) ? item.kitchens[0] : item.kitchens
-      if (kitchen?.name) kitchenNames.set(item.kitchen_id, kitchen.name)
-      opsBgnDatePresence.add(key)
-      opsBgnByDateKitchen.set(key, (opsBgnByDateKitchen.get(key) ?? 0) + amount)
-      opsBgnByKitchen.set(item.kitchen_id, (opsBgnByKitchen.get(item.kitchen_id) ?? 0) + amount)
-      opsBgnTotal += amount
+      const kitchenName = kitchen?.name ?? 'Dapur tidak diketahui'
+      const pair = getPair(item.transaction_date, item.kitchen_id, kitchenName)
+
+      pair.pencairanAmount += Number(item.amount ?? 0) || 0
+      pair.pencairanTransactionCount += 1
+
+      kitchenNames.set(item.kitchen_id, kitchenName)
+      pencairanDatePresence.add(`${item.transaction_date}|${item.kitchen_id}`)
     }
+
     if (page.length < pageSize) break
   }
 
-  for (const row of rows) {
-    const key = `${row.transaction_date}|${row.kitchen_id}`
-    row.opsBgnAmount = opsBgnByDateKitchen.get(key) ?? 0
-    row.difference = row.opsBgnAmount - row.amount
-  }
+  // One report row per date + kitchen. This prevents the same disbursement
+  // total from being repeated when multiple OPS Real entries exist for a day.
+  // The union of both sources also retains one-sided/unmatched transactions.
+  const rows: OpsRealReportRow[] = [...pairs.values()]
+    .map((pair) => {
+      const status: OpsRealReportRow['status'] =
+        pair.realTransactionCount === 0
+          ? 'missing-real'
+          : pair.pencairanTransactionCount === 0
+            ? 'missing-pencairan'
+            : 'both'
 
-  const totals = new Map<string, { kitchenId: string; kitchenName: string; total: number }>()
+      return {
+        id: `${pair.transactionDate}|${pair.kitchenId}`,
+        transaction_date: pair.transactionDate,
+        kitchen_id: pair.kitchenId,
+        kitchen_name: pair.kitchenName,
+        note: pair.realNotes.length > 0 ? pair.realNotes.join('\n\n') : null,
+        amount: pair.realAmount,
+        opsBgnAmount: pair.pencairanAmount,
+        difference: pair.pencairanAmount - pair.realAmount,
+        realTransactionCount: pair.realTransactionCount,
+        pencairanTransactionCount: pair.pencairanTransactionCount,
+        status
+      }
+    })
+    .sort(
+      (a, b) =>
+        a.transaction_date.localeCompare(b.transaction_date) ||
+        a.kitchen_name.localeCompare(b.kitchen_name, 'id')
+    )
+
+  const kitchenTotalsMap = new Map<string, OpsRealKitchenTotal>()
   for (const row of rows) {
-    const current = totals.get(row.kitchen_id) ?? {
+    const current = kitchenTotalsMap.get(row.kitchen_id) ?? {
       kitchenId: row.kitchen_id,
       kitchenName: row.kitchen_name,
-      total: 0
+      total: 0,
+      transactionCount: 0,
+      opsBgnTotal: 0,
+      opsBgnTransactionCount: 0,
+      difference: 0
     }
+
     current.total += row.amount
-    totals.set(row.kitchen_id, current)
+    current.transactionCount += row.realTransactionCount
+    current.opsBgnTotal += row.opsBgnAmount
+    current.opsBgnTransactionCount += row.pencairanTransactionCount
+    current.difference = current.opsBgnTotal - current.total
+    kitchenTotalsMap.set(row.kitchen_id, current)
   }
 
-  const opsRealByKitchen = new Map<string, number>()
-  for (const row of rows) {
-    kitchenNames.set(row.kitchen_id, row.kitchen_name)
-    opsRealByKitchen.set(row.kitchen_id, (opsRealByKitchen.get(row.kitchen_id) ?? 0) + row.amount)
-  }
+  const kitchenTotals = [...kitchenTotalsMap.values()].sort((a, b) =>
+    a.kitchenName.localeCompare(b.kitchenName, 'id')
+  )
 
-  const kitchenDifferenceTotals = [...kitchenNames.entries()]
-    .map(([kitchenId, kitchenName]) => ({
-      kitchenId,
-      kitchenName,
-      total: (opsBgnByKitchen.get(kitchenId) ?? 0) - (opsRealByKitchen.get(kitchenId) ?? 0)
-    }))
-    .sort((a, b) => a.kitchenName.localeCompare(b.kitchenName, 'id'))
+  const kitchenDifferenceTotals = kitchenTotals.map((item) => ({
+    kitchenId: item.kitchenId,
+    kitchenName: item.kitchenName,
+    total: item.difference
+  }))
 
-  const opsRealDatePresence = new Set(rows.map((row) => `${row.transaction_date}|${row.kitchen_id}`))
   const reconciliationByKitchen = new Map<string, OpsRealReconciliationKitchen>()
-  for (const key of new Set([...opsBgnDatePresence, ...opsRealDatePresence])) {
+  for (const key of new Set([
+    ...pencairanDatePresence,
+    ...pencairanRealDatePresence
+  ])) {
     const [date, kitchenId] = key.split('|')
     const kitchenName = kitchenNames.get(kitchenId) ?? 'Dapur tidak diketahui'
-    const item = reconciliationByKitchen.get(kitchenId) ?? { kitchenId, kitchenName, pencairanDates: 0, pencairanRealDates: 0, dates: [] }
-    const hasPencairan = opsBgnDatePresence.has(key)
-    const hasPencairanReal = opsRealDatePresence.has(key)
+    const item = reconciliationByKitchen.get(kitchenId) ?? {
+      kitchenId,
+      kitchenName,
+      pencairanDates: 0,
+      pencairanRealDates: 0,
+      dates: []
+    }
+    const hasPencairan = pencairanDatePresence.has(key)
+    const hasPencairanReal = pencairanRealDatePresence.has(key)
+
     if (hasPencairan) item.pencairanDates += 1
     if (hasPencairanReal) item.pencairanRealDates += 1
     item.dates.push({ date, hasPencairan, hasPencairanReal })
     reconciliationByKitchen.set(kitchenId, item)
   }
+
   const reconciliation = [...reconciliationByKitchen.values()]
-    .map((item) => ({ ...item, dates: item.dates.sort((a, b) => a.date.localeCompare(b.date)) }))
+    .map((item) => ({
+      ...item,
+      dates: item.dates.sort((a, b) => a.date.localeCompare(b.date))
+    }))
     .sort((a, b) => a.kitchenName.localeCompare(b.kitchenName, 'id'))
 
-  const kitchenTotals = [...totals.values()].sort(
-    (a, b) => a.kitchenName.localeCompare(b.kitchenName, 'id')
-  )
+  const grandTotal = rows.reduce((total, row) => total + row.amount, 0)
+  const opsBgnTotal = rows.reduce((total, row) => total + row.opsBgnAmount, 0)
 
   return {
     rows,
     reconciliation,
     kitchenTotals,
-    grandTotal: rows.reduce((total, row) => total + row.amount, 0),
+    grandTotal,
     opsBgnTotal,
-    sisaOpsPencairan: opsBgnTotal - rows.reduce((total, row) => total + row.amount, 0),
+    sisaOpsPencairan: opsBgnTotal - grandTotal,
     kitchenDifferenceTotals
   }
 }
