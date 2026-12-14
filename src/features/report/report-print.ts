@@ -1219,8 +1219,19 @@ type OpsRealPrintReport = {
     amount: number
     opsBgnAmount: number
     difference: number
+    realTransactionCount: number
+    pencairanTransactionCount: number
+    status: 'both' | 'missing-real' | 'missing-pencairan'
   }>
-  kitchenTotals: Array<{ kitchenId: string; kitchenName: string; total: number }>
+  kitchenTotals: Array<{
+    kitchenId: string
+    kitchenName: string
+    total: number
+    transactionCount: number
+    opsBgnTotal: number
+    opsBgnTransactionCount: number
+    difference: number
+  }>
   grandTotal: number
   opsBgnTotal: number
   sisaOpsPencairan: number
@@ -1237,6 +1248,7 @@ function printOpsRealReport(
     a.transaction_date.localeCompare(b.transaction_date) ||
     a.kitchen_name.localeCompare(b.kitchen_name, 'id', { sensitivity: 'base' })
   )
+
   const formatPdfDate = (value: string) => {
     const parsed = parsePrintDate(value)
     if (!parsed) return escapeHtml(value)
@@ -1249,15 +1261,33 @@ function printOpsRealReport(
   }
   const formatAmount = (value: number) =>
     new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(value)
+
+  const statusLabel = (status: OpsRealPrintReport['rows'][number]['status']) => {
+    if (status === 'missing-real') return 'Belum input OPS Real'
+    if (status === 'missing-pencairan') return 'Tidak ada Pencairan'
+    return 'Keduanya ada'
+  }
+
   const detailRows = sortedRows.map((row, index) => {
     const previousDate = sortedRows[index - 1]?.transaction_date
-    const dateBoundary = previousDate && previousDate !== row.transaction_date ? ' date-boundary' : ''
+    const dateBoundary =
+      previousDate && previousDate !== row.transaction_date ? ' date-boundary' : ''
     const note = escapeHtml(row.note ?? '')
-    return `<tr class="${dateBoundary.trim()}"><td class="date">${formatPdfDate(row.transaction_date)}</td><td>${escapeHtml(row.kitchen_name)}</td><td class="note">${note}</td><td class="number amount">Rp ${formatAmount(row.amount)}</td><td class="number amount">Rp ${formatAmount(row.opsBgnAmount)}</td><td class="number amount">Rp ${formatAmount(row.difference)}</td></tr>`
+    return `<tr class="${dateBoundary.trim()} status-${row.status}">
+      <td class="date">${formatPdfDate(row.transaction_date)}</td>
+      <td>${escapeHtml(row.kitchen_name)}</td>
+      <td class="note">${note || '—'}</td>
+      <td class="number amount">Rp ${formatAmount(row.amount)}</td>
+      <td class="number amount">Rp ${formatAmount(row.opsBgnAmount)}</td>
+      <td class="number amount">Rp ${formatAmount(row.difference)}</td>
+      <td class="status">${statusLabel(row.status)}</td>
+    </tr>`
   }).join('')
+
   const period = startDate === endDate
     ? formatPrintDate(startDate)
     : `${formatPrintDate(startDate)} s/d ${formatPrintDate(endDate)}`
+
   const html = `<!doctype html>
 <html lang="id">
 <head>
@@ -1266,30 +1296,31 @@ function printOpsRealReport(
 <style>
   @page { size: A4 landscape; margin: 12mm; }
   * { box-sizing: border-box; }
-  body { margin: 0; color: #172033; font: 12px Arial, sans-serif; }
+  body { margin: 0; color: #172033; font: 11px Arial, sans-serif; }
   h1 { margin: 0 0 4px; font-size: 20px; }
   .meta { margin: 0 0 14px; color: #475569; font-size: 12px; }
   h2 { margin: 14px 0 8px; font-size: 16px; }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   thead { display: table-header-group; }
   tr { break-inside: avoid; page-break-inside: avoid; }
-  th, td { border: 1px solid #cbd5e1; padding: 8px 9px; vertical-align: middle; }
-  th { background: #e8eef5; font-size: 13px; font-weight: 700; text-align: center; text-transform: uppercase; vertical-align: middle; }
-  .summary th:nth-child(1), .summary td:nth-child(1) { width: 55%; }
-  .summary th:nth-child(2), .summary td:nth-child(2) { width: 20%; }
-  .summary th:nth-child(3), .summary td:nth-child(3) { width: 25%; }
-  .details th:nth-child(1), .details td:nth-child(1) { width: 10%; }
-  .details th:nth-child(2), .details td:nth-child(2) { width: 15%; }
-  .details th:nth-child(3), .details td:nth-child(3) { width: 35%; }
+  th, td { border: 1px solid #cbd5e1; padding: 7px 7px; vertical-align: middle; }
+  th { background: #e8eef5; font-size: 10px; font-weight: 700; text-align: center; text-transform: uppercase; }
+  .details th:nth-child(1), .details td:nth-child(1) { width: 9%; }
+  .details th:nth-child(2), .details td:nth-child(2) { width: 13%; }
+  .details th:nth-child(3), .details td:nth-child(3) { width: 27%; }
   .details th:nth-child(4), .details td:nth-child(4),
   .details th:nth-child(5), .details td:nth-child(5),
-  .details th:nth-child(6), .details td:nth-child(6) { width: 13.33%; }
+  .details th:nth-child(6), .details td:nth-child(6) { width: 13%; }
+  .details th:nth-child(7), .details td:nth-child(7) { width: 12%; }
   .date { white-space: nowrap; }
-  .note { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
-  .number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; vertical-align: middle; }
-  .total td { font-size: 13px; font-weight: 700; background: #eef2f7; border-top: 2px solid #64748b; vertical-align: middle; }
-  .date-boundary td { border-top: 2px solid #64748b; }
+  .note { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; }
+  .number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .amount { white-space: nowrap; }
+  .status { text-align: center; font-size: 9px; font-weight: 700; line-height: 1.25; }
+  .status-missing-real { background: #fff7ed; }
+  .status-missing-pencairan { background: #fef2f2; }
+  .total td { font-size: 11px; font-weight: 700; background: #eef2f7; border-top: 2px solid #64748b; }
+  .date-boundary td { border-top: 2px solid #64748b; }
   .kitchen-summary { break-before: page; page-break-before: always; }
   .kitchen-summary h2, .kitchen-summary table { break-inside: avoid; page-break-inside: avoid; }
   .kitchen-balance { margin-top: 18px; }
@@ -1301,23 +1332,39 @@ function printOpsRealReport(
 <body>
   <h1>Laporan OPS - Pencairan Real</h1>
   <p class="meta">Periode: ${escapeHtml(period)} ${kitchenName ? ` · Dapur: ${escapeHtml(kitchenName)}` : ' · Semua dapur'}</p>
-  <h2>Detail transaksi</h2>
+  <h2>Detail transaksi per tanggal dan dapur</h2>
   <table class="details">
-    <thead><tr><th>Tanggal</th><th>Dapur</th><th>Catatan</th><th>Nominal OPS Real</th><th>Nominal OPS Pencairan BGN</th><th>Selisih</th></tr></thead>
+    <thead>
+      <tr>
+        <th>Tanggal</th>
+        <th>Dapur</th>
+        <th>Catatan OPS Real</th>
+        <th>Nominal OPS Real</th>
+        <th>Nominal OPS Pencairan BGN</th>
+        <th>Selisih</th>
+        <th>Status pasangan</th>
+      </tr>
+    </thead>
     <tbody>
       ${detailRows}
-      <tr class="total"><td colspan="3">TOTAL</td><td class="number">Rp ${formatAmount(report.grandTotal)}</td><td class="number">Rp ${formatAmount(report.opsBgnTotal)}</td><td class="number">Rp ${formatAmount(report.sisaOpsPencairan)}</td></tr>
+      <tr class="total">
+        <td colspan="3">GRAND TOTAL</td>
+        <td class="number">Rp ${formatAmount(report.grandTotal)}</td>
+        <td class="number">Rp ${formatAmount(report.opsBgnTotal)}</td>
+        <td class="number">Rp ${formatAmount(report.sisaOpsPencairan)}</td>
+        <td></td>
+      </tr>
     </tbody>
   </table>
   <section class="kitchen-summary">
-  <h2>TOTAL OPS DAPUR (PENCAIRAN - REAL)</h2>
-  <table class="kitchen-balance">
-    <thead><tr><th>Dapur</th><th>Total OPS Dapur</th></tr></thead>
-    <tbody>
-      ${report.kitchenDifferenceTotals.map((item) => `<tr><td>${escapeHtml(item.kitchenName)}</td><td>Rp ${formatAmount(item.total)}</td></tr>`).join('')}
-      <tr class="total"><td>GRAND TOTAL</td><td>Rp ${formatAmount(report.sisaOpsPencairan)}</td></tr>
-    </tbody>
-  </table>
+    <h2>TOTAL OPS DAPUR (PENCAIRAN - REAL)</h2>
+    <table class="kitchen-balance">
+      <thead><tr><th>Dapur</th><th>Total OPS Dapur</th></tr></thead>
+      <tbody>
+        ${report.kitchenDifferenceTotals.map((item) => `<tr><td>${escapeHtml(item.kitchenName)}</td><td>Rp ${formatAmount(item.total)}</td></tr>`).join('')}
+        <tr class="total"><td>GRAND TOTAL</td><td>Rp ${formatAmount(report.sisaOpsPencairan)}</td></tr>
+      </tbody>
+    </table>
   </section>
 </body>
 </html>`
