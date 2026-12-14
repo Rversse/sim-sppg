@@ -29,7 +29,7 @@ test('belanja print fits twelve owner-facing columns with compact KPM and Dapur 
   assert.ok(printSource.includes("{ width: 5% !important; }"))
   assert.ok(printSource.includes("reports-table-print-summary th:nth-child(12)"))
   assert.ok(printSource.includes("reports-table-print-summary--without-kpm th:nth-child(11)"))
-  assert.ok(printSource.includes(" [1, 2, 3, 7, 8, 9, 4, 5, 6]"))
+  assert.ok(printSource.includes("[1, 2, 3, 7, 8, 9, 4, 5, 6]"))
   assert.ok(printSource.includes('background: #E5E7EB !important;'))
   assert.ok(printSource.includes('color: #1D4ED8 !important;'))
   assert.ok(!printSource.includes('background: #DBEAFE !important;'))
