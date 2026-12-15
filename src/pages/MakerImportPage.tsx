@@ -1172,6 +1172,16 @@ export function MakerImportPage() {
           operational_type: string | null
         }
         const existing = (transactionResult.data ?? []) as ExistingMakerTransaction[]
+        const existingMakerRowsResult = existing.length
+          ? await supabase
+            .from('maker_import_batch_rows')
+            .select('transaction_id,maker_kind')
+            .in('transaction_id', existing.map((item) => item.id))
+          : { data: [], error: null }
+        if (existingMakerRowsResult.error) throw existingMakerRowsResult.error
+        const existingMakerKindByTransactionId = new Map<string, string>(
+          (existingMakerRowsResult.data ?? []).map((item) => [item.transaction_id, item.maker_kind] as [string, string])
+        )
         const reasons: Record<string, string> = {}
         const seen = new Map<string, MakerImportDraftRow>()
         const selectedKitchenName = refs.kitchens.find((item) => item.id === kitchenId)?.name ?? ''
@@ -1219,7 +1229,12 @@ export function MakerImportPage() {
                 ? item.destination_label === candidate.destination_label && item.account_id === null &&
                 (!isVirtualAccount || item.note === candidate.note)
                 : candidate.flow_type === 'operational_disbursement'
-                  ? item.operational_type === candidate.operational_type
+                  ? item.operational_type === candidate.operational_type &&
+                    (
+                      candidate.operational_type !== 'pic_incentive' ||
+                      !['pic_school', 'pic_posyandu'].includes(existingMakerKindByTransactionId.get(item.id) ?? '') ||
+                      existingMakerKindByTransactionId.get(item.id) === row.kind
+                    )
                   : item.account_id === null)
           )
           if (existingMatch) {
@@ -1234,6 +1249,8 @@ export function MakerImportPage() {
               ? candidate.account_id ?? ''
               : candidate.flow_type === 'ops_disbursement'
                 ? candidate.destination_label ?? ''
+                : candidate.operational_type === 'pic_incentive'
+                ? [candidate.operational_type, row.kind].join('|')
                 : candidate.operational_type ?? ''
           ].join('|')
           const prior = seen.get(key)
