@@ -1179,8 +1179,8 @@ export function MakerImportPage() {
             .in('transaction_id', existing.map((item) => item.id))
           : { data: [], error: null }
         if (existingMakerRowsResult.error) throw existingMakerRowsResult.error
-        const existingMakerKindByTransactionId = new Map(
-          (existingMakerRowsResult.data ?? []).map((item) => [item.transaction_id, item.maker_kind])
+        const existingMakerKindByTransactionId = new Map<string, string>(
+          (existingMakerRowsResult.data ?? []).map((item) => [item.transaction_id, item.maker_kind] as [string, string])
         )
         const reasons: Record<string, string> = {}
         const seen = new Map<string, MakerImportDraftRow>()
