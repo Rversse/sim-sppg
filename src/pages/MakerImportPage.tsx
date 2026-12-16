@@ -1613,7 +1613,7 @@ export function MakerImportPage() {
                   validation.errors.length > 0 ||
                   (validation.confirmations.length > 0 && !row.verified) ||
                   !flowInfo.flow_type || !flowInfo.category)
-                const title = row.sourceCategory === 'Lain-lain' ? 'Lain-lain • keputusan Admin' : row.sourceCategory
+                const title = row.kind === 'security_salary' ? 'Gaji Relawan' : row.sourceCategory === 'Lain-lain' ? 'Lain-lain • keputusan Admin' : row.sourceCategory
 
                 return (
                   <article className={'maker-import-row' + flowBorderClass + (rowBlocked ? ' is-blocked' : rowInvalid ? ' is-invalid' : ' is-valid')} key={row.id}>
