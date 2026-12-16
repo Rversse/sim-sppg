@@ -1570,25 +1570,20 @@
 }
 
 
-/* Maker Import cards use the same flow identity hues as Dashboard > Status Pencairan.
-   Keep validation state colors on the status badge; the card border identifies flow only. */
+/* Maker Import card borders identify transaction type with a consistent full outline.
+   Validation state remains limited to the status text/icon. */
 .maker-import-row.is-flow-rab {
-  border-color: color-mix(in srgb, var(--theme-data-teal) 42%, var(--theme-border));
-  border-left-color: var(--theme-data-teal);
+  border: 2px solid color-mix(in srgb, var(--theme-data-blue) 58%, var(--theme-border));
 }
 .maker-import-row.is-flow-real-ops {
-  border-color: color-mix(in srgb, var(--theme-data-blue) 58%, var(--theme-text-muted) 42%);
-  border-left-color: color-mix(in srgb, var(--theme-data-blue) 58%, var(--theme-text-muted));
+  border: 2px solid color-mix(in srgb, var(--theme-text-muted) 58%, var(--theme-border));
 }
 .maker-import-row.is-flow-pencairan-ops {
-  border-color: color-mix(in srgb, var(--theme-data-amber) 42%, var(--theme-border));
-  border-left-color: var(--theme-data-amber);
+  border: 2px solid color-mix(in srgb, var(--theme-data-amber) 58%, var(--theme-border));
 }
 .maker-import-row.is-flow-operational-expense {
-  border-color: color-mix(in srgb, var(--theme-data-amber) 42%, var(--theme-border));
-  border-left-color: var(--theme-data-amber);
+  border: 2px solid color-mix(in srgb, var(--theme-data-purple) 58%, var(--theme-border));
 }
 .maker-import-row.is-flow-neutral {
-  border-color: color-mix(in srgb, var(--theme-text-muted) 34%, var(--theme-border));
-  border-left-color: var(--theme-text-muted);
+  border: 2px solid color-mix(in srgb, var(--theme-text-muted) 58%, var(--theme-border));
 }
