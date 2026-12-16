@@ -1583,3 +1583,27 @@
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+
+/* Maker Import cards use the same flow identity hues as Dashboard > Status Pencairan.
+   Keep validation state colors on the status badge; the card border identifies flow only. */
+.maker-import-row.is-flow-rab {
+  border-color: color-mix(in srgb, var(--theme-data-teal) 42%, var(--theme-border));
+  border-left-color: var(--theme-data-teal);
+}
+.maker-import-row.is-flow-real-ops {
+  border-color: color-mix(in srgb, var(--theme-data-blue) 58%, var(--theme-text-muted) 42%);
+  border-left-color: color-mix(in srgb, var(--theme-data-blue) 58%, var(--theme-text-muted));
+}
+.maker-import-row.is-flow-pencairan-ops {
+  border-color: color-mix(in srgb, var(--theme-data-amber) 42%, var(--theme-border));
+  border-left-color: var(--theme-data-amber);
+}
+.maker-import-row.is-flow-operational-expense {
+  border-color: color-mix(in srgb, var(--theme-data-amber) 42%, var(--theme-border));
+  border-left-color: var(--theme-data-amber);
+}
+.maker-import-row.is-flow-neutral {
+  border-color: color-mix(in srgb, var(--theme-text-muted) 34%, var(--theme-border));
+  border-left-color: var(--theme-text-muted);
+}
