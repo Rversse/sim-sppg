@@ -299,9 +299,6 @@
   border-radius: 12px;
   background: var(--theme-surface-soft);
 }
-.maker-import-row.is-invalid { border-left-color: var(--theme-warning); }
-.maker-import-row.is-valid { border-left-color: var(--theme-success); }
-.maker-import-row.is-blocked { border-color: color-mix(in srgb, var(--theme-danger) 35%, var(--theme-border)); border-left-color: var(--theme-danger); background: color-mix(in srgb, var(--theme-danger) 5%, var(--theme-surface-soft)); }
 .maker-import-row-head {
   display: flex;
   align-items: flex-start;
@@ -331,18 +328,9 @@
   font-weight: 600;
 }
 .maker-import-row-status svg { width: 12px; height: 12px; }
-.maker-import-row-status.is-invalid {
-  background: color-mix(in srgb, var(--theme-warning) 10%, var(--theme-surface));
-  color: var(--theme-warning);
-}
-.maker-import-row-status.is-valid {
-  background: color-mix(in srgb, var(--theme-success) 10%, var(--theme-surface));
-  color: var(--theme-success);
-}
-.maker-import-row-status.is-blocked {
-  background: color-mix(in srgb, var(--theme-danger) 12%, var(--theme-surface));
-  color: var(--theme-danger);
-}
+.maker-import-row-status.is-invalid { background: transparent; color: var(--theme-warning); }
+.maker-import-row-status.is-valid { background: transparent; color: var(--theme-success); }
+.maker-import-row-status.is-blocked { background: transparent; color: var(--theme-danger); }
 .maker-import-readonly-kind {
   margin: 0 0 8px;
   color: var(--theme-text-secondary);
@@ -577,9 +565,6 @@
 /* Final compact verification list: one horizontal field row with a clear card boundary. */
 .maker-import-row-list{grid-template-columns:minmax(0,1fr);gap:8px;align-items:stretch}
 .maker-import-row{display:grid;gap:7px;padding:10px 12px;border:1px solid var(--theme-border-strong);border-left:3px solid var(--theme-border-strong);border-radius:10px;background:var(--theme-surface-soft);box-shadow:none}
-.maker-import-row.is-valid{border-color:color-mix(in srgb,var(--theme-success) 35%,var(--theme-border));border-left-color:var(--theme-success);background:var(--theme-surface-soft)}
-.maker-import-row.is-invalid{border-color:color-mix(in srgb,var(--theme-warning) 42%,var(--theme-border));border-left-color:var(--theme-warning);background:var(--theme-surface-soft)}
-.maker-import-row.is-blocked{border-color:color-mix(in srgb,var(--theme-danger) 40%,var(--theme-border));border-left-color:var(--theme-danger);background:color-mix(in srgb,var(--theme-danger) 4%,var(--theme-surface-soft))}
 .maker-import-row-head{align-items:center;min-height:22px}
 .maker-import-row-number{display:inline-grid;place-items:center;min-width:23px;height:21px;margin:0;padding:0 5px;border:1px solid var(--theme-border-strong);border-radius:6px;background:var(--theme-surface);color:var(--theme-text-secondary);font-size: 11px;font-weight: 600;letter-spacing:0}
 .maker-import-row h4{display:inline;margin:0 0 0 7px;font-size:12px}
