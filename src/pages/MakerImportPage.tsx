@@ -1559,6 +1559,14 @@ export function MakerImportPage() {
             <div className="maker-import-row-list">
               {checks.map(({ row, validation, flowInfo, disposition }, transactionIndex) => {
                 const flow = getRowFlow(row)
+                // Card identity follows the Dashboard payout-status dot palette.
+                // GAS is a category on a Neutral account flow, so it uses Neutral styling.
+                const flowBorderClass =
+                  flow === 'income' ? ' is-flow-rab' :
+                  flow === 'ops_real' ? ' is-flow-real-ops' :
+                  flow === 'ops_disbursement' ? ' is-flow-pencairan-ops' :
+                  flow === 'operational_disbursement' ? ' is-flow-operational-expense' :
+                  ' is-flow-neutral'
                 const accountFlow = getExpectedAccountFlow(row)
                 const rowAccounts = accountFlow
                   ? refs.accounts.filter((account) =>
@@ -1608,7 +1616,7 @@ export function MakerImportPage() {
                 const title = row.sourceCategory === 'Lain-lain' ? 'Lain-lain • keputusan Admin' : row.sourceCategory
 
                 return (
-                  <article className={'maker-import-row' + (rowBlocked ? ' is-blocked' : rowInvalid ? ' is-invalid' : ' is-valid')} key={row.id}>
+                  <article className={'maker-import-row' + flowBorderClass + (rowBlocked ? ' is-blocked' : rowInvalid ? ' is-invalid' : ' is-valid')} key={row.id}>
                     <div className="maker-import-row-head">
                       <div>
                         <span className="maker-import-row-number">{transactionIndex + 1}</span>
