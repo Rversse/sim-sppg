@@ -1858,22 +1858,22 @@ export function DashboardPage() {
                                 
                               </span>
                             ) : null}
-                            {row.opsReal ? (
+                            {row.gas ? (
                               <span
-                                className="status-flag-real-ops is-done"
-                                aria-label="OPS - Arutala Real"
-                                data-tooltip="OPS - Arutala Real"
+                                className="status-flag-gas is-done"
+                                aria-label="OPS - Arutala"
+                                data-tooltip="OPS - Arutala"
                                 tabIndex={0}
                                 role="img"
                               >
                                 
                               </span>
                             ) : null}
-                            {row.gas ? (
+                            {row.opsReal ? (
                               <span
-                                className="status-flag-gas is-done"
-                                aria-label="OPS - Arutala"
-                                data-tooltip="OPS - Arutala"
+                                className="status-flag-real-ops is-done"
+                                aria-label="OPS - Arutala Real"
+                                data-tooltip="OPS - Arutala Real"
                                 tabIndex={0}
                                 role="img"
                               >
