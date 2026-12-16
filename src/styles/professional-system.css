@@ -137,8 +137,7 @@ button:focus-visible, [role='button']:focus-visible, a:focus-visible { outline: 
 
 .maker-import-chip, .maker-import-row-status, .real-import-status { border-radius: 6px; font-size: 11px; font-weight: 600; }
 .maker-import-row, .real-import-row { box-shadow: none; }
-.maker-import-row.is-valid { border-color: color-mix(in srgb, var(--theme-success) 28%, var(--theme-border)); }
-.maker-import-row.is-invalid, .real-import-row.is-duplicate { border-color: color-mix(in srgb, var(--theme-danger) 34%, var(--theme-border)); }
+.real-import-row.is-duplicate { border-color: color-mix(in srgb, var(--theme-danger) 34%, var(--theme-border)); }
 
 .supplier-modal, .kitchen-modal, .vehicle-modal, .bank-history-modal, .bank-export-modal, .dashboard-transaction-modal, .supplier-mapping-modal, section.bank-export-modal {
   border: 1px solid var(--theme-border); border-radius: var(--app-modal-radius); background: var(--theme-surface-raised); box-shadow: var(--theme-shadow-modal);
