@@ -400,16 +400,16 @@ function makeRow(
   if (kind === 'ops_harian') {
     const pengawasSalaryType = opsHarianPengawasSalaryRuleType(body || line)
     if (pengawasSalaryType) {
-      // Maker uses placeholder recipient/account fields for Pengawas salaries.
-      // Keep the actual salary description and classify the row as OPS HARIAN
-      // so the global audit-only guard runs without requiring account mapping.
+      // Keep valid recipient/bank/account identity in the audit row. Placeholder
+      // source values still remain empty; the audit-only disposition is unchanged.
+      const pengawasAccount = parseAccountLine(body)
       return {
         ...unrecognized,
         kind: 'ops_harian',
         sourceCategory: label,
-        recipientName: '',
-        bank: '',
-        accountNumber: '',
+        recipientName: pengawasAccount?.recipientName ?? '',
+        bank: pengawasAccount?.bank ?? '',
+        accountNumber: pengawasAccount?.accountNumber ?? '',
         details: pengawasSalaryType === 'gaji_akuntan'
           ? 'Gaji Pengawas Keuangan'
           : 'Gaji Pengawas Gizi',
@@ -465,9 +465,9 @@ function makeRow(
   const recipientName = hasEmbeddedGasDetails
     ? gasRecipientParts.shift()!.trim()
     : parsed.recipientName
-  const gasDetails = hasEmbeddedGasDetails
-    ? gasRecipientParts.join(' / ').trim() || 'Gas'
-    : 'Gas'
+  const gasDetails = kind === 'gas'
+    ? (parsed.details || (hasEmbeddedGasDetails ? gasRecipientParts.slice(1).join(' / ').trim() : '') || 'Gas')
+    : ''
 
   const isArutalaNeutralOpsAccount =
     normalizeMakerText(parsed.recipientName) === 'koperasi arutala' &&
