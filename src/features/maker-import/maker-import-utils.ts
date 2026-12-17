@@ -466,7 +466,7 @@ function makeRow(
     ? gasRecipientParts.shift()!.trim()
     : parsed.recipientName
   const gasDetails = kind === 'gas'
-    ? (parsed.details || (hasEmbeddedGasDetails ? gasRecipientParts.slice(1).join(' / ').trim() : '') || 'Gas')
+    ? (parsed.details || (hasEmbeddedGasDetails ? gasRecipientParts.join(' / ').trim() : '') || 'Gas')
     : ''
 
   const isArutalaNeutralOpsAccount =
