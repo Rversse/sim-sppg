@@ -825,7 +825,7 @@ test('Maker GAS details after bank/account preserve cylinder size, quantity, and
     'Cikondang, 17-Des-2026',
     'GAS : Koperasi Arutala - BNI / 1985322260 · Gas 12kg (2 tabung) · 520.000',
     'GAS : Koperasi Arutala - BNI / 1985322260 · Gas 12kg (3 tabung), aqua, mama lemon · 1.100.500'
-  ].join('\\n'))
+  ].join('\n'))
 
   assert.equal(parsed.error, null)
   assert.equal(parsed.rows.length, 2)
@@ -841,7 +841,7 @@ test('OPS HARIAN Pengawas salary rows retain valid recipient and bank identity f
     'OPS HARIAN : Sera Meliyani - BNI / 2015406954 · Gaji Pengawas Keuangan · 5.000.000',
     'OPS HARIAN : Nur Annisa Septiani - BNI / 2008533550 · Gaji Pengawas Gizi · 5.000.000',
     'OPS HARIAN : - - - / - · Gaji Pengawas Keuangan · 5.000.000'
-  ].join('\\n'))
+  ].join('\n'))
 
   assert.equal(parsed.error, null)
   assert.equal(parsed.rows.length, 3)
