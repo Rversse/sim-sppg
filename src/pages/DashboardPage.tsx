@@ -1210,13 +1210,7 @@ export function DashboardPage() {
     setFormSupplierId('')
     setFormOperationalType('')
     setFormAmount('')
-    setFormNote(
-      value === 'gas'
-        ? 'Gas'
-        : value === 'ops_disbursement'
-          ? 'Ops Harian'
-          : ''
-    )
+    setFormNote('')
     setFormEntryUnlocked(false)
     setFormAccounts([])
     setFormSuppliers([])
@@ -1495,7 +1489,7 @@ export function DashboardPage() {
         // Preserve kitchen + flow + date, clear only the field that
         // identifies the next transaction within that flow.
         setFormAmount('')
-        setFormNote(formFlowType === 'ops_disbursement' ? 'Ops Harian' : '')
+        setFormNote('')
         setFormError(null)
 
         if (formFlowType === 'income') {

@@ -363,8 +363,14 @@ test('Campakamulya Maker lines classify Pengawas salaries as OPS audit-only cand
     operationalRuleTypeForKind('ops_harian', '', parsed.rows[7].details + ' ' + parsed.rows[7].rawLine),
     'gaji_akuntan'
   )
+  assert.equal(parsed.rows[7].recipientName, 'Melan Test')
+  assert.equal(parsed.rows[7].bank, 'BNI')
+  assert.equal(parsed.rows[7].accountNumber, '2035516850')
   assert.equal(parsed.rows[8].lineNumber, 10)
   assert.equal(parsed.rows[8].kind, 'ops_harian')
+  assert.equal(parsed.rows[8].recipientName, 'Eusu Test')
+  assert.equal(parsed.rows[8].bank, 'BNI')
+  assert.equal(parsed.rows[8].accountNumber, '2035153861')
   assert.equal(
     operationalRuleTypeForKind('ops_harian', '', parsed.rows[8].details + ' ' + parsed.rows[8].rawLine),
     'gaji_ahli_gizi'
@@ -811,4 +817,41 @@ test('Maker parser rejects crossed request markers and markers on other kitchens
     assert.match(parsed.error ?? '', /Penanda request/)
     assert.deepEqual(parsed.rows, [])
   }
+})
+
+
+test('Maker GAS details after bank/account preserve cylinder size, quantity, and extra items', () => {
+  const parsed = parseMakerDocument([
+    'Cikondang, 17-Des-2026',
+    'GAS : Koperasi Arutala - BNI / 1985322260 · Gas 12kg (2 tabung) · 520.000',
+    'GAS : Koperasi Arutala - BNI / 1985322260 · Gas 12kg (3 tabung), aqua, mama lemon · 1.100.500'
+  ].join('\\n'))
+
+  assert.equal(parsed.error, null)
+  assert.equal(parsed.rows.length, 2)
+  assert.equal(parsed.rows[0].details, 'Gas 12kg (2 tabung)')
+  assert.equal(parsed.rows[1].details, 'Gas 12kg (3 tabung), aqua, mama lemon')
+  assert.deepEqual(parsed.rows.map((row) => row.recipientName), ['Koperasi Arutala', 'Koperasi Arutala'])
+  assert.deepEqual(parsed.rows.map((row) => row.accountNumber), ['1985322260', '1985322260'])
+})
+
+test('OPS HARIAN Pengawas salary rows retain valid recipient and bank identity for audit', () => {
+  const parsed = parseMakerDocument([
+    'Cipetir, 17-Des-2026',
+    'OPS HARIAN : Sera Meliyani - BNI / 2015406954 · Gaji Pengawas Keuangan · 5.000.000',
+    'OPS HARIAN : Nur Annisa Septiani - BNI / 2008533550 · Gaji Pengawas Gizi · 5.000.000',
+    'OPS HARIAN : - - - / - · Gaji Pengawas Keuangan · 5.000.000'
+  ].join('\\n'))
+
+  assert.equal(parsed.error, null)
+  assert.equal(parsed.rows.length, 3)
+  assert.deepEqual(parsed.rows.slice(0, 2).map((row) => [
+    row.recipientName, row.bank, row.accountNumber, row.details, row.kind
+  ]), [
+    ['Sera Meliyani', 'BNI', '2015406954', 'Gaji Pengawas Keuangan', 'ops_harian'],
+    ['Nur Annisa Septiani', 'BNI', '2008533550', 'Gaji Pengawas Gizi', 'ops_harian']
+  ])
+  assert.deepEqual([
+    parsed.rows[2].recipientName, parsed.rows[2].bank, parsed.rows[2].accountNumber
+  ], ['', '', ''])
 })
