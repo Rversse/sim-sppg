@@ -2720,7 +2720,7 @@ export function DashboardPage() {
 
             <div className="dashboard-note-modal-body">
               <div className="dashboard-note-modal-amount">
-                <span>Nominal</span>
+                <span>Total</span>
                 <strong>{formatCurrency(Number(noteDetailTransaction.amount))}</strong>
               </div>
               <div className="dashboard-note-modal-note">
