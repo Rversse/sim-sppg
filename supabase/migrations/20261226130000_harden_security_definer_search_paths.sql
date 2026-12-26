@@ -20,8 +20,6 @@ alter function public.save_koperasi_ops_real_transactions(text, date, text, json
   set search_path = pg_catalog, public, pg_temp;
 alter function public.save_koperasi_real_transactions(text, date, text, jsonb)
   set search_path = pg_catalog, public, pg_temp;
-alter function public.sim_sppg_kpm_latest()
-  set search_path = pg_catalog, public, pg_temp;
 alter function public.update_koperasi_ops_real_transaction(uuid, bigint)
   set search_path = pg_catalog, public, pg_temp;
 alter function public.update_koperasi_real_transaction(uuid, bigint)
