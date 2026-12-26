@@ -24,3 +24,13 @@ alter function public.update_koperasi_ops_real_transaction(uuid, bigint)
   set search_path = pg_catalog, public, pg_temp;
 alter function public.update_koperasi_real_transaction(uuid, bigint)
   set search_path = pg_catalog, public, pg_temp;
+
+-- Some deployed environments contain this legacy RPC outside the checked-in
+-- migration history. Harden it when present, while keeping fresh installs safe.
+do $$
+begin
+  if to_regprocedure('public.sim_sppg_kpm_latest()') is not null then
+    execute 'alter function public.sim_sppg_kpm_latest() set search_path = pg_catalog, public, pg_temp';
+  end if;
+end
+$$;
