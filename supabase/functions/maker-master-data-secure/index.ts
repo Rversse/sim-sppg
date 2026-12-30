@@ -15,7 +15,7 @@ Deno.serve(async (request: Request) => {
   if (request.method!=="POST") return respond(request,{error:"Method not allowed"},405);
   const auth=request.headers.get("authorization")??"";
   const token=auth.startsWith("Bearer ")?auth.slice(7).trim():"";
-  if (token.length<40||token.length>128) return respond(request,{error:"Unauthorized"},401);
+  if (token.length<40||token.length>4096) return respond(request,{error:"Unauthorized"},401);
   const url=Deno.env.get("SUPABASE_URL"), serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url||!serviceKey) return respond(request,{error:"Service unavailable"},503);
   const db=createClient(url,serviceKey,{auth:{autoRefreshToken:false,persistSession:false}});
@@ -23,8 +23,16 @@ Deno.serve(async (request: Request) => {
     const tokenHash=await sha256(token);
     const {data:session,error:sessionError}=await db.from("maker_sessions").select("id,maker_user_id").eq("token_hash",tokenHash).is("revoked_at",null).gt("expires_at",new Date().toISOString()).maybeSingle();
     if (sessionError) return respond(request,{error:"Session service unavailable"},503);
-    if (!session) return respond(request,{error:"Unauthorized"},401);
-    const {data:profile,error:profileError}=await db.from("maker_profiles").select("user_id,role,is_active").eq("user_id",session.maker_user_id).maybeSingle();
+    let makerUserId: string|null=session?.maker_user_id??null;
+    if (!makerUserId) {
+      const {data:authData,error:authError}=await db.auth.getUser(token);
+      if (authError||!authData.user) return respond(request,{error:"Unauthorized"},401);
+      const {data:linked,error:linkedError}=await db.from("maker_profiles").select("user_id").eq("auth_user_id",authData.user.id).maybeSingle();
+      if (linkedError) return respond(request,{error:"Profile service unavailable"},503);
+      makerUserId=linked?.user_id??null;
+    }
+    if (!makerUserId) return respond(request,{error:"Maker identity is not linked"},403);
+    const {data:profile,error:profileError}=await db.from("maker_profiles").select("user_id,role,is_active").eq("user_id",makerUserId).maybeSingle();
     if (profileError) return respond(request,{error:"Profile service unavailable"},503);
     if (!profile?.is_active) return respond(request,{error:"Forbidden"},403);
     let kitchenIds: string[]|null=null;
@@ -62,8 +70,10 @@ Deno.serve(async (request: Request) => {
     const allowedHoldingAccounts=profile.role==="admin"?(operationalAccountsResult.data??[]):(operationalAccountsResult.data??[]).filter((account)=>
       opRules.some((rule)=>rule.bank===account.bank&&rule.account_number===account.account_number)
     );
-    const {error:touchError}=await db.from("maker_sessions").update({last_seen_at:new Date().toISOString()}).eq("id",session.id);
-    if (touchError) return respond(request,{error:"Session service unavailable"},503);
+    if (session?.id) {
+      const {error:touchError}=await db.from("maker_sessions").update({last_seen_at:new Date().toISOString()}).eq("id",session.id);
+      if (touchError) return respond(request,{error:"Session service unavailable"},503);
+    }
     return respond(request,{ok:true,kitchens:kitchens??[],account_rules:resolvedRules,operational_accounts:allowedHoldingAccounts,operational_rules:opRules});
   } catch { return respond(request,{error:"Request could not be processed"},400); }
 });
