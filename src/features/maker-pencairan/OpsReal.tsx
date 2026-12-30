@@ -52,12 +52,13 @@ function parseOpsRealDetails(note: string, total: string): OpsRealDetail[] {
   return [createOpsRealDetail(note, total)]
 }
 
-export function OpsRealModal({ token, kitchenId, kitchenName, kitchenOptions, onKitchenChange, transactionDate, onTransactionDateChange, onClose, onSaved, initialAmount = '', initialNote = '', initialVersion = 0, transactionId, mode = 'create', showClose = mode === 'edit' }: BaseProps & {
+export function OpsRealModal({ token, kitchenId, kitchenName, kitchenOptions, onKitchenChange, transactionDate, onTransactionDateChange, onClose, onSaved, initialAmount = '', initialNote = '', initialVersion = 0, transactionId, mode = 'create', showClose = mode === 'edit', readOnly = false }: BaseProps & {
   kitchenOptions?: Array<{ id: string; name: string }>
   onKitchenChange?: (kitchenId: string) => void
   onClose?: () => void
   onSaved: () => void
   showClose?: boolean
+  readOnly?: boolean
   onTransactionDateChange?: (value: string) => void
   initialAmount?: string
   initialNote?: string
@@ -77,7 +78,7 @@ export function OpsRealModal({ token, kitchenId, kitchenName, kitchenOptions, on
   const total = details.reduce((sum, item) => sum + (Number(digits(item.amount)) || 0), 0)
 
   const loadFrequentAmounts = useCallback(async () => {
-    if (mode !== 'create') return
+    if (mode !== 'create' || readOnly) return
     try {
       const data = await request(token, {
         action: 'ops_real_frequent_amounts',
@@ -90,7 +91,7 @@ export function OpsRealModal({ token, kitchenId, kitchenName, kitchenOptions, on
     } catch (err) {
       setFrequentAmountsError(err instanceof Error ? err.message : 'Rekomendasi nominal gagal dimuat.')
     }
-  }, [token, kitchenId, transactionDate, mode])
+  }, [token, kitchenId, transactionDate, mode, readOnly])
 
   useEffect(() => {
     const timer = window.setTimeout(() => { void loadFrequentAmounts() }, 0)
@@ -119,6 +120,7 @@ export function OpsRealModal({ token, kitchenId, kitchenName, kitchenOptions, on
   }
 
   async function save() {
+    if (readOnly) return
     setShowValidation(true)
     const normalized = details.map(item => ({
       note: item.note.trim(),
@@ -172,14 +174,14 @@ export function OpsRealModal({ token, kitchenId, kitchenName, kitchenOptions, on
           value={transactionDate}
           onChange={value => onTransactionDateChange?.(value)}
           ariaLabel="Tanggal input OPS Real"
-          disabled={!onTransactionDateChange || busy}
+          disabled={!onTransactionDateChange || busy || readOnly}
           className="mp-date-width-170 !w-full min-w-0"
         />
         {kitchenOptions ? (
           <select
             value={kitchenId}
             onChange={event => onKitchenChange?.(event.target.value)}
-            disabled={busy || !onKitchenChange}
+            disabled={busy || !onKitchenChange || readOnly}
             aria-label="Pilih dapur OPS Real"
             className="mp-kitchen-select mp-control-surface h-10 w-full min-w-0 px-2.5 text-xs font-semibold text-white"
           >
@@ -204,23 +206,23 @@ export function OpsRealModal({ token, kitchenId, kitchenName, kitchenOptions, on
           <section key={item.id} className="rounded-lg border border-slate-700/90 bg-slate-900/40 p-3">
             <div className="mb-2 flex items-center justify-between gap-2">
               <p className="text-xs font-semibold text-slate-300">Catatan {index + 1}</p>
-              {details.length > 1 && <button type="button" onClick={() => removeDetail(item.id)} disabled={busy} className="rounded-md border border-rose-800/70 px-2.5 py-1 text-[11px] font-semibold text-rose-200 disabled:opacity-40">Hapus</button>}
+              {details.length > 1 && <button type="button" onClick={() => removeDetail(item.id)} disabled={busy || readOnly} className="rounded-md border border-rose-800/70 px-2.5 py-1 text-[11px] font-semibold text-rose-200 disabled:opacity-40">Hapus</button>}
             </div>
             <div className="grid min-w-0 grid-cols-1 gap-2 min-[420px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_40px]">
               <div className="min-w-0">
                 <div className={'flex h-10 min-w-0 w-full items-center rounded-lg border ' + (showValidation && !item.note.trim() ? 'border-rose-500' : 'border-slate-700') + ' bg-slate-950 px-3'}>
-                  <input type="text" value={item.note} onChange={event => updateDetail(item.id, { note: event.target.value })} placeholder="Catatan wajib diisi" aria-label={'Catatan ' + (index + 1)} aria-invalid={showValidation && !item.note.trim()} disabled={busy} className="h-full min-h-0 min-w-0 w-full !border-0 !rounded-none !bg-transparent !p-0 text-sm text-white !shadow-none outline-none placeholder:text-slate-500 focus:!border-0" />
+                  <input type="text" value={item.note} onChange={event => updateDetail(item.id, { note: event.target.value })} placeholder="Catatan wajib diisi" aria-label={'Catatan ' + (index + 1)} aria-invalid={showValidation && !item.note.trim()} disabled={busy || readOnly} className="h-full min-h-0 min-w-0 w-full !border-0 !rounded-none !bg-transparent !p-0 text-sm text-white !shadow-none outline-none placeholder:text-slate-500 focus:!border-0" />
                 </div>
                 {showValidation && !item.note.trim() && <p className="mt-1 text-[10px] text-rose-400">Catatan wajib diisi.</p>}
               </div>
               <div className="min-w-0">
                 <div className={'flex h-10 min-w-0 w-full items-center gap-2 rounded-lg border ' + (showValidation && (!digits(item.amount) || Number(digits(item.amount)) <= 0) ? 'border-rose-500' : 'border-slate-700') + ' bg-slate-950 px-3'}>
                   <span className="shrink-0 text-xs font-semibold text-slate-500">Rp</span>
-                  <input inputMode="numeric" value={item.amount ? money(digits(item.amount)) : ''} onChange={event => updateDetail(item.id, { amount: digits(event.target.value).slice(0, 9) })} aria-label={'Nominal catatan ' + (index + 1)} aria-invalid={showValidation && (!digits(item.amount) || Number(digits(item.amount)) <= 0)} placeholder="Nominal" disabled={busy} className="h-full min-h-0 min-w-0 w-full !border-0 !rounded-none !bg-transparent !p-0 text-right text-sm font-semibold tabular-nums text-white !shadow-none outline-none placeholder:text-slate-500 focus:!border-0" />
+                  <input inputMode="numeric" value={item.amount ? money(digits(item.amount)) : ''} onChange={event => updateDetail(item.id, { amount: digits(event.target.value).slice(0, 9) })} aria-label={'Nominal catatan ' + (index + 1)} aria-invalid={showValidation && (!digits(item.amount) || Number(digits(item.amount)) <= 0)} placeholder="Nominal" disabled={busy || readOnly} className="h-full min-h-0 min-w-0 w-full !border-0 !rounded-none !bg-transparent !p-0 text-right text-sm font-semibold tabular-nums text-white !shadow-none outline-none placeholder:text-slate-500 focus:!border-0" />
                 </div>
                 {showValidation && (!digits(item.amount) || Number(digits(item.amount)) <= 0) && <p className="mt-1 text-[10px] text-rose-400">Nominal wajib diisi.</p>}
               </div>
-              <button type="button" onClick={addDetail} disabled={busy} title="Tambah catatan" aria-label="Tambah catatan" className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-lg font-medium text-slate-300 transition hover:border-sky-600 hover:bg-slate-800 hover:text-white disabled:opacity-40">
+              <button type="button" onClick={addDetail} disabled={busy || readOnly} title="Tambah catatan" aria-label="Tambah catatan" className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-lg font-medium text-slate-300 transition hover:border-sky-600 hover:bg-slate-800 hover:text-white disabled:opacity-40">
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
               </button>
             </div>
@@ -229,18 +231,20 @@ export function OpsRealModal({ token, kitchenId, kitchenName, kitchenOptions, on
 
       </div>
 
-      {mode === 'create' && frequentAmounts.length > 0 && (
+      {!readOnly && mode === 'create' && frequentAmounts.length > 0 && (
         <div className="mx-auto mt-3 flex max-w-[480px] min-w-0 flex-wrap items-center gap-2" aria-label="Nominal OPS Real yang sering digunakan">
           <span className="text-[11px] font-medium text-slate-400">Nominal sering digunakan:</span>
           {frequentAmounts.map(item => <button key={item.amount} type="button" onClick={() => setLatestDetailAmount(item.amount)} title={item.frequency + ' kali tersimpan'} className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold tabular-nums text-slate-200 transition hover:border-sky-600 hover:text-white">Rp {money(item.amount)}</button>)}
         </div>
       )}
-      {frequentAmountsError && mode === 'create' && <p role="status" className="mx-auto mt-1 max-w-[410px] text-[10px] text-slate-500">{frequentAmountsError}</p>}
+      {!readOnly && frequentAmountsError && mode === 'create' && <p role="status" className="mx-auto mt-1 max-w-[410px] text-[10px] text-slate-500">{frequentAmountsError}</p>}
       {error && <p role="alert" className="mx-auto mt-2 max-w-[410px] text-xs text-rose-300">{error}</p>}
       {success && <p role="status" className="mx-auto mt-2 max-w-[410px] text-xs text-emerald-300">{success}</p>}
-      <div className="mx-auto mt-3 flex w-full max-w-[480px] justify-end gap-2">
-        <button type="button" data-button-kind="primary" disabled={busy} onClick={() => void save()} className="h-8 min-w-[81px] rounded-lg px-2.5 text-xs font-semibold disabled:opacity-40">{busy ? 'Menyimpan...' : 'Simpan'}</button>
-      </div>
+      {!readOnly && (
+        <div className="mx-auto mt-3 flex w-full max-w-[480px] justify-end gap-2">
+          <button type="button" data-button-kind="primary" disabled={busy} onClick={() => void save()} className="h-8 min-w-[81px] rounded-lg px-2.5 text-xs font-semibold disabled:opacity-40">{busy ? 'Menyimpan...' : 'Simpan'}</button>
+        </div>
+      )}
     </section>
   )
 }
@@ -257,7 +261,7 @@ type OpsRealRecord = {
   edited_name: string | null
 }
 
-export function OpsRealHistoryItem(props: BaseProps & { onEditingChange?: (editing: boolean) => void }) {
+export function OpsRealHistoryItem(props: BaseProps & { onEditingChange?: (editing: boolean) => void; readOnly?: boolean }) {
   const [records, setRecords] = useState<OpsRealRecord[]>([])
   const [busy, setBusy] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -385,8 +389,10 @@ export function OpsRealHistoryItem(props: BaseProps & { onEditingChange?: (editi
           <p className="text-xs font-semibold text-sky-300">{dateLabel(record.transaction_date)}</p>
           <div className="flex shrink-0 items-center justify-end gap-1.5">
             <button type="button" disabled={deleting} onClick={() => void copy(record)} className="mp-history-secondary-button rounded-md border border-slate-700/80 px-3 py-2 text-xs font-semibold text-slate-200 disabled:opacity-40">Salin</button>
-            <button type="button" disabled={deleting} onClick={() => openEdit(record)} className="mp-history-secondary-button rounded-md border border-slate-700/80 px-3 py-2 text-xs font-semibold text-slate-200 disabled:opacity-40">Edit</button>
-            <button type="button" disabled={deleting} onClick={() => void remove(record)} className="mp-history-danger-button rounded-md border border-rose-800/70 px-3 py-2 text-xs font-semibold text-rose-200 disabled:opacity-40">Hapus</button>
+            {!props.readOnly && <>
+              <button type="button" disabled={deleting} onClick={() => openEdit(record)} className="mp-history-secondary-button rounded-md border border-slate-700/80 px-3 py-2 text-xs font-semibold text-slate-200 disabled:opacity-40">Edit</button>
+              <button type="button" disabled={deleting} onClick={() => void remove(record)} className="mp-history-danger-button rounded-md border border-rose-800/70 px-3 py-2 text-xs font-semibold text-rose-200 disabled:opacity-40">Hapus</button>
+            </>}
           </div>
         </div>
         <div className="mt-2 text-xs leading-relaxed">
@@ -445,7 +451,7 @@ export function OpsRealHistoryItem(props: BaseProps & { onEditingChange?: (editi
         </div>
       ) : null}
       {error ? <p role="alert" className="text-[10px] text-rose-300">{error}</p> : null}
-      {editingRecord ? (
+      {editingRecord && !props.readOnly ? (
         <OpsRealModal
           token={props.token}
           kitchenId={props.kitchenId}
@@ -458,6 +464,7 @@ export function OpsRealHistoryItem(props: BaseProps & { onEditingChange?: (editi
           initialVersion={editingRecord.version}
           onClose={closeEdit}
           onSaved={() => { closeEdit(); void load() }}
+          readOnly={props.readOnly}
         />
       ) : null}
     </div>
