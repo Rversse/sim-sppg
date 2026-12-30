@@ -376,8 +376,7 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
         <div className="rounded-xl border border-slate-700/75 bg-slate-950/45 p-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <h4 className="text-sm font-semibold text-white">Status Input Data</h4>
-              <p className="mt-0.5 text-[10px] text-slate-400">{formatDailyDate(dailyStatusDate)} · {dailyStatus.filter(item => item.submitted).length}/{dailyStatus.length} Pencairan · {monitoringStatus.filter(item => item.kpm_submitted).length}/{dailyStatus.length} KPM</p>
+              <p className="text-[10px] text-slate-400">{formatDailyDate(dailyStatusDate)} · {dailyStatus.filter(item => item.submitted).length}/{dailyStatus.length} Pencairan · {monitoringStatus.filter(item => item.kpm_submitted).length}/{dailyStatus.length} KPM</p>
             </div>
             <div className="flex items-center gap-2">
               <input type="date" aria-label="Tanggal monitoring" value={dailyStatusDate} onChange={event => setDailyStatusDate(event.target.value)} className="h-9 rounded-lg border border-slate-700 bg-slate-900 px-2 text-xs text-white" />
@@ -389,7 +388,7 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
           ) : dailyStatusLoading ? <SkeletonRows count={3} className="mt-3" /> : dailyStatus.length === 0 ? (
             <p className="mt-3 text-xs text-slate-500">Tidak ada dapur aktif.</p>
           ) : (
-            <div className="mt-3 space-y-1.5">
+            <div className="mp-admin-status-grid mt-3">
               {dailyStatus.map(kitchen => {
                 const item = monitoringStatus.find(status => status.kitchen_id === kitchen.id)
                 const weekend = [0, 6].includes(new Date(dailyStatusDate + 'T00:00:00Z').getUTCDay())
@@ -406,18 +405,12 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
               })}
             </div>
           )}
-          <p className="mt-3 border-t border-slate-800 pt-2 text-[10px] text-slate-400"><span className="font-semibold text-slate-200">▲</span> = Pencairan <span className="mx-1">|</span> <span className="font-semibold text-slate-200">★</span> = KPM <span className="ml-2 text-slate-500">Hijau = sudah · Merah = belum · Abu-abu = akhir pekan</span></p>
+          <p className="mt-3 border-t border-slate-800 pt-2 text-[10px] text-slate-400"><span className="font-semibold text-slate-200">▲</span> = Pencairan <span className="mx-1">|</span> <span className="font-semibold text-slate-200">★</span> = KPM</p>
         </div>
       )}
       {activeTab === 'ops-compare' && (
         <div className="rounded-xl border border-slate-700/75 bg-slate-950/45 p-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0">
-              <h4 className="text-sm font-semibold text-white">Perbandingan OPS – Pencairan vs OPS – Pencairan Real</h4>
-              <p className="mt-0.5 text-[10px] text-slate-400">Membandingkan transaksi OPS pada SIM-SPPG dengan status pengisian OPS Real untuk setiap dapur.</p>
-              <p className="mt-0.5 text-[10px] text-slate-500">Hanya transaksi bertipe OPS dengan rekening mapping OPS HARIAN (Akuntan, Aslap, PIC Yayasan) yang menjadi pemicu OPS Real.</p>
-            </div>
-            <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2">
               <input type="date" aria-label="Tanggal perbandingan OPS" value={dailyStatusDate} onChange={event => setDailyStatusDate(event.target.value)} className="h-9 rounded-lg border border-slate-700 bg-slate-900 px-2 text-xs text-white" />
               <button type="button" onClick={() => void loadDailyStatus()} disabled={dailyStatusLoading} aria-label="Muat ulang perbandingan OPS" title="Muat ulang" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-800/70 text-sm text-slate-200 disabled:opacity-40">↻</button>
             </div>
