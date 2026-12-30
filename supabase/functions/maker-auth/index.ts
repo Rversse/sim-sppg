@@ -106,7 +106,7 @@ Deno.serve(async (request: Request) => {
     const body = await request.json();
     const action = String(body?.action ?? "");
 
-    if (action === "sso_exchange") {
+    if (action === "sso_exchange" || action === "credential_status") {
       const simAccessToken = getBearer(request);
       if (!simAccessToken || simAccessToken.length < 40 || simAccessToken.length > 4096) {
         return json(request, { error: "Sesi SIM-SPPG tidak valid" }, 401);
