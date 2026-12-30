@@ -48,7 +48,7 @@ export function LoginPage() {
     setIsLoggingIn(true)
     try {
       const session = await loginWithUsername(cleanUsername, password)
-      const { data: profile, error: profileError } = supabase
+      const { data: profile, error: profileError } = await supabase
         .from('profiles').select('role').eq('id', session.user.id).single()
       if (profileError || !profile) throw new Error('Profil akun tidak dapat diverifikasi')
       if (profile.role === 'accountant') {
