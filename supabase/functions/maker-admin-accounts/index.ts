@@ -349,90 +349,176 @@ Deno.serve(async (request: Request) => {
       return reply(request, { ok: true, user_id: userId, is_active: isActive });
     }
 
+    const resetAccountantCredential = async (
+      target: { user_id: string; display_name: string; auth_user_id?: string | null },
+      password: string
+    ): Promise<{ status: "reset" | "failed"; error?: string; warning?: string }> => {
+      const { data: credential, error: credentialReadError } = await db.from("maker_credentials")
+        .select("login_identifier,credential_hash,hash_algorithm,credential_type,must_change_credential,credential_version,failed_attempts,locked_until,credential_updated_at")
+        .eq("maker_user_id", target.user_id).maybeSingle();
+      if (credentialReadError || !credential) {
+        return { status: "failed", error: "Credential akun tidak dapat dimuat" };
+      }
+      const loginIdentifier = String(credential.login_identifier ?? "").trim().toLowerCase();
+      if (!/^akuntan\\.[a-z0-9.]+@internal\\.com$/.test(loginIdentifier)) {
+        return { status: "failed", error: "Identitas login Akuntan tidak valid" };
+      }
+
+      let authUserId = target.auth_user_id ?? null;
+      let createdAuthIdentity = false;
+      if (!authUserId) {
+        const { data: created, error: createError } = await db.auth.admin.createUser({
+          email: loginIdentifier,
+          password,
+          email_confirm: true,
+          user_metadata: { username: loginIdentifier, role: "accountant", created_from: "maker_admin_bulk_reset" },
+        });
+        if (createError || !created.user) {
+          return {
+            status: "failed",
+            error: createError?.message?.toLowerCase().includes("already")
+              ? "Email login sudah dipakai identitas lain; perlu pemeriksaan Admin"
+              : "Identitas login SIM-SPPG gagal dibuat",
+          };
+        }
+        authUserId = created.user.id;
+        createdAuthIdentity = true;
+
+        const { error: profileInsertError } = await db.from("profiles").insert({
+          id: authUserId,
+          username: loginIdentifier,
+          role: "accountant",
+        });
+        if (profileInsertError) {
+          await db.auth.admin.deleteUser(authUserId);
+          return { status: "failed", error: "Profil login SIM-SPPG gagal dibuat" };
+        }
+
+        const { data: linked, error: linkError } = await db.from("maker_profiles")
+          .update({ auth_user_id: authUserId, updated_at: now })
+          .eq("user_id", target.user_id).is("auth_user_id", null)
+          .select("user_id").maybeSingle();
+        if (linkError || !linked) {
+          await db.from("profiles").delete().eq("id", authUserId);
+          await db.auth.admin.deleteUser(authUserId);
+          return { status: "failed", error: "Identitas SIM-SPPG gagal ditautkan ke akun Maker" };
+        }
+      } else {
+        const { data: simProfile, error: simProfileError } = await db.from("profiles")
+          .select("id,username,role").eq("id", authUserId).maybeSingle();
+        if (simProfileError || !simProfile || simProfile.role !== "accountant" || simProfile.username !== loginIdentifier) {
+          return { status: "failed", error: "Profil login SIM-SPPG tidak cocok dengan akun Maker" };
+        }
+      }
+
+      const nextHash = await hashPassword(password);
+      const nextVersion = Number(credential.credential_version ?? 0) + 1;
+      const credentialPatch = {
+        credential_hash: nextHash,
+        hash_algorithm: "pbkdf2_sha256",
+        credential_type: "accountant_password",
+        must_change_credential: true,
+        credential_version: nextVersion,
+        failed_attempts: 0,
+        locked_until: null,
+        credential_updated_at: now,
+      };
+      const { error: credentialUpdateError } = await db.from("maker_credentials")
+        .update(credentialPatch).eq("maker_user_id", target.user_id);
+      if (credentialUpdateError) {
+        if (createdAuthIdentity && authUserId) {
+          await db.from("maker_profiles").update({ auth_user_id: null, updated_at: now })
+            .eq("user_id", target.user_id).eq("auth_user_id", authUserId);
+          await db.from("profiles").delete().eq("id", authUserId);
+          await db.auth.admin.deleteUser(authUserId);
+        }
+        return { status: "failed", error: "Password Maker gagal diperbarui" };
+      }
+
+      if (!createdAuthIdentity && authUserId) {
+        const { error: authUpdateError } = await db.auth.admin.updateUserById(authUserId, { password });
+        if (authUpdateError) {
+          const { error: rollbackError } = await db.from("maker_credentials").update({
+            credential_hash: credential.credential_hash,
+            hash_algorithm: credential.hash_algorithm,
+            credential_type: credential.credential_type,
+            must_change_credential: credential.must_change_credential,
+            credential_version: credential.credential_version,
+            failed_attempts: credential.failed_attempts,
+            locked_until: credential.locked_until,
+            credential_updated_at: credential.credential_updated_at,
+          }).eq("maker_user_id", target.user_id);
+          return {
+            status: "failed",
+            error: rollbackError
+              ? "Sinkronisasi password Auth gagal dan pemulihan credential perlu diperiksa Admin"
+              : "Password SIM-SPPG gagal diperbarui; credential Maker lama dipulihkan",
+          };
+        }
+      }
+
+      const { error: revokeError } = await db.from("maker_sessions").update({
+        revoked_at: now, revoke_reason: "bulk_credential_reset",
+      }).eq("maker_user_id", target.user_id).is("revoked_at", null);
+      const { data: assignment, error: assignmentError } = await db.from("maker_assignments")
+        .select("kitchen_id").eq("maker_user_id", target.user_id).maybeSingle();
+      let warning: string | undefined;
+      if (revokeError) warning = "Password direset, tetapi sesi Maker lama gagal dicabut";
+      if (assignmentError) warning = [warning, "Penugasan dapur gagal diperiksa untuk membuka blokir login"].filter(Boolean).join("; ");
+      if (assignment?.kitchen_id) {
+        const { error: lockError } = await db.from("maker_kitchen_login_locks").upsert({
+          kitchen_id: assignment.kitchen_id,
+          failed_attempts: 0,
+          locked_at: null,
+          last_failed_at: null,
+          unlocked_at: now,
+          unlocked_by: makerUserId,
+        }, { onConflict: "kitchen_id" });
+        if (lockError) warning = [warning, "Blokir login dapur gagal dibuka otomatis"].filter(Boolean).join("; ");
+      }
+      return { status: "reset", ...(warning ? { warning } : {}) };
+    };
+
     if (action === "reset_password") {
       const userId = String(body?.user_id ?? "");
       const password = String(body?.password ?? "");
-      if (!/^[0-9a-f-]{36}$/i.test(userId) || ! /^(?=.*[A-Za-z])(?=.*\d)[\x21-\x7E]{8,16}$/.test(password)) return reply(request, { error: "Password harus 8–16 karakter tanpa spasi" }, 400);
-      const { data: target, error: targetError } = await db.from("maker_profiles").select("role,is_active,auth_user_id").eq("user_id", userId).maybeSingle();
+      if (!/^[0-9a-f-]{36}$/i.test(userId) || !/^(?=.*[A-Za-z])(?=.*\\d)[\\x21-\\x7E]{8,16}$/.test(password)) {
+        return reply(request, { error: "Password harus 8–16 karakter tanpa spasi" }, 400);
+      }
+      const { data: target, error: targetError } = await db.from("maker_profiles")
+        .select("user_id,display_name,role,is_active,auth_user_id").eq("user_id", userId).maybeSingle();
       if (targetError) return reply(request, { error: "Unable to load account" }, 503);
       if (!target || target.role !== "accountant") return reply(request, { error: "Accountant tidak ditemukan" }, 404);
-      const { data: currentCredential, error: currentCredentialError } = await db.from("maker_credentials").select("credential_version").eq("maker_user_id", userId).maybeSingle();
-      if (currentCredentialError || !currentCredential) return reply(request, { error: "Unable to load credential" }, 503);
-      if (target.auth_user_id) {
-        const { error: authPasswordError } = await db.auth.admin.updateUserById(target.auth_user_id, { password });
-        if (authPasswordError) return reply(request, { error: "Password SIM-SPPG tidak dapat diselaraskan" }, 503);
-      }
-      const credentialHash = await hashPassword(password);
-      const { error: credentialError } = await db.from("maker_credentials").update({
-        credential_hash: credentialHash, hash_algorithm: "pbkdf2_sha256",
-        must_change_credential: true, credential_version: currentCredential.credential_version + 1,
-        failed_attempts: 0, locked_until: null, credential_updated_at: new Date().toISOString(),
-      }).eq("maker_user_id", userId);
-      if (credentialError) return reply(request, { error: "Unable to reset credential" }, 503);
-      const { error: revokeError } = await db.from("maker_sessions").update({ revoked_at: new Date().toISOString(), revoke_reason: "credential_reset" }).eq("maker_user_id", userId).is("revoked_at", null);
-      if (revokeError) return reply(request, { error: "Credential reset but session revocation failed; retry revocation" }, 503);
-      return reply(request, { ok: true, must_change_credential: true });
+      const result = await resetAccountantCredential(target, password);
+      if (result.status === "failed") return reply(request, { error: result.error ?? "Reset password gagal" }, 503);
+      return reply(request, { ok: true, must_change_credential: true, auth_linked: true, ...(result.warning ? { warning: result.warning } : {}) });
     }
 
     if (action === "reset_all_accountant_passwords") {
       const password = String(body?.password ?? "");
-      if (!/^(?=.*[A-Za-z])(?=.*\d)[\x21-\x7E]{8,16}$/.test(password)) {
+      if (!/^(?=.*[A-Za-z])(?=.*\\d)[\\x21-\\x7E]{8,16}$/.test(password)) {
         return reply(request, { error: "Password sementara harus 8–16 karakter, minimal huruf dan angka, tanpa spasi" }, 400);
       }
       const { data: targets, error: targetError } = await db.from("maker_profiles")
         .select("user_id,display_name,auth_user_id").eq("role", "accountant").eq("is_active", true).order("display_name");
       if (targetError) return reply(request, { error: "Daftar akun Akuntan tidak dapat dimuat" }, 503);
       const results: Array<{ user_id: string; display_name: string; status: "reset" | "failed"; error?: string; warning?: string }> = [];
-      const now = new Date().toISOString();
       for (const target of targets ?? []) {
-        const { data: credential, error: credentialReadError } = await db.from("maker_credentials")
-          .select("credential_hash,hash_algorithm,credential_type,must_change_credential,credential_version,failed_attempts,locked_until,credential_updated_at")
-          .eq("maker_user_id", target.user_id).maybeSingle();
-        if (credentialReadError || !credential) {
-          results.push({ user_id: target.user_id, display_name: target.display_name, status: "failed", error: "Credential tidak dapat dimuat" });
-          continue;
-        }
-        const nextHash = await hashPassword(password);
-        const nextVersion = Number(credential.credential_version ?? 0) + 1;
-        const { error: credentialUpdateError } = await db.from("maker_credentials").update({
-          credential_hash: nextHash, hash_algorithm: "pbkdf2_sha256", credential_type: "accountant_password",
-          must_change_credential: true, credential_version: nextVersion, failed_attempts: 0, locked_until: null, credential_updated_at: now,
-        }).eq("maker_user_id", target.user_id);
-        if (credentialUpdateError) {
-          results.push({ user_id: target.user_id, display_name: target.display_name, status: "failed", error: "Password Maker gagal diperbarui" });
-          continue;
-        }
-        if (target.auth_user_id) {
-          const { error: authUpdateError } = await db.auth.admin.updateUserById(target.auth_user_id, { password });
-          if (authUpdateError) {
-            const { error: rollbackError } = await db.from("maker_credentials").update({
-              credential_hash: credential.credential_hash, hash_algorithm: credential.hash_algorithm, credential_type: credential.credential_type,
-              must_change_credential: credential.must_change_credential, credential_version: credential.credential_version,
-              failed_attempts: credential.failed_attempts, locked_until: credential.locked_until, credential_updated_at: credential.credential_updated_at,
-            }).eq("maker_user_id", target.user_id);
-            results.push({
-              user_id: target.user_id, display_name: target.display_name, status: "failed",
-              error: rollbackError ? "Sinkronisasi Auth gagal dan pemulihan credential perlu diperiksa Admin" : "Password SIM-SPPG gagal diperbarui; credential lama dipulihkan",
-            });
-            continue;
-          }
-        }
-        const { error: revokeError } = await db.from("maker_sessions").update({ revoked_at: now, revoke_reason: "bulk_credential_reset" })
-          .eq("maker_user_id", target.user_id).is("revoked_at", null);
-        const { data: assignment } = await db.from("maker_assignments").select("kitchen_id").eq("maker_user_id", target.user_id).maybeSingle();
-        let lockError: string | null = null;
-        if (assignment?.kitchen_id) {
-          const { error } = await db.from("maker_kitchen_login_locks").upsert({
-            kitchen_id: assignment.kitchen_id, failed_attempts: 0, locked_at: null, last_failed_at: null, unlocked_at: now, unlocked_by: makerUserId,
-          }, { onConflict: "kitchen_id" });
-          if (error) lockError = "Blokir login dapur gagal dibuka otomatis";
-        }
-        const warning = revokeError ? "Password direset, tetapi sesi Maker lama gagal dicabut" : lockError ?? undefined;
-        results.push({ user_id: target.user_id, display_name: target.display_name, status: "reset", ...(warning ? { warning } : {}) });
+        const result = await resetAccountantCredential(target, password);
+        results.push({ user_id: target.user_id, display_name: target.display_name, ...result });
       }
       const resetCount = results.filter((item) => item.status === "reset").length;
       const failedCount = results.length - resetCount;
-      return reply(request, { ok: failedCount === 0, total: results.length, reset_count: resetCount, failed_count: failedCount, must_change_credential: true, results });
+      const linkedCount = results.filter((item) => item.status === "reset").length;
+      return reply(request, {
+        ok: failedCount === 0,
+        total: results.length,
+        reset_count: resetCount,
+        linked_count: linkedCount,
+        failed_count: failedCount,
+        must_change_credential: true,
+        results,
+      });
     }
 
     if (action === "change_password") {
