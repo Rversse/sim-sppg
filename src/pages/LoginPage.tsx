@@ -9,7 +9,7 @@ import { useToast } from '@/features/ui/toast-context'
 import { loginWithUsername } from '@/features/auth/auth-service'
 
 type LoginUsername = 'admin' | 'operator' | 'koperasi'
-const PIN_LENGTH = 8
+const PASSWORD_PATTERN = /^(?:\d{8}|(?=.*[A-Za-z])(?=.*\d)[\x21-\x7E]{8,16})$/
 
 const accounts: Array<{ username: LoginUsername; label: string }> = [
   { username: 'admin', label: 'Admin' },
@@ -21,17 +21,14 @@ export function LoginPage() {
   const navigate = useNavigate()
   const { user, isLoading } = useAuth()
   const { error: toastError } = useToast()
-  const [selectedUsername, setSelectedUsername] =
-    useState<LoginUsername | null>(null)
-  const [pin, setPin] = useState('')
+  const [selectedUsername, setSelectedUsername] = useState<LoginUsername | null>(null)
+  const [password, setPassword] = useState('')
   const [isLoggingIn, setIsLoggingIn] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
-  const pinInputRef = useRef<HTMLInputElement>(null)
+  const passwordInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    if (selectedUsername && selectedUsername) {
-      pinInputRef.current?.focus()
-    }
+    if (selectedUsername) passwordInputRef.current?.focus()
   }, [selectedUsername])
 
   if (isLoading) {
@@ -52,30 +49,22 @@ export function LoginPage() {
   }
 
   if (user) {
-    return (
-      <Navigate to={user.role === 'viewer' ? '/bank' : user.role === 'koperasi' ? '/real-import' : '/dashboard'} replace />
-    )
+    return <Navigate to={user.role === 'viewer' ? '/bank' : user.role === 'koperasi' ? '/real-import' : '/dashboard'} replace />
   }
 
   async function login(username: LoginUsername, value?: string) {
-    if (isLoggingIn) return
-    if (value?.length !== PIN_LENGTH) return
-
+    if (isLoggingIn || !value || !PASSWORD_PATTERN.test(value)) return
     setErrorMessage('')
     setIsLoggingIn(true)
-
     try {
-      await loginWithUsername(
-        username,
-        value
-      )
+      await loginWithUsername(username, value)
       navigate(username === 'koperasi' ? '/real-import' : '/dashboard', { replace: true })
     } catch (error) {
       console.error('Login failed:', error)
-      const message = 'Username atau PIN salah'
+      const message = 'Username atau password salah'
       setErrorMessage(message)
       toastError('Login gagal', message)
-      setPin('')
+      setPassword('')
     } finally {
       setIsLoggingIn(false)
     }
@@ -84,20 +73,15 @@ export function LoginPage() {
   function handleAccountChange(username: LoginUsername) {
     if (isLoggingIn) return
     setSelectedUsername(username)
-    setPin('')
+    setPassword('')
     setErrorMessage('')
   }
 
-  function handlePinChange(value: string) {
+  function handlePasswordChange(value: string) {
     if (!selectedUsername) return
-
-    const sanitized = value.replace(/\D/g, '').slice(0, PIN_LENGTH)
+    const sanitized = value.replace(/\s/g, '').slice(0, 16)
     setErrorMessage('')
-    setPin(sanitized)
-
-    if (sanitized.length === PIN_LENGTH) {
-      void login(selectedUsername, sanitized)
-    }
+    setPassword(sanitized)
   }
 
   return (
@@ -116,9 +100,7 @@ export function LoginPage() {
             <Button
               key={account.username}
               type="button"
-              variant={
-                selectedUsername === account.username ? 'default' : 'outline'
-              }
+              variant={selectedUsername === account.username ? 'default' : 'outline'}
               disabled={isLoggingIn}
               onClick={() => handleAccountChange(account.username)}
               className="login-account-button"
@@ -129,33 +111,28 @@ export function LoginPage() {
         </div>
 
         {selectedUsername && (
-          <div className="login-pin-field">
-            <label htmlFor="pin">PIN</label>
+          <form className="login-pin-field" onSubmit={(event) => { event.preventDefault(); void login(selectedUsername, password) }}>
+            <label htmlFor="password">Password</label>
             <input
-              ref={pinInputRef}
-              id="pin"
+              ref={passwordInputRef}
+              id="password"
               type="password"
-              inputMode="numeric"
               autoComplete="current-password"
-              maxLength={PIN_LENGTH}
-              value={pin}
+              maxLength={16}
+              value={password}
               disabled={isLoggingIn}
-              onChange={(event) => handlePinChange(event.target.value)}
+              onChange={(event) => handlePasswordChange(event.target.value)}
               className="login-pin-input"
-              aria-describedby="pin-hint"
+              aria-describedby="password-hint"
             />
-            <p id="pin-hint" className="login-pin-hint">
-              Masukkan 8 digit PIN
+            <p id="password-hint" className="login-pin-hint">
+              Password 8–16 karakter, minimal huruf dan angka. PIN lama 8 digit tetap berlaku selama transisi.
             </p>
-          </div>
+            <Button type="submit" disabled={isLoggingIn || !PASSWORD_PATTERN.test(password)} className="w-full">{isLoggingIn ? 'Memproses...' : 'Masuk'}</Button>
+          </form>
         )}
 
-        {errorMessage && (
-          <p role="alert" className="login-error">
-            {errorMessage}
-          </p>
-        )}
-
+        {errorMessage && <p role="alert" className="login-error">{errorMessage}</p>}
       </section>
     </main>
   )
