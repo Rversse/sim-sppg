@@ -1,3 +1,4 @@
+import { CustomSelect } from '@/components/ui/custom-select'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -1559,7 +1560,7 @@ export function BankPage() {
 
                 <label>
                   <span>Nama pengirim</span>
-                  <select
+                  <CustomSelect aria-label="Rekening pengirim"
                     value={transferForm.accountId}
                     disabled={
                       isSavingTransaction || Boolean(editingTransactionId)
@@ -1597,12 +1598,12 @@ export function BankPage() {
                         ))}
                       </optgroup>
                     ) : null}
-                  </select>
+                  </CustomSelect>
                 </label>
 
                 <label>
                   <span>Tujuan transfer</span>
-                  <select
+                  <CustomSelect aria-label="Mode tujuan transfer"
                     value={transferForm.destinationMode}
                     disabled={
                       isSavingTransaction ||
@@ -1623,7 +1624,7 @@ export function BankPage() {
                     <option value="holding">Rekening penampung</option>
                     <option value="priority">Rekening prioritas</option>
                     <option value="free">Transfer biasa</option>
-                  </select>
+                  </CustomSelect>
                 </label>
 
                 <label>
@@ -1647,7 +1648,7 @@ export function BankPage() {
                       ? 'Rekening prioritas'
                       : 'Rekening penampung'}
                   </span>
-                  <select
+                  <CustomSelect aria-label="Rekening penerima"
                     value={transferForm.recipientAccountId}
                     disabled={
                       isSavingTransaction ||
@@ -1672,7 +1673,7 @@ export function BankPage() {
                         {getAccountLabel(account)}
                       </option>
                     ))}
-                  </select>
+                  </CustomSelect>
                 </label>
 
                 <label className="bank-autocomplete">
