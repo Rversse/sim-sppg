@@ -230,7 +230,7 @@ export function AppLayout() {
   const { success, error } = useToast()
   const { pathname, search } = useLocation()
   const searchParams = new URLSearchParams(search)
-  const isAccountantPreview = user?.role === 'admin' && pathname === '/maker-pencairan/preview' && Boolean(searchParams.get('preview_user') && searchParams.get('preview_kitchen'))
+  const isAccountantPreview = user?.role === 'admin' && pathname.startsWith('/maker-pencairan') && Boolean(searchParams.get('preview_user') && searchParams.get('preview_kitchen'))
   const versionStatus = useAppVersionStatus()
   const [collapsedSections, setCollapsedSections] = useState<string[]>([])
   const [menuOpen, setMenuOpen] = useState(false)
@@ -255,7 +255,7 @@ export function AppLayout() {
             .filter((item) => item.makerView && item.makerView !== 'admin')
             .map((item) => ({
               ...item,
-              to: `${item.to}&preview_user=${encodeURIComponent(searchParams.get('preview_user') ?? '')}&preview_kitchen=${encodeURIComponent(searchParams.get('preview_kitchen') ?? '')}&preview_name=${encodeURIComponent(searchParams.get('preview_name') ?? '')}`
+              to: `${item.to}?preview_user=${encodeURIComponent(searchParams.get('preview_user') ?? '')}&preview_kitchen=${encodeURIComponent(searchParams.get('preview_kitchen') ?? '')}&preview_name=${encodeURIComponent(searchParams.get('preview_name') ?? '')}`
             }))
         }))
     : user?.role === 'koperasi'
