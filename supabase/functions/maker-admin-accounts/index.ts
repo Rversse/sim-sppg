@@ -206,11 +206,42 @@ Deno.serve(async (request: Request) => {
       if (credentialCheckError) return reply(request, { error: "Unable to check login identifier" }, 503);
       if (existingCredential) return reply(request, { error: "Email login dapur ini sudah digunakan" }, 409);
 
-      const { data: profile, error: profileError } = await db.from("maker_profiles")
-        .insert({ role: "accountant", display_name: displayName, accountant_name: accountantNameSource === "manual" ? accountantName : null, accountant_name_source: accountantNameSource, is_active: true })
-        .select("user_id,display_name,role,is_active,created_at").single();
-      if (profileError || !profile) return reply(request, { error: "Unable to create account" }, 503);
+      // Provision the shared SIM-SPPG identity first; roll back all created records
+      // if any Maker-side step fails so the account is never left half-created.
+      const { data: authCreated, error: authCreateError } = await db.auth.admin.createUser({
+        email, password, email_confirm: true,
+        user_metadata: { username: email, role: "accountant", created_from: "maker_admin_accounts" },
+      });
+      if (authCreateError || !authCreated.user) {
+        return reply(request, { error: authCreateError?.message?.toLowerCase().includes("already")
+          ? "Identitas login SIM-SPPG sudah digunakan"
+          : "Akun login SIM-SPPG gagal dibuat" }, authCreateError?.message?.toLowerCase().includes("already") ? 409 : 503);
+      }
+      const authUserId = authCreated.user.id;
+      const rollbackAuth = async () => {
+        await db.from("profiles").delete().eq("id", authUserId);
+        await db.auth.admin.deleteUser(authUserId);
+      };
+      const { error: simProfileError } = await db.from("profiles").insert({
+        id: authUserId, username: email, role: "accountant",
+      });
+      if (simProfileError) {
+        await rollbackAuth();
+        return reply(request, { error: "Profil SIM-SPPG gagal dibuat" }, 503);
+      }
 
+      const { data: profile, error: profileError } = await db.from("maker_profiles")
+        .insert({ role: "accountant", display_name: displayName, accountant_name: accountantNameSource === "manual" ? accountantName : null, accountant_name_source: accountantNameSource, is_active: true, auth_user_id: authUserId })
+        .select("user_id,display_name,role,is_active,created_at").single();
+      if (profileError || !profile) {
+        await rollbackAuth();
+        return reply(request, { error: "Unable to create account" }, 503);
+      }
+
+      const rollbackMaker = async () => {
+        await db.from("maker_profiles").delete().eq("user_id", profile.user_id);
+        await rollbackAuth();
+      };
       const credentialHash = await hashPassword(password);
       const { error: credentialError } = await db.from("maker_credentials").insert({
         maker_user_id: profile.user_id,
@@ -221,7 +252,7 @@ Deno.serve(async (request: Request) => {
         must_change_credential: true,
       });
       if (credentialError) {
-        await db.from("maker_profiles").delete().eq("user_id", profile.user_id);
+        await rollbackMaker();
         return reply(request, { error: credentialError.code === "23505" ? "Email login sudah digunakan" : "Unable to save account credential" }, credentialError.code === "23505" ? 409 : 503);
       }
 
@@ -231,7 +262,7 @@ Deno.serve(async (request: Request) => {
         assigned_by: admin.user_id,
       });
       if (assignmentError) {
-        await db.from("maker_profiles").delete().eq("user_id", profile.user_id);
+        await rollbackMaker();
         return reply(request, { error: assignmentError.code === "23505" ? "Dapur sudah memiliki akun Accountant" : "Unable to save kitchen assignment" }, assignmentError.code === "23505" ? 409 : 503);
       }
       return reply(request, {
