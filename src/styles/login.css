@@ -347,14 +347,23 @@ select.login-pin-input::-ms-expand {
 }
 
 .login-password-toggle:hover:not(:disabled),
-.login-password-toggle:focus-visible {
-  background: var(--theme-primary-soft);
-  color: var(--theme-text-primary);
+.login-password-toggle:active:not(:disabled) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--theme-primary);
+  box-shadow: none;
+  filter: none;
+  transform: translateY(-50%);
 }
 
 .login-password-toggle:focus-visible {
-  outline: 2px solid var(--app-accent);
+  border-color: transparent;
+  outline: 1px solid color-mix(in srgb, var(--theme-primary) 58%, transparent);
   outline-offset: 1px;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--theme-primary);
+  box-shadow: none;
 }
 
 .login-password-toggle:disabled {
