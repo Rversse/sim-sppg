@@ -1,3 +1,4 @@
+import { CustomSelect } from '@/components/ui/custom-select'
 import { Fragment, useEffect, useState } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -336,7 +337,7 @@ function ReportDateRange({
   return (
     <div className="reports-period-filter-group">
       <div className="reports-operational-month-field">
-        <select
+        <CustomSelect aria-label="Bulan operasional"
           id="reports-operational-month"
           value={selectedMonth}
           onChange={(event) => {
@@ -355,7 +356,7 @@ function ReportDateRange({
               Bulan {item.month} · {formatDate(item.startDate)} – {formatDate(item.endDate)}
             </option>
           ))}
-        </select>
+        </CustomSelect>
       </div>
       <DateFilter
         startDate={startDate}
@@ -867,10 +868,10 @@ function OpsRealReportView() {
       <div className="reports-filter-panel">
         <ReportDateRange startDate={startDate} endDate={endDate} setStartDate={setStartDate} setEndDate={setEndDate} />
         <div className="reports-kitchen-filter-field">
-          <select aria-label="Filter dapur OPS - Pencairan Real" value={kitchenId} onChange={(event) => setKitchenId(event.target.value)}>
+          <CustomSelect aria-label="Filter dapur OPS - Pencairan Real" value={kitchenId} onChange={(event) => setKitchenId(event.target.value)}>
             <option value="">Semua dapur</option>
             {kitchens.map((kitchen) => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
-          </select>
+          </CustomSelect>
         </div>
         <div className="reports-print-actions">
         <button
