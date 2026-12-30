@@ -104,7 +104,7 @@ export const router = createBrowserRouter(
               children: [{ path: 'salary-calculation', element: pageElement(SalaryCalculationPage) }]
             },
             {
-              element: <RoleRoute permission="maker-import.view" />,
+              element: <RoleRoute permission="maker-pencairan.view" />,
               children: [{ path: 'maker-import', element: pageElement(MakerImportPage) }]
             },
             {
