@@ -389,7 +389,7 @@ export default function HistoryPanel({ token, role, kitchenId, kitchenName, kitc
               <strong className="truncate text-sm font-semibold text-slate-100">{kitchenName}</strong>
             )}
           </div>
-          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
+          <div className="mp-history-date-picker ml-auto flex w-[200px] max-w-full min-w-0 flex-wrap items-center justify-end gap-2">
             {!detail && (
               <div className="min-w-0">
                 <DateRangePicker
