@@ -1914,7 +1914,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
   }
 
   function handleKitchenChange(nextKitchenId: string) {
-    persistWorkspace({ kitchenId, activeTransactionId, effectiveTransactions }, readOnlyPreview)
+    persistWorkspace({ kitchenId, activeTransactionId, transactions: effectiveTransactions }, readOnlyPreview)
     setKitchenId(nextKitchenId)
     setCopyMessage('')
 
@@ -1925,7 +1925,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
     }
 
     const savedKitchen = readWorkspaceFromStorageKey(kitchenWorkspaceStorageKey(nextKitchenId))
-    const savedKitchenTransaction = savedKitchen?.effectiveTransactions.find(
+    const savedKitchenTransaction = savedKitchen?.transactions.find(
       (transaction) => transaction.id === savedKitchen.activeTransactionId
     ) ?? savedKitchen?.transactions[0]
     if (savedKitchen && savedKitchenTransaction && savedKitchen.kitchenId === nextKitchenId) {
