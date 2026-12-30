@@ -52,7 +52,7 @@ export function LoginPage() {
         .from('profiles').select('role').eq('id', session.user.id).single()
       if (profileError || !profile) throw new Error('Profil akun tidak dapat diverifikasi')
       if (profile.role === 'accountant') {
-        const { data, error: invokeError } = await (await import('@/lib/supabase')).supabase.functions.invoke('maker-auth', {
+        const { data, error: invokeError } = await supabase.functions.invoke('maker-auth', {
           body: { action: 'sso_exchange' },
           headers: { Authorization: `Bearer ${session.access_token}` }
         })
