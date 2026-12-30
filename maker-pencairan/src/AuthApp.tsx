@@ -246,9 +246,8 @@ export default function AuthApp({ embedded = false, centralAccessToken }: { embe
         if (embedded && centralAccessToken) {
           const result = await authRequest({ action: 'sso_exchange' }, centralAccessToken)
           if (!result.access_token || !result.user) throw new Error('Sesi SIM-SPPG tidak dapat ditautkan ke Maker.')
-          window.sessionStorage.setItem(SESSION_KEY, result.access_token)
           if (!active) return
-          setAuth({ token: centralAccessToken, managementToken: result.access_token, user: result.user, mustChange: Boolean(result.must_change_credential) })
+          setAuth({ token: centralAccessToken, managementToken: centralAccessToken, user: result.user, mustChange: Boolean(result.must_change_credential) })
           setView('workspace')
           return
         }
