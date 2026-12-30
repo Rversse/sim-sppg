@@ -358,3 +358,19 @@
     grid-auto-columns: minmax(0, 1fr);
   }
 }
+
+
+/* Admin panel tabs reuse the left accent marker from the application sidebar. */
+:root .mp-admin-panel [role='tab'].app-nav-link.is-active {
+  border-left: 3px solid var(--color-accent) !important;
+  padding-left: 10px !important;
+  background: var(--color-button-selected-bg) !important;
+  color: var(--color-text) !important;
+  box-shadow: none !important;
+}
+
+:root .mp-admin-panel [role='tab'].app-nav-link:focus-visible {
+  outline: 2px solid var(--color-focus-ring) !important;
+  outline-offset: 2px !important;
+  border-radius: 8px !important;
+}
