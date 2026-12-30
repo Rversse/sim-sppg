@@ -1,17 +1,51 @@
-# Maker-Pencairan integration
+# Maker-Pencairan native SIM-SPPG module
 
-## Phase 1: embedded build, isolated runtime
+## Frontend architecture
 
-- The Maker-Pencairan frontend is copied under `maker-pencairan/` and built as a second HTML entry point by the SIM-SPPG Vite build.
-- SIM-SPPG Admin navigation now opens the embedded Maker-Pencairan page at `/sim-sppg/maker-pencairan/`.
-- The existing Maker-Pencairan authentication flow, role checks, workspace, history, OPS Real, KPM, and account management are intentionally preserved for this phase.
-- The Maker client continues to use the same Supabase project and its existing `maker-*` Edge Functions.
-- The deployment workflow maps SIM-SPPG's existing publishable key to the legacy Maker client variable `VITE_SUPABASE_ANON_KEY`; no new secret is introduced.
+Maker-Pencairan is a native feature module under `src/features/maker-pencairan/`.
+It is rendered by `src/pages/MakerPencairanPage.tsx` inside the existing SIM-SPPG
+`AppLayout`, router, `AuthProvider`, and Supabase client.
 
-## Database and Edge Functions
+The standalone Maker frontend entrypoint and its `AuthApp` shell are removed.
+The module does not create a separate Maker browser session or a second Supabase
+client. Admin and Akuntan use their existing SIM-SPPG access token for all module
+requests.
 
-The Maker-Pencairan Supabase project reference matches the SIM-SPPG project. Its migrations and Maker Edge Functions are already present in that project. This integration therefore tracks the existing Edge Function source in the SIM-SPPG repository but does not re-apply the historical Maker migrations or deploy Edge Functions as part of the frontend merge.
+The Modul Pencairan sidebar contains the native views:
 
-## Deferred phase
+- Pencairan
+- Operasional Real
+- Riwayat
+- Admin Panel (Admin only)
 
-Unifying the Admin login with SIM-SPPG authentication and migrating Akuntan identities to SIM-SPPG-managed users are deliberately deferred. Do not remove the legacy Maker authentication tables, functions, or sessions until the unified-auth migration is designed, tested, and deployed.
+The active view is selected by the route query parameter, so changing views does
+not mount another application shell or repeat module initialization.
+
+## Preserved Maker capabilities
+
+The native module retains the Maker workspace, transaction entry and validation,
+operational-real workflow, RAB rules, import parser, Admin Panel, history/KPM
+history components, and their existing service calls. The business components
+were moved without rewriting their transaction calculations or data formats.
+
+The module continues to use the existing Supabase project, Maker master-data
+tables, transaction/history tables, and audit/history Edge Functions. This keeps
+existing snapshots and saved history available without copying records into a
+second database.
+
+## Authentication and backend compatibility
+
+- SIM-SPPG owns login, routing, shell, and the current user session.
+- Admin and Akuntan access is checked against the linked Maker profile on the
+  server-side Maker endpoints.
+- Akuntan first-login migration continues to use the selected kitchen and the
+  existing Maker credential verification/lockout behavior.
+- Legacy Maker authentication tables/functions remain temporarily for account
+  migration and compatibility. They are not used to create a second browser
+  session for the native module.
+- The native page checks the existing Maker credential-reset flag and provides
+  the password-change flow within SIM-SPPG.
+
+Do not drop Maker history tables, assignments, credential records, or Edge
+Functions until all legacy account migration and compatibility paths have been
+explicitly retired and verified.
