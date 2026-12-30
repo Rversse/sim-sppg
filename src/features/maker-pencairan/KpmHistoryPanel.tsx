@@ -100,7 +100,7 @@ export default function KpmHistoryPanel({ token, kitchenId, kitchenName, kitchen
   const filled = rows.filter(row => row.savedValue !== '').length
 
   function updateValue(date: string, raw: string) {
-    const value = raw.replace(/[^0-9]/g, '').slice(0, 9)
+    const value = raw.replace(/[^0-9]/g, '').slice(0, 4)
     setRows(current => current.map(row => row.date === date ? { ...row, value } : row))
   }
 
@@ -108,7 +108,7 @@ export default function KpmHistoryPanel({ token, kitchenId, kitchenName, kitchen
     if (readOnlyPreview || !changed.length || saving) return
     const toSave = changed.filter(row => row.value !== '')
     const toClear = changed.filter(row => row.value === '')
-    if (toSave.some(row => !/^[0-9]{1,9}$/.test(row.value))) {
+    if (toSave.some(row => !/^[0-9]{1,4}$/.test(row.value))) {
       setError('Jumlah KPM wajib diisi')
       return
     }
@@ -177,12 +177,12 @@ export default function KpmHistoryPanel({ token, kitchenId, kitchenName, kitchen
         </div>
         {busy ? <SkeletonRows count={5} className="py-2" /> : rows.length ? (
           <div className="space-y-2">
-            {rows.map(row => <div key={row.date} className="grid min-w-0 grid-cols-1 gap-3 rounded-lg border border-slate-800 bg-slate-900/55 p-3 sm:grid-cols-[minmax(150px,1fr)_124px] sm:items-center">
+            {rows.map(row => <div key={row.date} className="grid min-w-0 grid-cols-1 gap-3 rounded-lg border border-slate-800 bg-slate-900/55 p-3 sm:grid-cols-[minmax(150px,1fr)_104px] sm:items-center">
               <div>
                 <p className="text-xs font-semibold text-slate-100">{formatDate(row.date)}</p>
                 <p className="mt-1 text-[10px] text-slate-500">{!row.record ? 'Belum diisi' : row.record.initial_source === 'PENCAIRAN' ? 'Data Awal Pencairan: ' + formatNumber(row.record.initial_value ?? row.record.jumlah_kpm) + (row.record.jumlah_kpm !== (row.record.initial_value ?? row.record.jumlah_kpm) ? ' · Terbaru: ' + formatNumber(row.record.jumlah_kpm) : '') : row.record.latest_source === 'RIWAYAT' ? (row.record.initial_value === null ? 'Input susulan melalui Riwayat' : 'Data Awal: ' + formatNumber(row.record.initial_value) + ' · Terbaru: ' + formatNumber(row.record.jumlah_kpm)) : 'Asal data lama belum terverifikasi'}</p>
               </div>
-              <div className="mp-kpm-value-control flex w-full min-w-0 items-center gap-1.5 sm:w-[124px]">
+              <div className="mp-kpm-value-control flex w-full min-w-0 items-center gap-1.5 sm:w-[104px]">
                 <label className="block min-w-0 flex-1">
                   <span className="sr-only">Jumlah KPM tanggal {formatDate(row.date)}</span>
                   <input type="text" inputMode="numeric" placeholder="KPM" value={row.value === '' ? '' : formatNumber(row.value)} onChange={event => updateValue(row.date, event.target.value)} disabled={saving || readOnlyPreview} className="mp-kpm-value-input h-9 w-full rounded-md border border-slate-700 bg-slate-950 px-2 text-right text-xs font-semibold tabular-nums text-slate-100 outline-none placeholder:font-normal placeholder:text-slate-600 focus:border-sky-600 disabled:opacity-50" />
