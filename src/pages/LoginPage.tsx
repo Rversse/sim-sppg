@@ -99,18 +99,27 @@ export function LoginPage() {
           <div className="login-brand-mark" aria-hidden="true"><img src={appBrandIcon} alt="" /></div>
           <h1>Sistem Informasi SPPG</h1>
         </div>
-        <form className={'login-pin-field' + (role === 'accountant' ? ' login-pin-field--accountant' : '')} onSubmit={(event) => void login(event)}>
-          <div className={'login-fields-grid' + (role === 'accountant' ? ' login-fields-grid--accountant' : '')}>
-            <div className="login-field-item">
-              <label htmlFor="login-role">User</label>
-              <select id="login-role" value={role} disabled={isLoggingIn} onChange={(event) => changeRole(event.target.value as LoginRole | '')} className="login-pin-input">
-                <option value="" hidden disabled>Pilih User</option>
-                <option value="admin">Admin</option>
-                <option value="accountant">Akuntan</option>
-                <option value="koperasi">Koperasi</option>
-                <option value="operator">Operator</option>
-              </select>
-            </div>
+        <div className="login-account-grid" role="group" aria-label="Pilih User">
+          {([
+            ['admin', 'Admin'],
+            ['accountant', 'Akuntan'],
+            ['koperasi', 'Koperasi'],
+            ['operator', 'Operator'],
+          ] as const).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              className="login-account-button"
+              aria-pressed={role === value}
+              disabled={isLoggingIn}
+              onClick={() => changeRole(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {role && <form className="login-pin-field" onSubmit={(event) => void login(event)}>
+          <div className={'login-fields-grid' + (role === 'accountant' ? ' login-fields-grid--accountant' : ' login-fields-grid--single')}>
             {role === 'accountant' && <div className="login-field-item">
               <label htmlFor="login-kitchen">Dapur</label>
               <select id="login-kitchen" value={kitchenId} disabled={loadingKitchens || isLoggingIn || !kitchens.length} onChange={(event) => { setKitchenId(event.target.value); setErrorMessage('') }} className="login-pin-input">
@@ -122,7 +131,7 @@ export function LoginPage() {
             <div className="login-field-item login-password-field">
               <label htmlFor="password">Password</label>
               <div className="login-password-control">
-                <input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" maxLength={16} placeholder="8–16 karakter" value={password} disabled={isLoggingIn} onChange={(event) => { setPassword(event.target.value.replace(/\s/g, '').slice(0, 16)); setErrorMessage('') }} className="login-pin-input" />
+                <input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" maxLength={16} placeholder="8–16 karakter" value={password} disabled={isLoggingIn} onChange={(event) => { setPassword(event.target.value.replace(/\\s/g, '').slice(0, 16)); setErrorMessage('') }} className="login-pin-input" />
                 <button
                   type="button"
                   className="login-password-toggle"
@@ -136,8 +145,8 @@ export function LoginPage() {
               </div>
             </div>
           </div>
-          <Button type="submit" disabled={isLoggingIn || !role || !password.length || (role === 'accountant' && (!kitchenId || loadingKitchens))} className="login-submit-button w-full">{isLoggingIn ? 'Memproses...' : 'Masuk'}</Button>
-        </form>
+          <Button type="submit" disabled={isLoggingIn || !password.length || (role === 'accountant' && (!kitchenId || loadingKitchens))} className="login-submit-button w-full">{isLoggingIn ? 'Memproses...' : 'Masuk'}</Button>
+        </form>}
         {errorMessage && <p role="alert" className="login-error">{errorMessage}</p>}
       </section>
     </main>
