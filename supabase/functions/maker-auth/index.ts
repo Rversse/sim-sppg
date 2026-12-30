@@ -143,22 +143,11 @@ Deno.serve(async (request: Request) => {
         if (!kitchen) return json(request, { error: "Dapur Akuntan tidak aktif" }, 403);
       }
 
-      const rawToken = new Uint8Array(32);
-      crypto.getRandomValues(rawToken);
-      const sessionToken = b64url(rawToken);
-      const tokenHash = await sha256(sessionToken);
-      const expiresAt = new Date(Date.now() + SESSION_HOURS * 60 * 60 * 1000).toISOString();
-      const { error: insertError } = await db.from("maker_sessions").insert({
-        maker_user_id: makerProfile.user_id,
-        token_hash: tokenHash,
-        expires_at: expiresAt,
-      });
-      if (insertError) return json(request, { error: "Tidak dapat membuat sesi Maker" }, 500);
       return json(request, {
         ok: true,
-        access_token: sessionToken,
+        access_token: simAccessToken,
         token_type: "Bearer",
-        expires_at: expiresAt,
+        expires_at: authData.user?.last_sign_in_at ?? null,
         must_change_credential: false,
         user: { id: makerProfile.user_id, role: makerProfile.role, display_name: makerProfile.display_name || (makerProfile.role === "admin" ? "Admin" : "Akuntan") },
       });
@@ -396,12 +385,61 @@ Deno.serve(async (request: Request) => {
     }
 
     const sessionToken = getBearer(request);
-    if (!sessionToken || sessionToken.length < 40 || sessionToken.length > 128) {
+    if (!sessionToken || sessionToken.length < 40 || sessionToken.length > 4096) {
       return json(request, { error: "Sesi tidak valid" }, 401);
     }
-    const tokenHash = await sha256(sessionToken);
 
     if (action === "change_password") {
+      const { data: centralAuth, error: centralAuthError } = await db.auth.getUser(sessionToken);
+      if (!centralAuthError && centralAuth.user) {
+        const { data: centralProfile, error: centralProfileError } = await db.from("profiles")
+          .select("role").eq("id", centralAuth.user.id).maybeSingle();
+        if (centralProfileError) return json(request, { error: "Profil SIM-SPPG tidak dapat diverifikasi" }, 503);
+        const { data: linkedProfile, error: linkedProfileError } = await db.from("maker_profiles")
+          .select("user_id,role,is_active,auth_user_id").eq("auth_user_id", centralAuth.user.id).maybeSingle();
+        if (linkedProfileError) return json(request, { error: "Profil Maker tidak dapat diverifikasi" }, 503);
+        if (!linkedProfile?.is_active || !centralProfile ||
+            centralProfile.role !== linkedProfile.role ||
+            !["admin", "accountant"].includes(linkedProfile.role)) {
+          return json(request, { error: "Akun tidak memiliki akses Maker aktif" }, 403);
+        }
+        const newPassword = String(body?.new_password ?? "");
+        const confirmPassword = String(body?.confirm_password ?? "");
+        if (newPassword !== confirmPassword) return json(request, { error: "Konfirmasi password baru tidak sama" }, 400);
+        if (!/^(?=.*[A-Za-z])(?=.*\\d)[\\x21-\\x7E]{8,16}$/.test(newPassword)) {
+          return json(request, { error: "Password harus 8–16 karakter tanpa spasi" }, 400);
+        }
+        const { data: credential, error: credentialError } = await db.from("maker_credentials")
+          .select("credential_hash,must_change_credential,credential_version")
+          .eq("maker_user_id", linkedProfile.user_id).maybeSingle();
+        if (credentialError || !credential) return json(request, { error: "Credential service unavailable" }, 503);
+        const oldPassword = String(body?.old_password ?? "");
+        if (!credential.must_change_credential && !(await verifyPassword(oldPassword, credential.credential_hash))) {
+          return json(request, { error: "Password lama tidak sesuai" }, 401);
+        }
+        if (credential.must_change_credential && await verifyPassword(newPassword, credential.credential_hash)) {
+          return json(request, { error: "Password baru harus berbeda dari password reset sementara" }, 400);
+        }
+        const { error: authPasswordError } = await db.auth.admin.updateUserById(centralAuth.user.id, { password: newPassword });
+        if (authPasswordError) return json(request, { error: "Password SIM-SPPG tidak dapat diselaraskan" }, 503);
+        const { error: updateError } = await db.from("maker_credentials").update({
+          credential_hash: await hashPassword(newPassword),
+          credential_type: linkedProfile.role === "admin" ? "admin_password" : "accountant_password",
+          hash_algorithm: "pbkdf2_sha256",
+          must_change_credential: false,
+          credential_version: credential.credential_version + 1,
+          failed_attempts: 0,
+          locked_until: null,
+          credential_updated_at: new Date().toISOString(),
+        }).eq("maker_user_id", linkedProfile.user_id);
+        if (updateError) return json(request, { error: "Password SIM-SPPG tersimpan tetapi sinkronisasi Maker gagal. Hubungi Admin." }, 503);
+        await db.from("maker_sessions").update({
+          revoked_at: new Date().toISOString(), revoke_reason: "password_changed",
+        }).eq("maker_user_id", linkedProfile.user_id).is("revoked_at", null);
+        return json(request, { ok: true, must_change_credential: false });
+      }
+      if (sessionToken.length > 128) return json(request, { error: "Sesi tidak valid atau kedaluwarsa" }, 401);
+      const tokenHash = await sha256(sessionToken);
       const newPassword = String(body?.new_password ?? "");
       const confirmPassword = String(body?.confirm_password ?? "");
       const oldPassword = String(body?.old_password ?? "");
@@ -519,6 +557,10 @@ Deno.serve(async (request: Request) => {
     }
 
     if (action === "logout") {
+      const { data: centralAuth } = await db.auth.getUser(sessionToken);
+      if (centralAuth.user) return json(request, { ok: true, central_session: true });
+      if (sessionToken.length > 128) return json(request, { error: "Sesi tidak valid" }, 401);
+      const tokenHash = await sha256(sessionToken);
       const { error: revokeError } = await db.from("maker_sessions")
         .update({ revoked_at: new Date().toISOString(), revoke_reason: "user_logout" })
         .eq("token_hash", tokenHash)
