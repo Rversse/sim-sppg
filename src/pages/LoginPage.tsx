@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import appBrandIcon from '../../fav.svg'
 import { Navigate, useNavigate } from 'react-router-dom'
 
@@ -7,29 +7,18 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/features/auth/use-auth'
 import { useToast } from '@/features/ui/toast-context'
 import { loginWithUsername } from '@/features/auth/auth-service'
+import { supabase } from '@/lib/supabase'
 
-type LoginUsername = 'admin' | 'operator' | 'koperasi'
-const PASSWORD_PATTERN = /^(?:\d{8}|(?=.*[A-Za-z])(?=.*\d)[\x21-\x7E]{8,16})$/
-
-const accounts: Array<{ username: LoginUsername; label: string }> = [
-  { username: 'admin', label: 'Admin' },
-  { username: 'koperasi', label: 'Koperasi' },
-  { username: 'operator', label: 'Operator' }
-]
+const PASSWORD_PATTERN = /^(?:\\d{8}|(?=.*[A-Za-z])(?=.*\\d)[\\x21-\\x7E]{8,16})$/
 
 export function LoginPage() {
   const navigate = useNavigate()
   const { user, isLoading } = useAuth()
   const { error: toastError } = useToast()
-  const [selectedUsername, setSelectedUsername] = useState<LoginUsername | null>(null)
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [isLoggingIn, setIsLoggingIn] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
-  const passwordInputRef = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    if (selectedUsername) passwordInputRef.current?.focus()
-  }, [selectedUsername])
 
   if (isLoading) {
     return (
@@ -39,7 +28,6 @@ export function LoginPage() {
             <Skeleton className="login-skeleton-mark" />
             <Skeleton className="login-skeleton-title" />
             <Skeleton className="login-skeleton-subtitle" />
-            <div className="login-skeleton-buttons">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} />)}</div>
             <Skeleton className="login-skeleton-input" />
             <Skeleton className="login-skeleton-submit" />
           </div>
@@ -49,19 +37,34 @@ export function LoginPage() {
   }
 
   if (user) {
-    return <Navigate to={user.role === 'viewer' ? '/bank' : user.role === 'koperasi' ? '/real-import' : '/dashboard'} replace />
+    return <Navigate to={user.role === 'accountant' ? '/maker-pencairan' : user.role === 'viewer' ? '/bank' : user.role === 'koperasi' ? '/real-import' : '/dashboard'} replace />
   }
 
-  async function login(username: LoginUsername, value?: string) {
-    if (isLoggingIn || !value || !PASSWORD_PATTERN.test(value)) return
+  async function login(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const cleanUsername = username.trim().toLowerCase()
+    if (isLoggingIn || !cleanUsername || !PASSWORD_PATTERN.test(password)) return
     setErrorMessage('')
     setIsLoggingIn(true)
     try {
-      await loginWithUsername(username, value)
-      navigate(username === 'koperasi' ? '/real-import' : '/dashboard', { replace: true })
+      const session = await loginWithUsername(cleanUsername, password)
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles').select('role').eq('id', session.user.id).single()
+      if (profileError || !profile) throw new Error('Profil akun tidak dapat diverifikasi')
+      if (profile.role === 'accountant') {
+        const { data, error: invokeError } = await (await import('@/lib/supabase')).supabase.functions.invoke('maker-auth', {
+          body: { action: 'sso_exchange' },
+          headers: { Authorization: `Bearer ${session.access_token}` }
+        })
+        if (invokeError || data?.error || !data?.access_token) throw new Error(data?.error ?? invokeError?.message ?? 'Gagal membuka Maker-Pencairan')
+        window.sessionStorage.setItem('maker-session-token', data.access_token)
+        navigate('/maker-pencairan', { replace: true })
+      } else {
+        navigate(profile.role === 'koperasi' ? '/real-import' : profile.role === 'viewer' ? '/bank' : '/dashboard', { replace: true })
+      }
     } catch (error) {
       console.error('Login failed:', error)
-      const message = 'Username atau password salah'
+      const message = error instanceof Error && error.message !== 'Username atau password salah' ? error.message : 'Username atau password salah'
       setErrorMessage(message)
       toastError('Login gagal', message)
       setPassword('')
@@ -70,68 +73,22 @@ export function LoginPage() {
     }
   }
 
-  function handleAccountChange(username: LoginUsername) {
-    if (isLoggingIn) return
-    setSelectedUsername(username)
-    setPassword('')
-    setErrorMessage('')
-  }
-
-  function handlePasswordChange(value: string) {
-    if (!selectedUsername) return
-    const sanitized = value.replace(/\s/g, '').slice(0, 16)
-    setErrorMessage('')
-    setPassword(sanitized)
-  }
-
   return (
     <main className="login-page">
       <section className="login-card">
         <div className="login-header">
-          <div className="login-brand-mark" aria-hidden="true">
-            <img src={appBrandIcon} alt="" />
-          </div>
+          <div className="login-brand-mark" aria-hidden="true"><img src={appBrandIcon} alt="" /></div>
           <h1>Sistem Informasi SPPG</h1>
-          <p>Pilih akun untuk masuk</p>
+          <p>Masuk menggunakan username dan password</p>
         </div>
-
-        <div className="login-account-grid" aria-label="Pilihan akun">
-          {accounts.map((account) => (
-            <Button
-              key={account.username}
-              type="button"
-              variant={selectedUsername === account.username ? 'default' : 'outline'}
-              disabled={isLoggingIn}
-              onClick={() => handleAccountChange(account.username)}
-              className="login-account-button"
-            >
-              {account.label}
-            </Button>
-          ))}
-        </div>
-
-        {selectedUsername && (
-          <form className="login-pin-field" onSubmit={(event) => { event.preventDefault(); void login(selectedUsername, password) }}>
-            <label htmlFor="password">Password</label>
-            <input
-              ref={passwordInputRef}
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              maxLength={16}
-              value={password}
-              disabled={isLoggingIn}
-              onChange={(event) => handlePasswordChange(event.target.value)}
-              className="login-pin-input"
-              aria-describedby="password-hint"
-            />
-            <p id="password-hint" className="login-pin-hint">
-              Password 8–16 karakter, minimal huruf dan angka. PIN lama 8 digit tetap berlaku selama transisi.
-            </p>
-            <Button type="submit" disabled={isLoggingIn || !PASSWORD_PATTERN.test(password)} className="w-full">{isLoggingIn ? 'Memproses...' : 'Masuk'}</Button>
-          </form>
-        )}
-
+        <form className="login-pin-field" onSubmit={(event) => void login(event)}>
+          <label htmlFor="username">Username</label>
+          <input id="username" type="text" autoComplete="username" maxLength={120} value={username} disabled={isLoggingIn} onChange={(event) => { setUsername(event.target.value); setErrorMessage('') }} className="login-pin-input" />
+          <label htmlFor="password">Password</label>
+          <input id="password" type="password" autoComplete="current-password" maxLength={16} value={password} disabled={isLoggingIn} onChange={(event) => { setPassword(event.target.value.replace(/\\s/g, '').slice(0, 16)); setErrorMessage('') }} className="login-pin-input" />
+          <p className="login-pin-hint">Password 8–16 karakter, minimal huruf dan angka. PIN lama 8 digit tetap berlaku selama transisi.</p>
+          <Button type="submit" disabled={isLoggingIn || !username.trim() || !PASSWORD_PATTERN.test(password)} className="w-full">{isLoggingIn ? 'Memproses...' : 'Masuk'}</Button>
+        </form>
         {errorMessage && <p role="alert" className="login-error">{errorMessage}</p>}
       </section>
     </main>
