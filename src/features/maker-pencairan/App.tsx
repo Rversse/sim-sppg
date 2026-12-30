@@ -3175,9 +3175,9 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
       <main className="mp-maker-workspace min-h-screen bg-slate-950 p-3 text-white sm:p-5">
         <div className="mx-auto w-full max-w-[820px] space-y-3">
           <div role="tablist" aria-label="Jenis riwayat" className="mp-history-section-tabs mx-auto flex w-fit max-w-full flex-wrap justify-center gap-1 rounded-lg border border-slate-800 bg-slate-900/60 p-1">
-            <button type="button" role="tab" aria-selected={historySection === 'pencairan'} onClick={() => setHistorySection('pencairan')} className="mp-history-section-tab rounded-md border px-3 py-2 text-xs font-semibold transition" data-active={historySection === 'pencairan'}>Riwayat Pencairan</button>
-            <button type="button" role="tab" aria-selected={historySection === 'ops-real'} onClick={() => setHistorySection('ops-real')} className="mp-history-section-tab rounded-md border px-3 py-2 text-xs font-semibold transition" data-active={historySection === 'ops-real'}>Riwayat Ops Real</button>
-            <button type="button" role="tab" aria-selected={historySection === 'kpm'} onClick={() => setHistorySection('kpm')} className="mp-history-section-tab rounded-md border px-3 py-2 text-xs font-semibold transition" data-active={historySection === 'kpm'}>Riwayat KPM</button>
+            <button type="button" role="tab" aria-selected={historySection === 'pencairan'} onClick={() => setHistorySection('pencairan')} className={`app-nav-link mp-history-section-tab rounded-md border px-3 py-2 text-xs font-semibold transition ${historySection === 'pencairan' ? 'is-active' : ''}`}>Riwayat Pencairan</button>
+            <button type="button" role="tab" aria-selected={historySection === 'ops-real'} onClick={() => setHistorySection('ops-real')} className={`app-nav-link mp-history-section-tab rounded-md border px-3 py-2 text-xs font-semibold transition ${historySection === 'ops-real' ? 'is-active' : ''}`}>Riwayat Ops Real</button>
+            <button type="button" role="tab" aria-selected={historySection === 'kpm'} onClick={() => setHistorySection('kpm')} className={`app-nav-link mp-history-section-tab rounded-md border px-3 py-2 text-xs font-semibold transition ${historySection === 'kpm' ? 'is-active' : ''}`}>Riwayat KPM</button>
           </div>
           <Suspense fallback={<div role="status" className="px-4 py-6 text-center text-xs text-slate-400">Memuat riwayat...</div>}>
           {historySection === 'pencairan' ? (
