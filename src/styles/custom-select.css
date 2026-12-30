@@ -1,5 +1,6 @@
 /* SIM-SPPG shared custom select — dark theme, accessible Base UI primitives. */
 .custom-select__trigger {
+  position: relative;
   display: inline-flex;
   width: 100%;
   min-width: 0;
@@ -67,8 +68,9 @@
 
 .custom-select__positioner {
   z-index: 10000;
-  min-width: max(var(--anchor-width), 190px);
-  max-width: min( min(var(--available-width), 420px), calc(100vw - 24px) );
+  width: var(--anchor-width, auto);
+  min-width: max(var(--anchor-width, 190px), 190px);
+  max-width: min(420px, calc(100vw - 24px));
   outline: none;
 }
 
