@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Navigate, useSearchParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import MakerWorkspace from '@/features/maker-pencairan/App'
 import { useAuth } from '@/features/auth/use-auth'
 import { supabase } from '@/lib/supabase'
@@ -80,20 +80,49 @@ function MakerCredentialChange({ token, onComplete }: { token: string; onComplet
 
 export function MakerPencairanPage() {
   const { user, session } = useAuth()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const [credentialStatus, setCredentialStatus] = useState<'checking' | 'ready' | 'change-required' | 'error'>('checking')
   const [credentialError, setCredentialError] = useState('')
   const [retryStatusCheck, setRetryStatusCheck] = useState(0)
-  const requestedView = searchParams.get('view')
-  const view: MakerView = requestedView === 'ops-real' || requestedView === 'history' || requestedView === 'admin'
-    ? requestedView
-    : 'workspace'
+  const normalizedPath = location.pathname.replace(/\\/+$/, '') || '/maker-pencairan'
+  const legacyRequestedView = searchParams.get('view')
+  const legacyViewPaths: Record<string, string> = {
+    workspace: '/maker-pencairan',
+    'ops-real': '/maker-pencairan/ops-real',
+    history: '/maker-pencairan/riwayat',
+    admin: '/maker-pencairan/admin'
+  }
+  const view: MakerView = normalizedPath === '/maker-pencairan/admin'
+    ? 'admin'
+    : normalizedPath === '/maker-pencairan/ops-real'
+      ? 'ops-real'
+      : normalizedPath === '/maker-pencairan/riwayat'
+        ? 'history'
+        : 'workspace'
   const isAdmin = user?.role === 'admin'
   const token = session?.access_token
   const previewUserId = searchParams.get('preview_user')
   const previewKitchenId = searchParams.get('preview_kitchen')
   const previewName = searchParams.get('preview_name') ?? 'Akuntan'
-  const isAccountantPreview = Boolean(isAdmin && previewUserId && previewKitchenId)
+  const isAccountantPreview = Boolean(isAdmin && normalizedPath === '/maker-pencairan/preview' && previewUserId && previewKitchenId)
+
+  useEffect(() => {
+    if (normalizedPath !== '/maker-pencairan' || !legacyRequestedView) return
+    const nextParams = new URLSearchParams(searchParams)
+    nextParams.delete('view')
+    const hasPreview = nextParams.has('preview_user') && nextParams.has('preview_kitchen')
+    const targetPath = hasPreview ? '/maker-pencairan/preview' : legacyViewPaths[legacyRequestedView] ?? '/maker-pencairan'
+    const query = nextParams.toString()
+    navigate({ pathname: targetPath, search: query ? `?${query}` : '' }, { replace: true })
+  }, [normalizedPath, legacyRequestedView, searchParams, navigate])
+
+  useEffect(() => {
+    if (normalizedPath === '/maker-pencairan/preview' && (!previewUserId || !previewKitchenId)) {
+      navigate('/maker-pencairan/admin', { replace: true })
+    }
+  }, [normalizedPath, previewUserId, previewKitchenId, navigate])
 
   useEffect(() => {
     if (!token || (user?.role !== 'admin' && user?.role !== 'accountant')) return
@@ -143,18 +172,15 @@ export function MakerPencairanPage() {
   }
 
   if (view === 'admin') {
-    if (!isAdmin) return <Navigate to="/maker-pencairan?view=workspace" replace />
+    if (!isAdmin) return <Navigate to="/maker-pencairan" replace />
     return (
       <div className="mp-native-module mp-command-page-container mp-command-admin">
         <Suspense fallback={<div className="app-page-loading" role="status" aria-label="Memuat panel admin" />}>
           <AdminPanel
             token={token}
-            onPreviewAccount={(account) => setSearchParams({
-              view: 'workspace',
-              preview_user: account.user_id,
-              preview_kitchen: account.kitchen.id,
-              preview_name: `${account.display_name} · ${account.kitchen.name}`
-            })}
+            onPreviewAccount={(account) => navigate(
+              `/maker-pencairan/preview?preview_user=${encodeURIComponent(account.user_id)}&preview_kitchen=${encodeURIComponent(account.kitchen.id)}&preview_name=${encodeURIComponent(`${account.display_name} · ${account.kitchen.name}`)}`
+            )}
           />
         </Suspense>
       </div>
@@ -169,7 +195,7 @@ export function MakerPencairanPage() {
             <strong className="block">MODE PRATINJAU AKUNTAN — BACA SAJA</strong>
             <span className="text-xs text-amber-200/80">{previewName}</span>
           </div>
-          <button type="button" onClick={() => setSearchParams({ view: 'admin' })} className="rounded-lg border border-amber-600/60 px-3 py-2 text-xs font-semibold">Keluar dari Pratinjau</button>
+          <button type="button" onClick={() => navigate('/maker-pencairan/admin')} className="rounded-lg border border-amber-600/60 px-3 py-2 text-xs font-semibold">Keluar dari Pratinjau</button>
         </div>
       )}
       <div inert={isAccountantPreview || undefined} aria-label={isAccountantPreview ? 'Pratinjau Akuntan baca saja' : undefined}>
@@ -180,11 +206,12 @@ export function MakerPencairanPage() {
           token={token}
           role={isAdmin && !isAccountantPreview ? 'admin' : 'accountant'}
           page={view}
-          onNavigate={(nextView) => setSearchParams((current) => {
-            const next = new URLSearchParams(current)
-            next.set('view', nextView)
-            return next
-          })}
+          onNavigate={(nextView) => navigate({
+            workspace: '/maker-pencairan',
+            'ops-real': '/maker-pencairan/ops-real',
+            history: '/maker-pencairan/riwayat',
+            admin: '/maker-pencairan/admin'
+          }[nextView])}
         />
       </div>
       {isAccountantPreview && <p className="mt-3 text-center text-xs text-amber-300">Pratinjau tidak mengubah transaksi, riwayat, maupun data dapur.</p>}
