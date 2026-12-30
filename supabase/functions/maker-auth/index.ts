@@ -118,14 +118,30 @@ Deno.serve(async (request: Request) => {
       const { data: simProfile, error: simProfileError } = await db.from("profiles")
         .select("role").eq("id", authData.user.id).maybeSingle();
       if (simProfileError) return json(request, { error: "Profil SIM-SPPG tidak dapat diverifikasi" }, 503);
-      if (simProfile?.role !== "admin") {
-        return json(request, { error: "Hanya Admin SIM-SPPG yang dapat membuka Maker-Pencairan" }, 403);
+      if (simProfile?.role !== "admin" && simProfile?.role !== "accountant") {
+        return json(request, { error: "Akun ini tidak memiliki akses Maker-Pencairan" }, 403);
       }
-      const { data: makerAdmin, error: makerAdminError } = await db.from("maker_profiles")
-        .select("user_id,role,display_name,is_active")
-        .eq("role", "admin").eq("is_active", true).maybeSingle();
-      if (makerAdminError) return json(request, { error: "Akun Admin Maker tidak dapat diverifikasi" }, 503);
-      if (!makerAdmin) return json(request, { error: "Akun Admin Maker aktif tidak ditemukan" }, 403);
+      const { data: makerProfile, error: makerProfileError } = await db.from("maker_profiles")
+        .select("user_id,role,display_name,is_active,accountant_name,accountant_name_source")
+        .eq("auth_user_id", authData.user.id).maybeSingle();
+      if (makerProfileError) return json(request, { error: "Identitas Maker tidak dapat diverifikasi" }, 503);
+      if (!makerProfile || !makerProfile.is_active) {
+        return json(request, { error: "Akun Maker tidak terhubung atau tidak aktif" }, 403);
+      }
+      if ((simProfile.role === "admin" && makerProfile.role !== "admin") ||
+          (simProfile.role === "accountant" && makerProfile.role !== "accountant")) {
+        return json(request, { error: "Role SIM-SPPG tidak sesuai dengan profil Maker" }, 403);
+      }
+      if (makerProfile.role === "accountant") {
+        const { data: assignment, error: assignmentError } = await db.from("maker_assignments")
+          .select("kitchen_id").eq("maker_user_id", makerProfile.user_id).maybeSingle();
+        if (assignmentError) return json(request, { error: "Assignment dapur tidak dapat diverifikasi" }, 503);
+        if (!assignment) return json(request, { error: "Akuntan belum memiliki penugasan dapur aktif" }, 403);
+        const { data: kitchen, error: kitchenError } = await db.from("kitchens")
+          .select("id").eq("id", assignment.kitchen_id).eq("is_active", true).maybeSingle();
+        if (kitchenError) return json(request, { error: "Data dapur tidak dapat diverifikasi" }, 503);
+        if (!kitchen) return json(request, { error: "Dapur Akuntan tidak aktif" }, 403);
+      }
 
       const rawToken = new Uint8Array(32);
       crypto.getRandomValues(rawToken);
@@ -133,7 +149,7 @@ Deno.serve(async (request: Request) => {
       const tokenHash = await sha256(sessionToken);
       const expiresAt = new Date(Date.now() + SESSION_HOURS * 60 * 60 * 1000).toISOString();
       const { error: insertError } = await db.from("maker_sessions").insert({
-        maker_user_id: makerAdmin.user_id,
+        maker_user_id: makerProfile.user_id,
         token_hash: tokenHash,
         expires_at: expiresAt,
       });
@@ -144,7 +160,7 @@ Deno.serve(async (request: Request) => {
         token_type: "Bearer",
         expires_at: expiresAt,
         must_change_credential: false,
-        user: { id: makerAdmin.user_id, role: "admin", display_name: makerAdmin.display_name || "Admin" },
+        user: { id: makerProfile.user_id, role: makerProfile.role, display_name: makerProfile.display_name || (makerProfile.role === "admin" ? "Admin" : "Akuntan") },
       });
     }
 
