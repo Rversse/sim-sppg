@@ -196,17 +196,7 @@ Deno.serve(async (request: Request) => {
       let hasActiveKitchen = true;
 
       if (role === "admin") {
-        const { data, error } = await db.from("maker_credentials")
-          .select("maker_user_id,credential_type,credential_hash,hash_algorithm,must_change_credential,failed_attempts,locked_until")
-          .eq("login_identifier", "admin@internal.com").maybeSingle();
-        if (error) return json(request, { error: "Authentication temporarily unavailable" }, 503);
-        credential = data;
-        if (credential?.locked_until && new Date(credential.locked_until).getTime() > Date.now()) {
-          return json(request, {
-            error: "Login Admin dikunci sementara setelah beberapa percobaan gagal. Coba lagi setelah 15 menit.",
-            code: "ADMIN_LOGIN_LOCKED",
-          }, 423);
-        }
+        return json(request, { error: "Admin wajib masuk melalui akun SIM-SPPG." }, 403);
       } else if (role === "accountant") {
         const selectedKitchenId = String(body?.kitchen_id ?? "");
         if (!/^[0-9a-f-]{36}$/i.test(selectedKitchenId)) return json(request, { error: "Pilih dapur terlebih dahulu" }, 400);
