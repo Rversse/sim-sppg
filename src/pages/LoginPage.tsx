@@ -82,7 +82,6 @@ export function LoginPage() {
     const sanitized = value.replace(/\s/g, '').slice(0, 16)
     setErrorMessage('')
     setPassword(sanitized)
-    if (PASSWORD_PATTERN.test(sanitized)) void login(selectedUsername, sanitized)
   }
 
   return (
@@ -112,7 +111,7 @@ export function LoginPage() {
         </div>
 
         {selectedUsername && (
-          <div className="login-pin-field">
+          <form className="login-pin-field" onSubmit={(event) => { event.preventDefault(); void login(selectedUsername, password) }}>
             <label htmlFor="password">Password</label>
             <input
               ref={passwordInputRef}
@@ -129,7 +128,8 @@ export function LoginPage() {
             <p id="password-hint" className="login-pin-hint">
               Password 8–16 karakter, minimal huruf dan angka. PIN lama 8 digit tetap berlaku selama transisi.
             </p>
-          </div>
+            <Button type="submit" disabled={isLoggingIn || !PASSWORD_PATTERN.test(password)} className="w-full">{isLoggingIn ? 'Memproses...' : 'Masuk'}</Button>
+          </form>
         )}
 
         {errorMessage && <p role="alert" className="login-error">{errorMessage}</p>}
