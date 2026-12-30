@@ -22,6 +22,7 @@ const {
   ReportsPage,
   SalaryCalculationPage,
   MakerImportPage,
+  MakerPencairanPage,
   RealImportPage,
   KpmReportPage,
   DefaultRoute
@@ -105,6 +106,10 @@ export const router = createBrowserRouter(
             {
               element: <RoleRoute permission="maker-import.view" />,
               children: [{ path: 'maker-import', element: pageElement(MakerImportPage) }]
+            },
+            {
+              element: <RoleRoute permission="maker-import.view" />,
+              children: [{ path: 'maker-pencairan', element: pageElement(MakerPencairanPage) }]
             },
             {
               element: <RoleRoute permission="real-import.view" />,
