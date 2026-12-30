@@ -560,28 +560,6 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
                               {!account.login_lock?.locked_at && Boolean(account.login_lock?.failed_attempts) && <span className="rounded-full border border-amber-700/60 bg-amber-950/30 px-2.5 py-1 text-[10px] text-amber-200">Percobaan gagal · {account.login_lock?.failed_attempts}/5</span>}
                             </div>
                           </div>
-                          <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(180px,0.8fr)_minmax(220px,1fr)_auto] sm:items-end">
-                            <label className="block text-xs font-medium text-slate-300">Sumber Nama Akuntan
-                              <select value={accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg'} onChange={(e) => setAccountantNameSourceEdits(current => ({ ...current, [account.user_id]: e.target.value as 'sim_sppg' | 'manual' }))} className="mt-1.5 h-10 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 text-xs text-white">
-                                <option value="sim_sppg">Data Rekening SIM-SPPG</option>
-                                <option value="manual">Manual</option>
-                              </select>
-                            </label>
-                            {(accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg') === 'manual' ? (
-                              <label className="block text-xs font-medium text-slate-300">Nama Akuntan
-                                <input type="text" maxLength={80} value={accountantNameEdits[account.user_id] ?? ''} onChange={(e) => setAccountantNameEdits(current => ({ ...current, [account.user_id]: e.target.value.slice(0, 80) }))} placeholder="Masukkan nama Akuntan" className="mt-1.5 h-10 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 text-xs text-white placeholder:text-slate-500" />
-                              </label>
-                            ) : (
-                              <label className="block min-w-0 text-xs font-medium text-slate-300">Nama dari SIM-SPPG
-                                <div className="mt-1.5 flex h-10 min-w-0 items-center rounded-lg border border-slate-700 bg-slate-900 px-3">
-                                  <span className="truncate text-xs font-semibold text-slate-200">{account.sim_sppg_accountant_name || 'Belum tersedia di Data Rekening'}</span>
-                                </div>
-                              </label>
-                            )}
-                            <button type="button" disabled={Boolean(busy) || ((accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg') === 'sim_sppg' && !account.sim_sppg_accountant_name) || ((accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg') === account.accountant_name_source && ((accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source) === 'sim_sppg' || (accountantNameEdits[account.user_id] ?? '').trim() === (account.accountant_name ?? ''))) || ((accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg') === 'manual' && (accountantNameEdits[account.user_id] ?? '').trim().length < 2)} onClick={() => void updateAccountantName(account)} aria-label={busy === account.user_id ? 'Menyimpan sumber nama' : 'Simpan sumber nama'} title={busy === account.user_id ? 'Menyimpan...' : 'Simpan sumber'} className="grid h-10 w-10 shrink-0 place-items-center self-end rounded-lg border border-cyan-700/70 text-cyan-200 transition hover:bg-cyan-950/40 disabled:opacity-40">
-                              {busy === account.user_id ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent" /> : <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 3h12l4 4v14H3V3h2Z" /><path d="M7 3v6h10V3M7 21v-8h10v8" /></svg>}
-                            </button>
-                          </div>
                           <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(135px,0.85fr)_minmax(150px,1fr)_40px_auto_auto_auto] sm:items-end">
                             <label className="block min-w-0 text-xs font-medium text-slate-300">Sumber Nama Akuntan
                               <select value={accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg'} onChange={(e) => setAccountantNameSourceEdits(current => ({ ...current, [account.user_id]: e.target.value as 'sim_sppg' | 'manual' }))} className="mt-1.5 h-10 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-2 text-xs text-white">
