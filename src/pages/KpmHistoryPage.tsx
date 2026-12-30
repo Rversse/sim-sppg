@@ -141,7 +141,7 @@ export function KpmHistoryPage() {
   useEffect(() => {
     return subscribeToRealtimeTables(
       'kpm-history-live',
-      [{ table: 'maker_drafts' }, { table: 'transactions' }],
+      [{ table: 'maker_kpm_daily' }, { table: 'transactions' }],
       () => { void loadRows(true) }
     )
   }, [loadRows])
