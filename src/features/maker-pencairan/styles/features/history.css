@@ -1293,3 +1293,26 @@
   outline-offset: 2px !important;
   border-radius: 7px !important;
 }
+
+
+/* Shared history layout: one compact date-picker slot across all three tabs.
+   The parent page owns the common 820px content width; child panels must fill it. */
+:root .mp-history-dialog .mp-history-date-picker {
+  width: 200px !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  flex: 0 1 200px !important;
+}
+
+:root .mp-history-dialog .mp-history-date-picker > .mp-date-range {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+@media (max-width: 520px) {
+  :root .mp-history-dialog .mp-history-header .mp-history-date-picker {
+    width: 100% !important;
+    flex-basis: 100% !important;
+  }
+}
