@@ -62,23 +62,25 @@ Deno.serve(async (request: Request) => {
 
   try {
     const token = bearer(request);
-    if (!token || token.length < 40 || token.length > 128) {
-      return json(request, { error: "Sesi tidak valid" }, 401);
-    }
+    if (!token || token.length < 40 || token.length > 4096) return json(request, { error: "Sesi tidak valid" }, 401);
+    // Transitional dual auth: legacy Maker token or linked SIM-SPPG JWT.
     const tokenHash = await sha256(token);
     const { data: session, error: sessionError } = await db.from("maker_sessions")
-      .select("id,maker_user_id")
-      .eq("token_hash", tokenHash)
-      .is("revoked_at", null)
-      .gt("expires_at", new Date().toISOString())
-      .maybeSingle();
+      .select("id,maker_user_id").eq("token_hash", tokenHash).is("revoked_at", null)
+      .gt("expires_at", new Date().toISOString()).maybeSingle();
     if (sessionError) return json(request, { error: "Session service unavailable" }, 503);
-    if (!session) return json(request, { error: "Sesi tidak valid atau kedaluwarsa" }, 401);
-
+    let makerUserId: string | null = session?.maker_user_id ?? null;
+    if (!makerUserId) {
+      const { data: authData, error: authError } = await db.auth.getUser(token);
+      if (authError || !authData.user) return json(request, { error: "Sesi tidak valid atau kedaluwarsa" }, 401);
+      const { data: linked, error: linkedError } = await db.from("maker_profiles")
+        .select("user_id").eq("auth_user_id", authData.user.id).maybeSingle();
+      if (linkedError) return json(request, { error: "Profile service unavailable" }, 503);
+      makerUserId = linked?.user_id ?? null;
+    }
+    if (!makerUserId) return json(request, { error: "Identitas Maker tidak terhubung" }, 403);
     const { data: profile, error: profileError } = await db.from("maker_profiles")
-      .select("user_id,role,display_name,is_active")
-      .eq("user_id", session.maker_user_id)
-      .maybeSingle();
+      .select("user_id,role,display_name,is_active").eq("user_id", makerUserId).maybeSingle();
     if (profileError) return json(request, { error: "Profile service unavailable" }, 503);
     if (!profile?.is_active || !["admin", "accountant"].includes(profile.role)) {
       return json(request, { error: "Akun tidak aktif atau tidak berhak" }, 403);
