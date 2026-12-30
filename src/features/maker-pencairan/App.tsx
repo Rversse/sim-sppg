@@ -1098,6 +1098,11 @@ export function makeTransaction(
 function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview = false, token, role = 'admin', page = 'workspace', onNavigate }: { fixedKitchen?: boolean; fixedKitchenId?: string; readOnlyPreview?: boolean; token: string; role: 'admin' | 'accountant'; page?: 'workspace' | 'ops-real' | 'history'; onNavigate?: (page: 'workspace' | 'ops-real' | 'history') => void }) {
   const saved = useMemo(() => readOnlyPreview ? null : readSavedWorkspace(), [readOnlyPreview])
   const today = useMemo(() => toIsoDate(new Date()), [])
+  const previewHistoryStart = useMemo(() => {
+    const monthStart = new Date()
+    monthStart.setDate(1)
+    return toIsoDate(monthStart)
+  }, [])
   const savedTransaction = useMemo(() => {
     if (!saved?.transactions?.length) return null
     return (
@@ -1128,7 +1133,10 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
   const [opsRealEntryDate, setOpsRealEntryDate] = useState(today)
   const [historyKitchenSelection, setHistoryKitchenSelection] = useState('')
   const [historySection, setHistorySection] = useState<'pencairan' | 'ops-real' | 'kpm'>('pencairan')
-  const [historyOpsRealDateRange, setHistoryOpsRealDateRange] = useState<DateRangeValue>({ startDate: today, endDate: today })
+  const [historyOpsRealDateRange, setHistoryOpsRealDateRange] = useState<DateRangeValue>(() => ({
+    startDate: readOnlyPreview ? previewHistoryStart : today,
+    endDate: today
+  }))
   const [historyOpsRealEditing, setHistoryOpsRealEditing] = useState(false)
   const [historySaveOpen, setHistorySaveOpen] = useState(false)
   const historySavePreviousFocusRef = useRef<HTMLElement | null>(null)
@@ -1543,6 +1551,13 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
   const arutalaGasRule = preferredArutalaGasRule ?? gasRules.find((rule) =>
     (rule.accounts?.name ?? '').trim().toLocaleLowerCase('id-ID') === 'koperasi arutala'
   )
+
+  useEffect(() => {
+    if (!readOnlyPreview || !fixedKitchenId || !masterData || !selectedKitchen || transactions.length > 0) return
+    const previewTransaction = makeTransaction(1, today, rabRules, gasRules, selectedKitchen.name, masterData)
+    setTransactions([previewTransaction])
+    setActiveTransactionId(1)
+  }, [readOnlyPreview, fixedKitchenId, masterData, selectedKitchen, today, rabRules, gasRules, transactions.length])
 
   const activeTransaction =
     transactions.find(
@@ -3144,6 +3159,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
               onTransactionDateChange={setOpsRealEntryDate}
               onSaved={() => undefined}
               showClose={false}
+              readOnly={readOnlyPreview}
             />
           </Suspense>
         </div>
@@ -3174,6 +3190,8 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
               showKitchenSelector={role === 'admin'}
               onKitchenChange={setHistoryKitchenSelection}
               transactionDate={activeDate}
+              initialDateFrom={readOnlyPreview ? previewHistoryStart : activeDate}
+              readOnlyPreview={readOnlyPreview}
               onStartChange={(payload) => {
                 const source = payload.transaction as TransactionGroup | undefined
                 if (!source || !Array.isArray(source.rab) || !Array.isArray(source.pencairan_harian)) return
@@ -3231,11 +3249,12 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
                   dateFrom={historyOpsRealDateRange.startDate}
                   dateTo={historyOpsRealDateRange.endDate}
                   onEditingChange={setHistoryOpsRealEditing}
+                  readOnly={readOnlyPreview}
                 />
               </div>
             </section>
           ) : (
-            <KpmHistoryPanel token={token} role={role} kitchenId={historyKitchenId} kitchenName={historySelectedKitchen.name} kitchens={masterData?.kitchens ?? []} showKitchenSelector={role === 'admin'} onKitchenChange={setHistoryKitchenSelection} />
+            <KpmHistoryPanel token={token} role={role} kitchenId={historyKitchenId} kitchenName={historySelectedKitchen.name} kitchens={masterData?.kitchens ?? []} showKitchenSelector={role === 'admin'} onKitchenChange={setHistoryKitchenSelection} initialDateFrom={readOnlyPreview ? previewHistoryStart : today} readOnlyPreview={readOnlyPreview} />
           )}
           </Suspense>
         </div>
