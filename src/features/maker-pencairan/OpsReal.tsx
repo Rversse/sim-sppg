@@ -169,7 +169,7 @@ export function OpsRealModal({ token, kitchenId, kitchenName, kitchenOptions, on
 
   return (
     <section aria-label="Form OPS Real" className="mp-ops-real-dialog mx-auto w-full max-w-[620px] !shadow-none rounded-xl border border-slate-700 bg-[#111b2a] p-4">
-      <div className="mp-ops-real-form-row mx-auto mb-4 grid w-full max-w-[480px] min-w-0 grid-cols-2 min-[420px]:grid-cols-[minmax(0,1.1fr)_minmax(90px,0.75fr)_minmax(0,1fr)] items-center gap-2.5">
+      <div className="mp-ops-real-form-row mx-auto mb-4 grid w-full max-w-[560px] min-w-0 grid-cols-2 min-[420px]:grid-cols-[minmax(0,1fr)_minmax(130px,1.2fr)_minmax(0,.8fr)] items-center gap-2.5">
         <DateField
           value={transactionDate}
           onChange={value => onTransactionDateChange?.(value)}
@@ -193,15 +193,14 @@ export function OpsRealModal({ token, kitchenId, kitchenName, kitchenOptions, on
             <span className="truncate">{kitchenName}</span>
           </div>
         )}
-        <label className="col-span-2 min-[420px]:col-span-1 flex h-10 w-full min-w-0 items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3">
-          <span className="shrink-0 text-xs font-semibold text-slate-500">Total</span>
-          <span className="shrink-0 text-xs font-semibold text-slate-500">Rp</span>
+        <label className="col-span-2 min-[420px]:col-span-1 flex h-10 w-full min-w-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-2.5">
+          <span className="shrink-0 whitespace-nowrap text-xs font-semibold text-slate-500">Total Rp</span>
           <input value={total ? money(total) : '0'} readOnly disabled aria-label="Total nominal OPS Real" className="h-full min-h-0 min-w-0 w-full !border-0 !rounded-none !bg-transparent !p-0 text-right text-sm font-semibold tabular-nums text-slate-300 !shadow-none opacity-100 outline-none" />
         </label>
         {showClose && <button type="button" onClick={onClose} disabled={busy} aria-label="Tutup" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50">×</button>}
       </div>
 
-      <div className="mx-auto w-full max-w-[480px] space-y-2.5">
+      <div className="mx-auto w-full max-w-[560px] space-y-2.5">
         {details.map((item, index) => (
           <section key={item.id} className="rounded-lg border border-slate-700/90 bg-slate-900/40 p-3">
             <div className="mb-2 flex items-center justify-between gap-2">
@@ -232,7 +231,7 @@ export function OpsRealModal({ token, kitchenId, kitchenName, kitchenOptions, on
       </div>
 
       {!readOnly && mode === 'create' && frequentAmounts.length > 0 && (
-        <div className="mx-auto mt-3 flex max-w-[480px] min-w-0 flex-wrap items-center gap-2" aria-label="Nominal OPS Real yang sering digunakan">
+        <div className="mx-auto mt-3 flex max-w-[560px] min-w-0 flex-wrap items-center gap-2" aria-label="Nominal OPS Real yang sering digunakan">
           <span className="text-[11px] font-medium text-slate-400">Nominal sering digunakan:</span>
           {frequentAmounts.map(item => <button key={item.amount} type="button" onClick={() => setLatestDetailAmount(item.amount)} title={item.frequency + ' kali tersimpan'} className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold tabular-nums text-slate-200 transition hover:border-sky-600 hover:text-white">Rp {money(item.amount)}</button>)}
         </div>
