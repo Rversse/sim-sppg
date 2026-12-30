@@ -11,7 +11,9 @@ import '../../maker-pencairan/src/styles/typography.css'
 import '../../maker-pencairan/src/styles/enterprise-modules.css'
 
 import AuthApp from '../../maker-pencairan/src/AuthApp'
+import { useAuth } from '@/features/auth/use-auth'
 
 export function MakerPencairanPage() {
-  return <AuthApp embedded />
+  const { session } = useAuth()
+  return <AuthApp embedded centralAccessToken={session?.access_token} />
 }
