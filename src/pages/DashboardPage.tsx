@@ -1,3 +1,4 @@
+import { CustomSelect } from '@/components/ui/custom-select'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import {
@@ -2358,7 +2359,7 @@ export function DashboardPage() {
 
               <label>
                 <span>Dapur</span>
-                <select
+                <CustomSelect aria-label="Dapur"
                   value={formKitchenId}
                   disabled={modalMode === 'edit'}
                   onChange={(event) =>
@@ -2376,12 +2377,12 @@ export function DashboardPage() {
                       Transfer lainnya
                     </option>
                   ) : null}
-                </select>
+                </CustomSelect>
               </label>
 
               <label>
                 <span>Jenis transaksi</span>
-                <select
+                <CustomSelect aria-label="Jenis transaksi"
                   value={formFlowType}
                   disabled={
                     !formKitchenId ||
@@ -2421,13 +2422,13 @@ export function DashboardPage() {
                         : null}
                     </>
                   )}
-                </select>
+                </CustomSelect>
               </label>
 
               {formFlowType === 'operational_disbursement' ? (
                 <label>
                   <span>Jenis operasional</span>
-                  <select
+                  <CustomSelect aria-label="Jenis operasional"
                     value={formOperationalType}
                     disabled={modalMode === 'edit'}
                     onChange={(event) => {
@@ -2477,7 +2478,7 @@ export function DashboardPage() {
                         {operationalTypeLabel(formOperationalType)} (riwayat)
                       </option>
                     ) : null}
-                  </select>
+                  </CustomSelect>
                 </label>
               ) : formFlowType === 'ops_real' ? (
                 <label>
@@ -2518,7 +2519,7 @@ export function DashboardPage() {
                   </span>
 
                   {formFlowType === 'expense' ? (
-                    <select
+                    <CustomSelect aria-label="Supplier"
                       value={formSupplierId}
                       disabled={
                         !formKitchenId ||
@@ -2547,7 +2548,7 @@ export function DashboardPage() {
                           {supplier.label}
                         </option>
                       ))}
-                    </select>
+                    </CustomSelect>
                   ) : formFlowType === 'income' && formAccounts.length === 1 ? (
                     <div
                       className="dashboard-transaction-fixed-account"
@@ -2567,7 +2568,7 @@ export function DashboardPage() {
                       Belum ada rekening tujuan yang dimapping untuk dapur ini.
                     </div>
                   ) : (
-                    <select
+                    <CustomSelect aria-label="Rekening"
                       value={formAccountId}
                       disabled={
                         (!formKitchenId && formFlowType !== 'other_income') ||
@@ -2602,7 +2603,7 @@ export function DashboardPage() {
                           {getFormAccountLabel(account)}
                         </option>
                       ))}
-                    </select>
+                    </CustomSelect>
                   )}                </label>
               )}
               </div>
