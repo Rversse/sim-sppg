@@ -135,7 +135,7 @@ const mobileLabels: Record<string, string> = {
 }
 const primaryMobilePaths = ['/dashboard', '/bank', '/reports', '/maker-import']
 const externalLinks = [
-  { label: 'Maker-Pencairan', href: 'https://rversse.github.io/maker-pencairan/' },
+  { label: 'Maker-Pencairan', href: '/sim-sppg/maker-pencairan/' },
   { label: 'Pencairan-Gen', href: 'https://rversse.github.io/catatan-pencairan-gen/' }
 ]
 function getPageTitle(pathname: string) {
@@ -273,7 +273,7 @@ export function AppLayout() {
             <>
               <a
                 className="app-brand-switch"
-                href="https://rversse.github.io/maker-pencairan/"
+                href="/sim-sppg/maker-pencairan/"
                 target="_blank"
                 rel="noreferrer"
               >
