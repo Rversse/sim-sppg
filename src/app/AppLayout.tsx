@@ -21,7 +21,6 @@ import {
 } from 'lucide-react'
 import { VehicleExpiryNotification } from '@/components/ui/VehicleExpiryNotification'
 import { preloadPage } from '@/app/lazy-pages'
-import { supabase } from '@/lib/supabase'
 import { canAccess, type Permission } from '@/features/auth/role-policy'
 import { useAuth } from '@/features/auth/use-auth'
 import { useToast } from '@/features/ui/toast-context'
@@ -31,7 +30,7 @@ type NavigationItem = {
   to: string
   permission: Permission
   pageTitle: string
-  external?: boolean
+  makerView?: 'workspace' | 'ops-real' | 'history' | 'admin'
 }
 type NavigationSection = { label: string; items: NavigationItem[] }
 const navigationSections: NavigationSection[] = [
@@ -49,8 +48,10 @@ const navigationSections: NavigationSection[] = [
   {
     label: 'Modul Pencairan',
     items: [
-      { label: 'Maker-Pencairan', to: '/maker-pencairan', permission: 'maker-pencairan.view', pageTitle: 'Maker-Pencairan' },
-      { label: 'Pencairan-Gen', to: 'https://rversse.github.io/catatan-pencairan-gen/', permission: 'maker-pencairan.view', pageTitle: 'Pencairan-Gen', external: true }
+      { label: 'Pencairan', to: '/maker-pencairan?view=workspace', permission: 'maker-pencairan.view', pageTitle: 'Maker-Pencairan', makerView: 'workspace' },
+      { label: 'Operasional Real', to: '/maker-pencairan?view=ops-real', permission: 'maker-pencairan.view', pageTitle: 'Maker-Pencairan', makerView: 'ops-real' },
+      { label: 'Riwayat', to: '/maker-pencairan?view=history', permission: 'maker-pencairan.view', pageTitle: 'Maker-Pencairan', makerView: 'history' },
+      { label: 'Admin Panel', to: '/maker-pencairan?view=admin', permission: 'maker-pencairan.view', pageTitle: 'Maker-Pencairan', makerView: 'admin' }
     ]
   },
   {
@@ -222,7 +223,7 @@ function useAppVersionStatus(): VersionStatus {
 export function AppLayout() {
   const { user, session } = useAuth()
   const { success, error } = useToast()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const navigate = useNavigate()
   const versionStatus = useAppVersionStatus()
   const [collapsedSections, setCollapsedSections] = useState<string[]>([])
@@ -247,8 +248,8 @@ export function AppLayout() {
         .map((section) => ({
           ...section,
           items: section.items
-            .filter((item) => canAccess(user?.role, item.permission))
-            .sort((a, b) => a.label.localeCompare(b.label, 'id', { sensitivity: 'base' }))
+            .filter((item) => canAccess(user?.role, item.permission) && (item.makerView !== 'admin' || user?.role === 'admin'))
+            .sort((a, b) => section.label === 'Modul Pencairan' ? 0 : a.label.localeCompare(b.label, 'id', { sensitivity: 'base' }))
         }))
         .filter((section) => section.items.length > 0)
   const visibleNavigation = visibleSections.flatMap((section) => section.items)
@@ -259,28 +260,6 @@ export function AppLayout() {
         .filter((item): item is NavigationItem => Boolean(item))
     : visibleNavigation
   const overflowActive = hasOverflow && !mobileNavItems.some((item) => item.to === pathname)
-  async function handleMakerOpen(event: React.MouseEvent<HTMLAnchorElement>) {
-    event.preventDefault()
-    if (!session?.access_token || (user?.role !== 'admin' && user?.role !== 'accountant')) {
-      error('Akses ditolak', 'Login melalui akun SIM-SPPG yang terdaftar untuk Maker-Pencairan.')
-      return
-    }
-    try {
-      const { data, error: invokeError } = await supabase.functions.invoke('maker-auth', {
-        body: { action: 'sso_exchange' },
-        headers: { Authorization: `Bearer ${session.access_token}` }
-      })
-      if (invokeError || data?.error || !data?.access_token || !data?.user) {
-        throw new Error(data?.error ?? invokeError?.message ?? 'SSO Maker gagal dibuat.')
-      }
-      window.sessionStorage.setItem('maker-session-token', data.access_token)
-      navigate('/maker-pencairan')
-    } catch (cause) {
-      console.error('Maker SSO gagal:', cause)
-      error('Gagal membuka Maker-Pencairan', cause instanceof Error ? cause.message : 'Silakan coba lagi.')
-    }
-  }
-
   async function handleLogout() {
     const { error: signOutError } = await supabase.auth.signOut()
     if (signOutError) {
@@ -329,19 +308,19 @@ export function AppLayout() {
                   id={section.label ? `nav-section-${section.label.toLowerCase().replace(/\s+/g, '-')}` : undefined}
                 >
                   {section.items.map((item) => {
-                    return item.external ? (
-                      <a key={item.to} href={item.to} target="_blank" rel="noreferrer" className="app-nav-link" aria-label={item.label}>
-                        <span className="app-nav-label">{item.label}</span>
-                      </a>
-                    ) : (
+                    return (
                       <NavLink
                         key={item.to}
                         to={item.to}
                         viewTransition
-                        onClick={item.to === '/maker-pencairan' ? (event) => void handleMakerOpen(event) : undefined}
-                        onMouseEnter={() => preloadPage(item.to)}
-                        onFocus={() => preloadPage(item.to)}
-                        className={({ isActive }) => `app-nav-link${isActive ? ' is-active' : ''}`}
+                        onMouseEnter={() => preloadPage(item.to.split('?')[0])}
+                        onFocus={() => preloadPage(item.to.split('?')[0])}
+                        className={({ isActive }) => {
+                          const selected = item.makerView
+                            ? pathname === '/maker-pencairan' && (search || '?view=workspace') === `?view=${item.makerView}`
+                            : isActive
+                          return `app-nav-link${selected ? ' is-active' : ''}`
+                        }}
                         aria-label={item.label}
                       >
                         <span className="app-nav-label">{item.label}</span>
@@ -505,9 +484,12 @@ export function AppLayout() {
                           to={item.to}
                           viewTransition
                           onClick={() => setMenuOpen(false)}
-                          className={({ isActive }) =>
-                            `app-menu-link${isActive ? ' is-active' : ''}`
-                          }
+                          className={({ isActive }) => {
+                            const selected = item.makerView
+                              ? pathname === '/maker-pencairan' && (search || '?view=workspace') === `?view=${item.makerView}`
+                              : isActive
+                            return `app-menu-link${selected ? ' is-active' : ''}`
+                          }}
                         >
                           <Icon aria-hidden="true" />
                           <span>{item.label}</span>
