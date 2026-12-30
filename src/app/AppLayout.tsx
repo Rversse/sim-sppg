@@ -156,6 +156,8 @@ function getRoleLabel(role: string | undefined) {
       return 'Viewer'
     case 'koperasi':
       return 'Koperasi'
+    case 'accountant':
+      return 'Akuntan'
     default:
       return 'User'
   }
@@ -236,6 +238,8 @@ export function AppLayout() {
   }
   const visibleSections = user?.role === 'koperasi'
     ? [{ label: '', items: [koperasiRealNavigationItem] }]
+    : user?.role === 'accountant'
+      ? []
     : navigationSections
         .map((section) => ({
           ...section,
@@ -254,8 +258,8 @@ export function AppLayout() {
   const overflowActive = hasOverflow && !mobileNavItems.some((item) => item.to === pathname)
   async function handleMakerOpen(event: React.MouseEvent<HTMLAnchorElement>) {
     event.preventDefault()
-    if (!session?.access_token || user?.role !== 'admin') {
-      error('Akses ditolak', 'Login sebagai Admin SIM-SPPG terlebih dahulu.')
+    if (!session?.access_token || (user?.role !== 'admin' && user?.role !== 'accountant')) {
+      error('Akses ditolak', 'Login melalui akun SIM-SPPG yang terdaftar untuk Maker-Pencairan.')
       return
     }
     try {
@@ -285,14 +289,14 @@ export function AppLayout() {
   }
   return (
     <div className={'app-shell' + (user?.role === 'koperasi' ? ' is-koperasi' : '')}>
-      {user?.role !== 'koperasi' ? <aside className="app-sidebar">
+      {user?.role !== 'koperasi' && user?.role !== 'accountant' ? <aside className="app-sidebar">
         <div className="app-brand">
           <NavLink to="/dashboard" className="app-brand-home" aria-label="Dashboard">
             <span className="app-brand-mark" aria-hidden="true">
               <img src={appBrandIcon} alt="" />
             </span>
           </NavLink>
-          {user?.role === 'admin' ? (
+          {user?.role === 'admin' || user?.role === 'accountant' ? (
             <>
               <a
                 className="app-brand-switch"
@@ -429,7 +433,7 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
-      {user?.role !== 'koperasi' ? (
+      {user?.role !== 'koperasi' && user?.role !== 'accountant' ? (
         <>
           <nav className="app-mobile-nav" aria-label="Navigasi mobile">
             {mobileNavItems.map((item) => {
