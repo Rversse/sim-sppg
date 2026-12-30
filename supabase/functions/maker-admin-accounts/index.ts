@@ -81,11 +81,9 @@ Deno.serve(async (request: Request) => {
       .gt("expires_at", new Date().toISOString()).maybeSingle();
     if (sessionError) return reply(request, { error: "Session service unavailable" }, 503);
     let makerUserId: string | null = session?.maker_user_id ?? null;
-    let centralAuthUserId: string | null = null;
     if (!makerUserId) {
       const { data: authData, error: authError } = await db.auth.getUser(token);
       if (authError || !authData.user) return reply(request, { error: "Unauthorized" }, 401);
-      centralAuthUserId = authData.user.id;
       const { data: centralProfile, error: centralProfileError } = await db.from("profiles")
         .select("id,role").eq("id", authData.user.id).maybeSingle();
       if (centralProfileError) return reply(request, { error: "Profile service unavailable" }, 503);
