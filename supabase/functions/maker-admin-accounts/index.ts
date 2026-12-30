@@ -361,7 +361,7 @@ Deno.serve(async (request: Request) => {
         return { status: "failed", error: "Credential akun tidak dapat dimuat" };
       }
       const loginIdentifier = String(credential.login_identifier ?? "").trim().toLowerCase();
-      if (!/^akuntan\\.[a-z0-9.]+@internal\\.com$/.test(loginIdentifier)) {
+      if (!/^akuntan\.[a-z0-9.]+@internal\.com$/.test(loginIdentifier)) {
         return { status: "failed", error: "Identitas login Akuntan tidak valid" };
       }
 
@@ -483,7 +483,7 @@ Deno.serve(async (request: Request) => {
     if (action === "reset_password") {
       const userId = String(body?.user_id ?? "");
       const password = String(body?.password ?? "");
-      if (!/^[0-9a-f-]{36}$/i.test(userId) || !/^(?=.*[A-Za-z])(?=.*\\d)[\\x21-\\x7E]{8,16}$/.test(password)) {
+      if (!/^[0-9a-f-]{36}$/i.test(userId) || !/^(?=.*[A-Za-z])(?=.*\d)[\x21-\x7E]{8,16}$/.test(password)) {
         return reply(request, { error: "Password harus 8–16 karakter tanpa spasi" }, 400);
       }
       const { data: target, error: targetError } = await db.from("maker_profiles")
