@@ -447,7 +447,12 @@ select.login-pin-input::-ms-expand {
 }
 
 :root .login-page .login-fields-grid select.login-pin-input {
+  /* Equal side gutters keep the selected label centered around the field,
+     instead of shifting left to compensate for the dropdown arrow. */
+  padding-left: 30px;
   padding-right: 30px;
+  text-align: center;
+  text-align-last: center;
   background-position: right 10px center;
 }
 
