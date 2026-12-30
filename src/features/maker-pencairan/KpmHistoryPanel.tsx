@@ -106,25 +106,42 @@ export default function KpmHistoryPanel({ token, kitchenId, kitchenName, kitchen
 
   async function saveBatch() {
     if (readOnlyPreview || !changed.length || saving) return
-    if (changed.some(row => !/^[0-9]{1,9}$/.test(row.value))) {
-      setError('Jumlah KPM wajib diisi dengan bilangan bulat 0 sampai 999.999.999.')
+    const toSave = changed.filter(row => row.value !== '')
+    const toClear = changed.filter(row => row.value === '')
+    if (toSave.some(row => !/^[0-9]{1,9}$/.test(row.value))) {
+      setError('Jumlah KPM wajib diisi')
       return
     }
     setSaving(true)
     setError('')
     setNotice('')
     try {
-      const result = await request<{ updated_count: number }>(token, {
-        action: 'kpm_daily_batch_save',
-        kitchen_id: kitchenId,
-        date_from: range.startDate,
-        date_to: range.endDate,
-        items: changed.map(row => ({ kpm_date: row.date, jumlah_kpm: row.value })),
-      })
-      setNotice(result.updated_count + ' tanggal KPM berhasil disimpan. Waktu dan nilai perubahan tercatat di audit.')
+      let updatedCount = 0
+      if (toSave.length) {
+        const result = await request<{ updated_count: number }>(token, {
+          action: 'kpm_daily_batch_save',
+          kitchen_id: kitchenId,
+          date_from: range.startDate,
+          date_to: range.endDate,
+          items: toSave.map(row => ({ kpm_date: row.date, jumlah_kpm: row.value })),
+        })
+        updatedCount += result.updated_count
+      }
+      if (toClear.length) {
+        const result = await request<{ updated_count: number }>(token, {
+          action: 'kpm_daily_batch_clear',
+          kitchen_id: kitchenId,
+          date_from: range.startDate,
+          date_to: range.endDate,
+          items: toClear.map(row => ({ kpm_date: row.date })),
+        })
+        updatedCount += result.updated_count
+      }
+      setNotice(updatedCount + ' perubahan KPM berhasil disimpan. Riwayat perubahan tetap tercatat di audit.')
       await load()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Batch KPM gagal disimpan.')
+      await load()
     } finally {
       setSaving(false)
     }
@@ -160,15 +177,20 @@ export default function KpmHistoryPanel({ token, kitchenId, kitchenName, kitchen
         </div>
         {busy ? <SkeletonRows count={5} className="py-2" /> : rows.length ? (
           <div className="space-y-2">
-            {rows.map(row => <div key={row.date} className="grid min-w-0 grid-cols-1 gap-3 rounded-lg border border-slate-800 bg-slate-900/55 p-3 sm:grid-cols-[minmax(150px,1fr)_130px] sm:items-center">
+            {rows.map(row => <div key={row.date} className="grid min-w-0 grid-cols-1 gap-3 rounded-lg border border-slate-800 bg-slate-900/55 p-3 sm:grid-cols-[minmax(150px,1fr)_124px] sm:items-center">
               <div>
                 <p className="text-xs font-semibold text-slate-100">{formatDate(row.date)}</p>
                 <p className="mt-1 text-[10px] text-slate-500">{!row.record ? 'Belum diisi' : row.record.initial_source === 'PENCAIRAN' ? 'Data Awal Pencairan: ' + formatNumber(row.record.initial_value ?? row.record.jumlah_kpm) + (row.record.jumlah_kpm !== (row.record.initial_value ?? row.record.jumlah_kpm) ? ' · Terbaru: ' + formatNumber(row.record.jumlah_kpm) : '') : row.record.latest_source === 'RIWAYAT' ? (row.record.initial_value === null ? 'Input susulan melalui Riwayat' : 'Data Awal: ' + formatNumber(row.record.initial_value) + ' · Terbaru: ' + formatNumber(row.record.jumlah_kpm)) : 'Asal data lama belum terverifikasi'}</p>
               </div>
-              <label className="block min-w-0">
-                <span className="sr-only">Jumlah KPM tanggal {formatDate(row.date)}</span>
-                <input type="text" inputMode="numeric" placeholder="Belum diisi" value={row.value === '' ? '' : formatNumber(row.value)} onChange={event => updateValue(row.date, event.target.value)} disabled={saving || readOnlyPreview} className="h-9 w-full rounded-md border border-slate-700 bg-slate-950 px-3 text-right text-xs font-semibold tabular-nums text-slate-100 outline-none placeholder:font-normal placeholder:text-slate-600 focus:border-sky-600 disabled:opacity-50" />
-              </label>
+              <div className="mp-kpm-value-control flex w-full min-w-0 items-center gap-1.5 sm:w-[124px]">
+                <label className="block min-w-0 flex-1">
+                  <span className="sr-only">Jumlah KPM tanggal {formatDate(row.date)}</span>
+                  <input type="text" inputMode="numeric" placeholder="KPM" value={row.value === '' ? '' : formatNumber(row.value)} onChange={event => updateValue(row.date, event.target.value)} disabled={saving || readOnlyPreview} className="mp-kpm-value-input h-9 w-full rounded-md border border-slate-700 bg-slate-950 px-2 text-right text-xs font-semibold tabular-nums text-slate-100 outline-none placeholder:font-normal placeholder:text-slate-600 focus:border-sky-600 disabled:opacity-50" />
+                </label>
+                {!readOnlyPreview && <button type="button" onClick={() => updateValue(row.date, '')} disabled={saving || row.value === ''} aria-label={'Reset jumlah KPM tanggal ' + formatDate(row.date)} title="Kosongkan nilai KPM" className="mp-kpm-reset-button inline-flex h-9 w-8 shrink-0 items-center justify-center rounded-md border border-slate-700 bg-slate-950 text-slate-400 transition hover:border-rose-500 hover:text-rose-300 disabled:cursor-not-allowed disabled:opacity-30">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" /></svg>
+                </button>}
+              </div>
             </div>)}
           </div>
         ) : <div className="rounded-xl border border-dashed border-slate-700/80 bg-slate-900/25 px-4 py-10 text-center"><p className="text-sm font-semibold text-slate-300">Tidak ada tanggal operasional</p><p className="mt-1 text-xs text-slate-500">Pilih rentang tanggal Senin sampai Jumat.</p></div>}
