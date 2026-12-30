@@ -589,20 +589,20 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
                 <p className="mt-3 text-[10px] uppercase tracking-wider text-slate-500">Password sementara</p>
                 <p className="break-all font-mono text-sm text-white">{notice.password}</p>
               </div>
-              <button type="button" onClick={() => void copy(`Dapur: ${notice.kitchen}\\nPassword: ${notice.password}`)} className="rounded-lg border border-emerald-700/70 px-3 py-2 text-xs font-semibold text-emerald-100">Salin</button>
+              <button type="button" onClick={() => void copy(`Dapur: ${notice.kitchen}\nPassword: ${notice.password}`)} className="rounded-lg border border-emerald-700/70 px-3 py-2 text-xs font-semibold text-emerald-100">Salin</button>
             </div>
           ) : (
             <>
               <p className="mt-2 text-xs text-slate-300">Berhasil disiapkan: {notice.reset_count} dari {notice.total}. Setiap dapur mendapat password berbeda. Daftar ini hanya tampil sampai panel ditutup atau halaman dimuat ulang.</p>
               <div className="mt-3 flex justify-end">
-                <button type="button" onClick={() => void copy(notice.accounts.map(account => `Dapur: ${account.kitchen}\\nAkuntan: ${account.display_name}\\nPassword sementara: ${account.password}`).join('\\n\\n'))} className="rounded-lg border border-emerald-700/70 px-3 py-2 text-xs font-semibold text-emerald-100">Salin Semua Kredensial</button>
+                <button type="button" onClick={() => void copy(notice.accounts.map(account => `Dapur: ${account.kitchen}\nAkuntan: ${account.display_name}\nPassword sementara: ${account.password}`).join('\n\n'))} className="rounded-lg border border-emerald-700/70 px-3 py-2 text-xs font-semibold text-emerald-100">Salin Semua Kredensial</button>
               </div>
               <div className="mt-3 space-y-2">
                 {notice.accounts.map(account => (
                   <div key={account.kitchen} className="grid gap-2 rounded-lg bg-slate-950/80 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center">
                     <div><p className="text-[10px] uppercase tracking-wider text-slate-500">Dapur</p><p className="text-sm font-medium text-white">{account.kitchen}</p></div>
                     <div><p className="text-[10px] uppercase tracking-wider text-slate-500">Akuntan · Password sementara</p><p className="break-all font-mono text-sm text-emerald-100">{account.display_name} · {account.password}</p></div>
-                    <button type="button" onClick={() => void copy(`Dapur: ${account.kitchen}\\nAkuntan: ${account.display_name}\\nPassword sementara: ${account.password}`)} className="rounded-lg border border-emerald-700/70 px-3 py-2 text-xs font-semibold text-emerald-100">Salin</button>
+                    <button type="button" onClick={() => void copy(`Dapur: ${account.kitchen}\nAkuntan: ${account.display_name}\nPassword sementara: ${account.password}`)} className="rounded-lg border border-emerald-700/70 px-3 py-2 text-xs font-semibold text-emerald-100">Salin</button>
                   </div>
                 ))}
               </div>
