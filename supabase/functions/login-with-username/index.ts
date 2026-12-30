@@ -83,6 +83,22 @@ Deno.serve(async (request) => {
     if (userError || !authUser.user?.email) return response(request, { error: "Username atau password salah" }, 401)
     const { data: signedIn, error: loginError } = await auth.auth.signInWithPassword({ email: authUser.user.email, password })
     if (loginError || !signedIn.session) return response(request, { error: "Username atau password salah" }, 401)
+
+    // Recover safely from a partial first-login bridge (profile created but
+    // maker_profiles link not yet written).
+    if (profile.role === "accountant") {
+      const { data: credential, error: credentialError } = await admin.from("maker_credentials")
+        .select("maker_user_id").eq("login_identifier", username).eq("credential_type", "accountant_password").maybeSingle()
+      if (credentialError || !credential) return response(request, { error: "Identitas Akuntan tidak dapat diverifikasi" }, 403)
+      const { data: makerProfile, error: makerError } = await admin.from("maker_profiles")
+        .select("user_id,auth_user_id,role,is_active").eq("user_id", credential.maker_user_id).maybeSingle()
+      if (makerError || !makerProfile?.is_active || makerProfile.role !== "accountant") return response(request, { error: "Akun Akuntan tidak aktif atau tidak valid" }, 403)
+      if (makerProfile.auth_user_id && makerProfile.auth_user_id !== profile.id) return response(request, { error: "Identitas Akuntan sudah terhubung ke akun lain" }, 403)
+      if (!makerProfile.auth_user_id) {
+        const { error: linkError } = await admin.from("maker_profiles").update({ auth_user_id: profile.id }).eq("user_id", makerProfile.user_id).is("auth_user_id", null)
+        if (linkError) return response(request, { error: "Tautan akun Maker tidak dapat disimpan" }, 503)
+      }
+    }
     return response(request, { access_token: signedIn.session.access_token, refresh_token: signedIn.session.refresh_token })
   } catch {
     return response(request, { error: "Username atau password salah" }, 401)
