@@ -13,9 +13,9 @@
 @import './styles/login.css';
 @import './styles/auth-notifications.css';
 @import './styles/toast.css';
-@import './styles/animated-select.css';
 @import './styles/maker-import.css';
 @import './styles/native-select.css';
+@import './styles/custom-select.css';
 @import './styles/theme.css';
 @import './styles/refinement.css';
 @import './styles/professional-system.css';
