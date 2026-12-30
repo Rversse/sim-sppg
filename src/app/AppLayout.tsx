@@ -49,10 +49,10 @@ const navigationSections: NavigationSection[] = [
   {
     label: 'Modul Pencairan',
     items: [
-      { label: 'Pencairan', to: '/maker-pencairan?view=workspace', permission: 'maker-pencairan.view', pageTitle: 'Maker-Pencairan', makerView: 'workspace' },
-      { label: 'Operasional Real', to: '/maker-pencairan?view=ops-real', permission: 'maker-pencairan.view', pageTitle: 'Maker-Pencairan', makerView: 'ops-real' },
-      { label: 'Riwayat', to: '/maker-pencairan?view=history', permission: 'maker-pencairan.view', pageTitle: 'Maker-Pencairan', makerView: 'history' },
-      { label: 'Admin Panel', to: '/maker-pencairan?view=admin', permission: 'maker-pencairan.view', pageTitle: 'Maker-Pencairan', makerView: 'admin' }
+      { label: 'Pencairan', to: '/maker-pencairan', permission: 'maker-pencairan.view', pageTitle: 'Maker-Pencairan', makerView: 'workspace' },
+      { label: 'Operasional Real', to: '/maker-pencairan/ops-real', permission: 'maker-pencairan.view', pageTitle: 'Maker-Pencairan', makerView: 'ops-real' },
+      { label: 'Riwayat', to: '/maker-pencairan/riwayat', permission: 'maker-pencairan.view', pageTitle: 'Maker-Pencairan', makerView: 'history' },
+      { label: 'Admin Panel', to: '/maker-pencairan/admin', permission: 'maker-pencairan.view', pageTitle: 'Maker-Pencairan', makerView: 'admin' }
     ]
   },
   {
@@ -133,10 +133,10 @@ const navIcons: Record<string, LucideIcon> = {
   '/master/supplier': Store,
   '/bank': Landmark,
   '/maker-import': FileUp,
-  '/maker-pencairan?view=workspace': Landmark,
-  '/maker-pencairan?view=ops-real': ShoppingBasket,
-  '/maker-pencairan?view=history': FileBarChart,
-  '/maker-pencairan?view=admin': Users,
+  '/maker-pencairan': Landmark,
+  '/maker-pencairan/ops-real': ShoppingBasket,
+  '/maker-pencairan/riwayat': FileBarChart,
+  '/maker-pencairan/admin': Users,
   '/reports': FileBarChart,
   '/salary-calculation': Calculator,
   '/kpm-report': Users,
@@ -152,7 +152,7 @@ function getPageTitle(pathname: string) {
     navigationSections
       .flatMap((section) => section.items)
       .find(({ to }) => pathname === to)?.pageTitle ??
-    (pathname === '/real-import' ? 'Belanja Harian Real' : pathname === '/maker-pencairan' ? 'Maker-Pencairan' : '')
+    (pathname === '/real-import' ? 'Belanja Harian Real' : pathname.startsWith('/maker-pencairan') ? 'Maker-Pencairan' : '')
   )
 }
 function getRoleLabel(role: string | undefined) {
@@ -230,7 +230,7 @@ export function AppLayout() {
   const { success, error } = useToast()
   const { pathname, search } = useLocation()
   const searchParams = new URLSearchParams(search)
-  const isAccountantPreview = user?.role === 'admin' && pathname === '/maker-pencairan' && Boolean(searchParams.get('preview_user') && searchParams.get('preview_kitchen'))
+  const isAccountantPreview = user?.role === 'admin' && pathname === '/maker-pencairan/preview' && Boolean(searchParams.get('preview_user') && searchParams.get('preview_kitchen'))
   const versionStatus = useAppVersionStatus()
   const [collapsedSections, setCollapsedSections] = useState<string[]>([])
   const [menuOpen, setMenuOpen] = useState(false)
@@ -333,11 +333,11 @@ export function AppLayout() {
                         key={item.to}
                         to={item.to}
                         viewTransition
-                        onMouseEnter={() => preloadPage(item.to.split('?')[0])}
-                        onFocus={() => preloadPage(item.to.split('?')[0])}
+                        onMouseEnter={() => preloadPage(item.makerView ? '/maker-pencairan' : item.to)}
+                        onFocus={() => preloadPage(item.makerView ? '/maker-pencairan' : item.to)}
                         className={({ isActive }) => {
                           const selected = item.makerView
-                            ? pathname === '/maker-pencairan' && (searchParams.get('view') ?? 'workspace') === item.makerView
+                            ? pathname === item.to || (item.makerView === 'workspace' && pathname === '/maker-pencairan/preview')
                             : isActive
                           return `app-nav-link${selected ? ' is-active' : ''}`
                         }}
@@ -506,7 +506,7 @@ export function AppLayout() {
                           onClick={() => setMenuOpen(false)}
                           className={({ isActive }) => {
                             const selected = item.makerView
-                              ? pathname === '/maker-pencairan' && (searchParams.get('view') ?? 'workspace') === item.makerView
+                              ? pathname === item.to || (item.makerView === 'workspace' && pathname === '/maker-pencairan/preview')
                               : isActive
                             return `app-menu-link${selected ? ' is-active' : ''}`
                           }}
