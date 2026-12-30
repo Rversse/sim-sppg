@@ -610,7 +610,7 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
           )}
           <p className="mt-2 text-xs text-amber-200">Kirim setiap password hanya kepada Akuntan yang tertera. Semua password sementara wajib diganti saat login pertama.</p>
         </div>
-      )}}
+      )}
 
 
     </section>
