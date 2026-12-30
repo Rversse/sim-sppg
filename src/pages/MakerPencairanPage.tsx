@@ -106,7 +106,7 @@ export function MakerPencairanPage() {
   const previewUserId = searchParams.get('preview_user')
   const previewKitchenId = searchParams.get('preview_kitchen')
   const previewName = searchParams.get('preview_name') ?? 'Akuntan'
-  const isAccountantPreview = Boolean(isAdmin && normalizedPath === '/maker-pencairan/preview' && previewUserId && previewKitchenId)
+  const isAccountantPreview = Boolean(isAdmin && previewUserId && previewKitchenId)
 
   useEffect(() => {
     if (normalizedPath !== '/maker-pencairan' || !legacyRequestedView) return
