@@ -131,7 +131,7 @@ export function LoginPage() {
             <div className="login-field-item login-password-field">
               <label htmlFor="password">Password</label>
               <div className="login-password-control">
-                <input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" maxLength={16} placeholder="8–16 karakter" value={password} disabled={isLoggingIn} onChange={(event) => { setPassword(event.target.value.replace(/\\s/g, '').slice(0, 16)); setErrorMessage('') }} className="login-pin-input" />
+                <input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" maxLength={16} placeholder="8–16 karakter" value={password} disabled={isLoggingIn} onChange={(event) => { setPassword(event.target.value.replace(/\s/g, '').slice(0, 16)); setErrorMessage('') }} className="login-pin-input" />
                 <button
                   type="button"
                   className="login-password-toggle"
