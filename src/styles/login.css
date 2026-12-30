@@ -227,3 +227,40 @@
     animation: none;
   }
 }
+
+
+/* Login select fields use normal application typography and no native arrow. */
+.login-pin-input {
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+select.login-pin-input {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: none !important;
+  padding-right: 16px;
+  text-align-last: center;
+  cursor: pointer;
+}
+
+select.login-pin-input::-ms-expand {
+  display: none;
+}
+
+.login-pin-input[type="password"] {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+
+.login-submit-button {
+  min-height: 42px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
