@@ -1,0 +1,313 @@
+/*
+ * Global interaction contract
+ * One theme-driven source of truth for buttons, fields, tags and toggles.
+ * Feature styles own layout only; they must not define hover/focus states.
+ */
+
+/* Payout fields share one underline treatment in RAB, Ops Harian, and payroll.
+   Read-only/locked values use the same appearance without changing editability. */
+:root .mp-app-shell main .mp-form-stack input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden']):not([type='date']),
+:root .mp-app-shell main .mp-form-stack select:not(.mp-tag--custom),
+:root .mp-app-shell main .mp-form-stack textarea,
+:root .mp-app-shell main .mp-form-stack .mp-static-field,
+:root .mp-app-shell main .mp-form-stack .mp-salary-field,
+:root .mp-app-shell main .mp-form-stack .mp-ops-field:not(input):not(select):not(textarea) {
+  border: 0 !important;
+  border-bottom: 1px solid var(--color-field-border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--color-text) !important;
+  -webkit-text-fill-color: var(--color-text) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* A locked field remains locked, but its visual treatment does not change. */
+:root .mp-app-shell main .mp-form-stack :is(input, select, textarea):disabled,
+:root .mp-app-shell main .mp-form-stack :is(input, textarea)[readonly] {
+  border-bottom-color: var(--color-field-border) !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--color-text) !important;
+  -webkit-text-fill-color: var(--color-text) !important;
+  opacity: 1 !important;
+  cursor: not-allowed;
+}
+
+/* Focus uses the shared blue accent to identify the active field. */
+:root :is(.mp-app-shell, .mp-auth-screen, .mp-admin-panel, .mp-history-dialog, .mp-date-range-popover) :is(
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden']):not([type='date']),
+  select:not(.mp-tag--custom),
+  textarea
+):focus,
+:root :is(.mp-app-shell, .mp-auth-screen, .mp-admin-panel, .mp-history-dialog, .mp-date-range-popover) :is(
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden']):not([type='date']),
+  select:not(.mp-tag--custom),
+  textarea
+):focus-visible {
+  color: var(--color-text-focus) !important;
+  -webkit-text-fill-color: var(--color-text-focus) !important;
+  font-weight: 500 !important;
+  caret-color: var(--color-accent) !important;
+  border-bottom-color: var(--color-accent) !important;
+  outline: none !important;
+  box-shadow: 0 2px 0 var(--color-focus-ring) !important;
+}
+
+/* Category tags and tag dropdowns stay muted in every pointer/keyboard state. */
+:root .mp-app-shell main .mp-form-stack :is(
+  .mp-tag,
+  .mp-ops-kind,
+  select.mp-tag--custom
+),
+:root .mp-history-dialog :is(
+  .mp-history-event-tag,
+  .mp-history-event-badge,
+  .mp-history-event-type
+) {
+  border: 1px solid var(--color-tag-border) !important;
+  border-radius: var(--radius-control) !important;
+  background: var(--color-tag-surface) !important;
+  background-color: var(--color-tag-surface) !important;
+  color: var(--color-tag-text) !important;
+  -webkit-text-fill-color: var(--color-tag-text) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+:root .mp-app-shell main .mp-form-stack select.mp-tag--custom {
+  border-left: 1px solid var(--color-tag-border) !important;
+  padding-right: 26px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23938f95' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 8px center !important;
+  background-size: 12px 12px !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-va-toggle {
+  color: var(--color-text-muted) !important;
+  -webkit-text-fill-color: var(--color-text-muted) !important;
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-va-toggle input[type='checkbox'] {
+  accent-color: var(--color-accent) !important;
+}
+
+/* Every actionable button gets a real border, including buttons without Tailwind's .border utility.
+   Row-delete and dialog-close X controls are intentional borderless exceptions. */
+:root button:not(.mp-command-brand-icon-only):not(.mp-row-remove):not(.mp-tag):not([aria-label='Tutup riwayat']) {
+  border: 1px solid var(--color-border-strong) !important;
+}
+
+:root button:not(.mp-command-brand-icon-only):not(.mp-row-remove):not(.mp-tag):not([data-button-kind='primary']):not(.mp-import-primary):not(.mp-history-danger-button):not([aria-pressed='true']):not([data-selected='true']) {
+  border-color: var(--color-border-strong) !important;
+  background: var(--color-surface) !important;
+  background-image: none !important;
+  color: var(--color-text) !important;
+  -webkit-text-fill-color: var(--color-text) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+/* Destructive History action: neutral outline by default, red outline on hover.
+   The label remains red in both states. */
+:root .mp-history-dialog button.mp-history-danger-button {
+  border: 1px solid var(--color-border-strong) !important;
+  background: var(--color-surface) !important;
+  color: var(--color-danger) !important;
+  -webkit-text-fill-color: var(--color-danger) !important;
+  box-shadow: none !important;
+}
+
+
+/* On/off and selected button states change the background only. */
+:root button:not(.mp-row-remove):not(.mp-tag)[aria-pressed='true'],
+:root button:not(.mp-row-remove):not(.mp-tag)[data-selected='true'] {
+  border-color: var(--color-border-strong) !important;
+  background: var(--color-button-selected-bg) !important;
+  color: var(--color-text) !important;
+  -webkit-text-fill-color: var(--color-text) !important;
+  box-shadow: none !important;
+}
+
+/* One hover treatment for all enabled buttons, including calendar and modal actions.
+   Tags/dropdowns are not buttons and intentionally receive no hover treatment. */
+:root button:not(.mp-command-brand-icon-only):not(.mp-row-remove):not(.mp-tag):not(.mp-history-danger-button):hover:not(:disabled) {
+  border-color: var(--color-button-hover-border) !important;
+  background: var(--color-button-hover-bg) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+
+:root .mp-history-dialog button.mp-history-danger-button:hover:not(:disabled) {
+  border-color: var(--color-danger-border) !important;
+  background: var(--color-danger-soft) !important;
+  color: var(--color-danger) !important;
+  -webkit-text-fill-color: var(--color-danger) !important;
+}
+
+/* Keep keyboard focus visible on buttons; form fields intentionally use text contrast. */
+:root button:focus-visible {
+  outline: 2px solid var(--color-focus-ring) !important;
+  outline-offset: 2px !important;
+}
+
+/* Row close controls are a plain X: no border or fill, red X on hover. */
+:root .mp-app-shell button.mp-row-remove,
+:root .mp-history-dialog button[aria-label='Tutup riwayat'] {
+  border: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--color-text-muted) !important;
+  -webkit-text-fill-color: var(--color-text-muted) !important;
+  box-shadow: none !important;
+  outline-offset: 2px;
+}
+
+:root .mp-app-shell button.mp-row-remove:hover:not(:disabled),
+:root .mp-history-dialog button[aria-label='Tutup riwayat']:hover:not(:disabled) {
+  border: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--color-danger) !important;
+  -webkit-text-fill-color: var(--color-danger) !important;
+  box-shadow: none !important;
+}
+
+/* RAB additional-balance toggles share the same on/off fill language. */
+:root .mp-app-shell main .mp-form-stack .mp-history-additional-toggle {
+  border-color: var(--color-border-strong) !important;
+  background: var(--color-surface) !important;
+  color: var(--color-text) !important;
+  -webkit-text-fill-color: var(--color-text) !important;
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-history-additional-toggle[aria-pressed='true'] {
+  background: var(--color-button-selected-bg) !important;
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-history-additional-switch {
+  border-color: var(--color-border-strong) !important;
+  background: var(--color-surface-subtle) !important;
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-history-additional-switch > span {
+  background: var(--color-text-muted) !important;
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-history-additional-toggle[aria-pressed='true'] .mp-history-additional-switch {
+  border-color: var(--color-accent-border) !important;
+  background: var(--color-accent-soft) !important;
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-history-additional-toggle[aria-pressed='true'] .mp-history-additional-switch > span {
+  background: var(--color-accent) !important;
+}
+
+/* Respect reduced-motion preferences across every application surface. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  :root *,
+  :root *::before,
+  :root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* Cursor affordance follows real interactivity, not the visual tag style. */
+:root button:not(:disabled),
+:root select:not(:disabled),
+:root input[type='checkbox']:not(:disabled),
+:root input[type='radio']:not(:disabled),
+:root input[type='date']:not(:disabled),
+:root input[type='file']:not(:disabled),
+:root a[href],
+:root [role='button']:not([aria-disabled='true']) {
+  cursor: pointer !important;
+}
+
+:root button:disabled,
+:root select:disabled,
+:root input:disabled,
+:root textarea:disabled,
+:root [aria-disabled='true'] {
+  cursor: not-allowed !important;
+}
+
+:root .mp-date-control:has(input[type='date']:not(:disabled)),
+:root .mp-history-date:has(input[type='date']:not(:disabled)),
+:root .mp-va-toggle:has(input[type='checkbox']:not(:disabled)) {
+  cursor: pointer !important;
+}
+
+:root .mp-output-copy:not([aria-disabled='true']) {
+  cursor: copy !important;
+}
+
+:root .mp-output-copy[aria-disabled='true'] {
+  cursor: default !important;
+}
+
+/* CUSTOM input wrappers keep each tiny validation dot attached to its own field
+   without changing the payout row's grid column count. */
+:root .mp-app-shell main .mp-form-stack .mp-custom-field-wrap {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 4px;
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-custom-field-wrap > .mp-custom-field-control {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 auto;
+  box-sizing: border-box;
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-custom-field-wrap.mp-ops-note {
+  width: max-content;
+  min-width: 107px;
+  max-width: min(420px, 45vw);
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-custom-field-wrap.mp-ops-note > .mp-custom-field-control {
+  width: 100%;
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-custom-field-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  border-radius: 50%;
+  background: var(--color-danger);
+  pointer-events: none;
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-custom-field-dot.is-complete {
+  background: var(--color-validation-success);
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-custom-field-dot.is-missing {
+  background: var(--color-danger);
+}
