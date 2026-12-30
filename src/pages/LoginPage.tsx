@@ -89,7 +89,7 @@ export function LoginPage() {
 
   function changeRole(nextRole: LoginRole | '') {
     setRole(nextRole); setPassword(''); setShowPassword(false); setErrorMessage('')
-    if (nextRole !== 'accountant') setKitchenId('')
+    setKitchenId(nextRole === 'accountant' ? (kitchens[0]?.id ?? '') : '')
   }
 
   return (
