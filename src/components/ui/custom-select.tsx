@@ -107,7 +107,7 @@ export function CustomSelect({
   const options = suppliedOptions ?? parseOptions(children)
   const placeholderOption = options.find((option) => option.value === '')
   const visibleOptions = options.filter((option) => option.value !== '')
-  const selectedValue = value === undefined ? defaultValue ?? null : value || null
+  const valueProps = value === undefined ? { defaultValue: defaultValue ?? null } : { value: value || null }
   const selectedLabel = placeholder ?? (placeholderOption ? getText(placeholderOption.label) : 'Pilih')
   const items = visibleOptions.map((option) => ({
     value: option.value,
@@ -173,7 +173,7 @@ export function CustomSelect({
 
   const control = (
     <Select.Root
-      value={selectedValue}
+      {...valueProps}
       onValueChange={(nextValue) => onChange?.({ target: { value: String(nextValue ?? '') } })}
       disabled={disabled}
       required={required}
