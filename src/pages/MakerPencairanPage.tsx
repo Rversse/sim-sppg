@@ -86,7 +86,7 @@ export function MakerPencairanPage() {
   const [credentialStatus, setCredentialStatus] = useState<'checking' | 'ready' | 'change-required' | 'error'>('checking')
   const [credentialError, setCredentialError] = useState('')
   const [retryStatusCheck, setRetryStatusCheck] = useState(0)
-  const normalizedPath = location.pathname.replace(/\\/+$/, '') || '/maker-pencairan'
+  const normalizedPath = location.pathname.endsWith('/') ? location.pathname.slice(0, -1) : location.pathname
   const legacyRequestedView = searchParams.get('view')
   const legacyViewPaths: Record<string, string> = {
     workspace: '/maker-pencairan',
