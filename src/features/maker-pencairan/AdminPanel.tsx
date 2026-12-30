@@ -267,8 +267,12 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
       setMessage(`Reset selesai: ${result.reset_count}/${result.total} akun. Semua akun yang berhasil direset wajib mengganti password saat login pertama.`)
       const failures = result.results.filter(item => item.status === "failed")
       const warnings = result.results.filter(item => item.warning)
-      if (failures.length || warnings.length) setError([...failures.map(item => `${item.display_name}: ${item.error ?? "Reset gagal"}`), ...warnings.map(item => `${item.display_name}: ${item.warning}`)].join(" · "))
+      const resultDetails = [
+        ...failures.map(item => `${item.display_name}: ${item.error ?? "Reset gagal"}`),
+        ...warnings.map(item => `${item.display_name}: ${item.warning}`)
+      ].join(" · ")
       await load()
+      if (resultDetails) setError(current => current ? `${current} · ${resultDetails}` : resultDetails)
     } catch (err) { setError(err instanceof Error ? err.message : "Reset massal gagal.") }
     finally { setBusy("") }
   }
