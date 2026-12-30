@@ -114,7 +114,7 @@ export function CustomSelect({
   const placeholderOption = options.find((option) => option.value === '')
   const visibleOptions = options.filter((option) => option.value !== '')
   const selectedValue = value === undefined ? defaultValue ?? null : value || null
-  const selectedLabel = placeholder ?? placeholderOption?.textLabel ?? 'Pilih'
+  const selectedLabel = placeholder ?? (placeholderOption ? getText(placeholderOption.label) : 'Pilih')
   const items = visibleOptions.map((option) => ({
     value: option.value,
     label: option.label
