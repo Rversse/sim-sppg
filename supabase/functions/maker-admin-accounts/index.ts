@@ -92,7 +92,7 @@ Deno.serve(async (request: Request) => {
 
     if (action === "list") {
       const [profilesResult, assignmentsResult, credentialsResult, kitchensResult, activeKitchensResult, loginLocksResult, gajiRulesResult] = await Promise.all([
-        db.from("maker_profiles").select("user_id,display_name,accountant_name,accountant_name_source,role,is_active,created_at,updated_at").eq("role", "accountant").order("display_name"),
+        db.from("maker_profiles").select("user_id,display_name,accountant_name,accountant_name_source,role,is_active,auth_user_id,created_at,updated_at").eq("role", "accountant").order("display_name"),
         db.from("maker_assignments").select("id,maker_user_id,kitchen_id,assigned_by,created_at"),
         db.from("maker_credentials").select("maker_user_id,login_identifier,must_change_credential,credential_updated_at"),
         db.from("kitchens").select("id,name,is_active").order("name"),
@@ -118,6 +118,7 @@ Deno.serve(async (request: Request) => {
         const kitchen = assignment ? kitchenById.get(assignment.kitchen_id) ?? null : null;
         return {
           ...profile,
+          auth_linked: Boolean(profile.auth_user_id),
           email: credential?.login_identifier ?? null,
           must_change_credential: credential?.must_change_credential ?? false,
           credential_updated_at: credential?.credential_updated_at ?? null,
