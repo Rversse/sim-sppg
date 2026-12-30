@@ -16,8 +16,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
       input: {
-        simSppg: path.resolve(import.meta.dirname, 'index.html'),
-        makerPencairan: path.resolve(import.meta.dirname, 'maker-pencairan/index.html')
+        simSppg: path.resolve(import.meta.dirname, 'index.html')
       },
       output: {
         manualChunks(id) {
