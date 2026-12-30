@@ -110,8 +110,7 @@ export function LoginPage() {
             <input id="username" type="text" value={ROLE_USERNAME[role]} disabled readOnly className="login-pin-input" />
           </>}
           <label htmlFor="password">Password</label>
-          <input id="password" type="password" autoComplete="current-password" maxLength={16} value={password} disabled={isLoggingIn} onChange={(event) => { setPassword(event.target.value.replace(/\s/g, '').slice(0, 16)); setErrorMessage('') }} className="login-pin-input" />
-          <p className="login-pin-hint">{role === 'accountant' ? 'Password sementara: 8–16 karakter, minimal satu huruf dan satu angka. Masukkan persis seperti hasil Reset.' : 'Password 8–16 karakter, minimal huruf dan angka. PIN lama 8 digit tetap berlaku selama transisi.'}</p>
+          <input id="password" type="password" autoComplete="current-password" maxLength={16} placeholder="8–16 karakter" value={password} disabled={isLoggingIn} onChange={(event) => { setPassword(event.target.value.replace(/\s/g, '').slice(0, 16)); setErrorMessage('') }} className="login-pin-input" />
           <Button type="submit" disabled={isLoggingIn || !password.length || (role === 'accountant' && (!kitchenId || loadingKitchens))} className="login-submit-button w-full">{isLoggingIn ? 'Memproses...' : 'Masuk'}</Button>
         </form>
         {errorMessage && <p role="alert" className="login-error">{errorMessage}</p>}
