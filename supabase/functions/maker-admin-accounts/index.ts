@@ -353,6 +353,7 @@ Deno.serve(async (request: Request) => {
       target: { user_id: string; display_name: string; auth_user_id?: string | null },
       password: string
     ): Promise<{ status: "reset" | "failed"; error?: string; warning?: string }> => {
+      const now = new Date().toISOString();
       const { data: credential, error: credentialReadError } = await db.from("maker_credentials")
         .select("login_identifier,credential_hash,hash_algorithm,credential_type,must_change_credential,credential_version,failed_attempts,locked_until,credential_updated_at")
         .eq("maker_user_id", target.user_id).maybeSingle();
