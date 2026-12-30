@@ -308,11 +308,15 @@ Deno.serve(async (request: Request) => {
       const userId = String(body?.user_id ?? "");
       const password = String(body?.password ?? "");
       if (!/^[0-9a-f-]{36}$/i.test(userId) || ! /^(?=.*[A-Za-z])(?=.*\d)[\x21-\x7E]{8,16}$/.test(password)) return reply(request, { error: "Password harus 8–16 karakter tanpa spasi" }, 400);
-      const { data: target, error: targetError } = await db.from("maker_profiles").select("role,is_active").eq("user_id", userId).maybeSingle();
+      const { data: target, error: targetError } = await db.from("maker_profiles").select("role,is_active,auth_user_id").eq("user_id", userId).maybeSingle();
       if (targetError) return reply(request, { error: "Unable to load account" }, 503);
       if (!target || target.role !== "accountant") return reply(request, { error: "Accountant tidak ditemukan" }, 404);
       const { data: currentCredential, error: currentCredentialError } = await db.from("maker_credentials").select("credential_version").eq("maker_user_id", userId).maybeSingle();
       if (currentCredentialError || !currentCredential) return reply(request, { error: "Unable to load credential" }, 503);
+      if (target.auth_user_id) {
+        const { error: authPasswordError } = await db.auth.admin.updateUserById(target.auth_user_id, { password });
+        if (authPasswordError) return reply(request, { error: "Password SIM-SPPG tidak dapat diselaraskan" }, 503);
+      }
       const credentialHash = await hashPassword(password);
       const { error: credentialError } = await db.from("maker_credentials").update({
         credential_hash: credentialHash, hash_algorithm: "pbkdf2_sha256",
