@@ -367,3 +367,144 @@ select.login-pin-input::-ms-expand {
   height: 18px;
   stroke-width: 1.8;
 }
+
+
+/* Compact horizontal login layout: role/password, with kitchen added for accountants. */
+:root .login-page .login-card {
+  width: min(620px, 100%);
+  padding: 26px clamp(20px, 3vw, 30px);
+  border-radius: 18px;
+}
+
+:root .login-page .login-header {
+  margin-bottom: 20px;
+}
+
+:root .login-page .login-brand-mark {
+  width: 52px;
+  height: 52px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+}
+
+:root .login-page .login-brand-mark img {
+  width: 40px;
+  height: 40px;
+}
+
+:root .login-page .login-header h1 {
+  font-size: clamp(23px, 3vw, 28px);
+}
+
+:root .login-page .login-pin-field {
+  display: grid;
+  width: 100%;
+  justify-items: stretch;
+  gap: 12px;
+}
+
+:root .login-page .login-fields-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: end;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+:root .login-page .login-fields-grid--accountant {
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1fr) minmax(0, 1.12fr);
+}
+
+:root .login-page .login-field-item {
+  display: grid;
+  align-content: end;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+}
+
+:root .login-page .login-field-item > label {
+  width: 100%;
+  margin: 0;
+  color: var(--app-text-muted);
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: left;
+}
+
+:root .login-page .login-fields-grid .login-pin-input {
+  width: 100%;
+  height: 46px;
+  min-width: 0;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+:root .login-page .login-fields-grid select.login-pin-input {
+  padding-right: 30px;
+  background-position: right 10px center;
+}
+
+:root .login-page .login-password-control {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+:root .login-page .login-password-control input.login-pin-input {
+  padding-right: 44px;
+  padding-left: 12px;
+  font-size: 14px;
+  letter-spacing: .1em;
+  text-align: center;
+}
+
+:root .login-page .login-password-toggle {
+  right: 5px;
+  width: 34px;
+  height: 34px;
+}
+
+:root .login-page .login-submit-button {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 1px;
+  border-radius: 10px;
+}
+
+:root .login-page .login-fields-grid :is(select, input):focus-visible {
+  outline: none;
+  border-color: var(--app-accent);
+  box-shadow: var(--app-focus-ring);
+}
+
+@media (max-width: 560px) {
+  :root .login-page .login-card {
+    padding: 22px 16px;
+  }
+
+  :root .login-page .login-fields-grid--accountant {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  :root .login-page .login-fields-grid--accountant .login-password-field {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 380px) {
+  :root .login-page .login-fields-grid,
+  :root .login-page .login-fields-grid--accountant {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :root .login-page .login-fields-grid--accountant .login-password-field {
+    grid-column: auto;
+  }
+}
