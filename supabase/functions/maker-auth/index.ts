@@ -178,15 +178,27 @@ Deno.serve(async (request: Request) => {
     }
 
     if (action === "migrate_accountant_login") {
-      const username = String(body?.username ?? "").trim().toLowerCase();
+      let username = String(body?.username ?? "").trim().toLowerCase();
+      const kitchenIdInput = String(body?.kitchen_id ?? "");
       const password = String(body?.password ?? "");
-      if (!/^akuntan\.[a-z0-9.]+@internal\.com$/.test(username) ||
+      if ((!username && !/^[0-9a-f-]{36}$/i.test(kitchenIdInput)) ||
+          (username && !/^akuntan\.[a-z0-9.]+@internal\.com$/.test(username)) ||
           !/^(?=.*[A-Za-z])(?=.*\d)[\x21-\x7E]{8,16}$/.test(password)) {
         return json(request, { error: "Username atau password salah" }, 401);
       }
-      const { data: credential, error: credentialError } = await db.from("maker_credentials")
-        .select("maker_user_id,credential_type,credential_hash,hash_algorithm")
-        .eq("login_identifier", username).maybeSingle();
+      let credentialQuery = db.from("maker_credentials")
+        .select("maker_user_id,credential_type,credential_hash,hash_algorithm,login_identifier");
+      if (kitchenIdInput) {
+        const { data: assignment, error: assignmentError } = await db.from("maker_assignments")
+          .select("maker_user_id").eq("kitchen_id", kitchenIdInput).maybeSingle();
+        if (assignmentError) return json(request, { error: "Penugasan dapur tidak dapat diverifikasi" }, 503);
+        if (!assignment) return json(request, { error: "Akun dapur tidak ditemukan atau tidak aktif" }, 401);
+        credentialQuery = credentialQuery.eq("maker_user_id", assignment.maker_user_id);
+      } else {
+        credentialQuery = credentialQuery.eq("login_identifier", username);
+      }
+      const { data: credential, error: credentialError } = await credentialQuery.maybeSingle();
+      username = String(credential?.login_identifier ?? username);
       if (credentialError) return json(request, { error: "Authentication temporarily unavailable" }, 503);
       if (!credential || credential.credential_type !== "accountant_password" ||
           credential.hash_algorithm !== "pbkdf2_sha256" || !(await verifyPassword(password, credential.credential_hash))) {
