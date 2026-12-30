@@ -31,6 +31,7 @@ type NavigationItem = {
   to: string
   permission: Permission
   pageTitle: string
+  makerView?: 'workspace' | 'ops-real' | 'history' | 'admin'
   external?: boolean
 }
 type NavigationSection = { label: string; items: NavigationItem[] }
@@ -49,8 +50,10 @@ const navigationSections: NavigationSection[] = [
   {
     label: 'Modul Pencairan',
     items: [
-      { label: 'Maker-Pencairan', to: '/maker-pencairan', permission: 'maker-pencairan.view', pageTitle: 'Maker-Pencairan' },
-      { label: 'Pencairan-Gen', to: 'https://rversse.github.io/catatan-pencairan-gen/', permission: 'maker-pencairan.view', pageTitle: 'Pencairan-Gen', external: true }
+      { label: 'Pencairan', to: '/maker-pencairan?view=workspace', permission: 'maker-pencairan.view', pageTitle: 'Maker-Pencairan', makerView: 'workspace' },
+      { label: 'Operasional Real', to: '/maker-pencairan?view=ops-real', permission: 'maker-pencairan.view', pageTitle: 'Maker-Pencairan', makerView: 'ops-real' },
+      { label: 'Riwayat', to: '/maker-pencairan?view=history', permission: 'maker-pencairan.view', pageTitle: 'Maker-Pencairan', makerView: 'history' },
+      { label: 'Admin Panel', to: '/maker-pencairan?view=admin', permission: 'maker-pencairan.view', pageTitle: 'Maker-Pencairan', makerView: 'admin' }
     ]
   },
   {
@@ -247,7 +250,7 @@ export function AppLayout() {
         .map((section) => ({
           ...section,
           items: section.items
-            .filter((item) => canAccess(user?.role, item.permission))
+            .filter((item) => canAccess(user?.role, item.permission) && (item.makerView !== 'admin' || user?.role === 'admin'))
             .sort((a, b) => a.label.localeCompare(b.label, 'id', { sensitivity: 'base' }))
         }))
         .filter((section) => section.items.length > 0)
@@ -259,8 +262,12 @@ export function AppLayout() {
         .filter((item): item is NavigationItem => Boolean(item))
     : visibleNavigation
   const overflowActive = hasOverflow && !mobileNavItems.some((item) => item.to === pathname)
-  async function handleMakerOpen(event: React.MouseEvent<HTMLAnchorElement>) {
+  async function handleMakerOpen(event: React.MouseEvent<HTMLAnchorElement>, makerView: NonNullable<NavigationItem['makerView']>) {
     event.preventDefault()
+    if (pathname === '/maker-pencairan') {
+      navigate(`/maker-pencairan?view=${makerView}`)
+      return
+    }
     if (!session?.access_token || (user?.role !== 'admin' && user?.role !== 'accountant')) {
       error('Akses ditolak', 'Login melalui akun SIM-SPPG yang terdaftar untuk Maker-Pencairan.')
       return
@@ -274,7 +281,7 @@ export function AppLayout() {
         throw new Error(data?.error ?? invokeError?.message ?? 'SSO Maker gagal dibuat.')
       }
       window.sessionStorage.setItem('maker-session-token', data.access_token)
-      navigate('/maker-pencairan')
+      navigate(`/maker-pencairan?view=${makerView}`)
     } catch (cause) {
       console.error('Maker SSO gagal:', cause)
       error('Gagal membuka Maker-Pencairan', cause instanceof Error ? cause.message : 'Silakan coba lagi.')
@@ -338,7 +345,7 @@ export function AppLayout() {
                         key={item.to}
                         to={item.to}
                         viewTransition
-                        onClick={item.to === '/maker-pencairan' ? (event) => void handleMakerOpen(event) : undefined}
+                        onClick={item.makerView ? (event) => void handleMakerOpen(event, item.makerView!) : undefined}
                         onMouseEnter={() => preloadPage(item.to)}
                         onFocus={() => preloadPage(item.to)}
                         className={({ isActive }) => `app-nav-link${isActive ? ' is-active' : ''}`}
@@ -479,7 +486,7 @@ export function AppLayout() {
                 className="app-menu-backdrop"
                 aria-label="Tutup menu"
                 tabIndex={-1}
-                onClick={() => setMenuOpen(false)}
+                onClick={(event) => { if (item.makerView) { event.preventDefault(); void handleMakerOpen(event as unknown as React.MouseEvent<HTMLAnchorElement>, item.makerView) }; setMenuOpen(false) }}
               />
               <div className="app-menu-panel">
                 <div className="app-menu-head">
