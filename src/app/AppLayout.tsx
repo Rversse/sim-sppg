@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import appBrandIcon from '../../fav.svg'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Calculator,
   ChevronDown,
@@ -143,7 +143,7 @@ function getPageTitle(pathname: string) {
     navigationSections
       .flatMap((section) => section.items)
       .find(({ to }) => pathname === to)?.pageTitle ??
-    (pathname === '/real-import' ? 'Belanja Harian Real' : '')
+    (pathname === '/real-import' ? 'Belanja Harian Real' : pathname === '/maker-pencairan' ? 'Maker-Pencairan' : '')
   )
 }
 function getRoleLabel(role: string | undefined) {
@@ -218,6 +218,7 @@ export function AppLayout() {
   const { user, session } = useAuth()
   const { success, error } = useToast()
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const versionStatus = useAppVersionStatus()
   const [collapsedSections, setCollapsedSections] = useState<string[]>([])
   const [menuOpen, setMenuOpen] = useState(false)
@@ -266,7 +267,7 @@ export function AppLayout() {
         throw new Error(data?.error ?? invokeError?.message ?? 'SSO Maker gagal dibuat.')
       }
       window.sessionStorage.setItem('maker-session-token', data.access_token)
-      window.location.assign('/sim-sppg/maker-pencairan/')
+      navigate('/maker-pencairan')
     } catch (cause) {
       console.error('Maker SSO gagal:', cause)
       error('Gagal membuka Maker-Pencairan', cause instanceof Error ? cause.message : 'Silakan coba lagi.')
@@ -295,7 +296,7 @@ export function AppLayout() {
             <>
               <a
                 className="app-brand-switch"
-                href="/sim-sppg/maker-pencairan/" onClick={handleMakerOpen}
+                href="/sim-sppg/maker-pencairan" onClick={handleMakerOpen}
               >
                 <span className="app-brand-switch-mark" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none">
