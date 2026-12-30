@@ -330,25 +330,23 @@ export function AppLayout() {
                   id={section.label ? `nav-section-${section.label.toLowerCase().replace(/\s+/g, '-')}` : undefined}
                 >
                   {section.items.map((item) => {
-                    return (
-                      {item.external ? (
-                        <a key={item.to} href={item.to} target="_blank" rel="noreferrer" className="app-nav-link" aria-label={item.label}>
-                          <span className="app-nav-label">{item.label}</span>
-                        </a>
-                      ) : (
-                        <NavLink
-                          key={item.to}
-                          to={item.to}
-                          viewTransition
-                          onClick={item.to === '/maker-pencairan' ? (event) => void handleMakerOpen(event) : undefined}
-                          onMouseEnter={() => preloadPage(item.to)}
-                          onFocus={() => preloadPage(item.to)}
-                          className={({ isActive }) => `app-nav-link${isActive ? ' is-active' : ''}`}
-                          aria-label={item.label}
-                        >
-                          <span className="app-nav-label">{item.label}</span>
-                        </NavLink>
-                      )}
+                    return item.external ? (
+                      <a key={item.to} href={item.to} target="_blank" rel="noreferrer" className="app-nav-link" aria-label={item.label}>
+                        <span className="app-nav-label">{item.label}</span>
+                      </a>
+                    ) : (
+                      <NavLink
+                        key={item.to}
+                        to={item.to}
+                        viewTransition
+                        onClick={item.to === '/maker-pencairan' ? (event) => void handleMakerOpen(event) : undefined}
+                        onMouseEnter={() => preloadPage(item.to)}
+                        onFocus={() => preloadPage(item.to)}
+                        className={({ isActive }) => `app-nav-link${isActive ? ' is-active' : ''}`}
+                        aria-label={item.label}
+                      >
+                        <span className="app-nav-label">{item.label}</span>
+                      </NavLink>
                     )
                   })}
                 </div>
