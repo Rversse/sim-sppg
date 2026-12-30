@@ -32,6 +32,7 @@ type NavigationItem = {
   to: string
   permission: Permission
   pageTitle: string
+  external?: boolean
 }
 type NavigationSection = { label: string; items: NavigationItem[] }
 const navigationSections: NavigationSection[] = [
@@ -44,6 +45,13 @@ const navigationSections: NavigationSection[] = [
         permission: 'dashboard.view',
         pageTitle: 'Dashboard'
       }
+    ]
+  },
+  {
+    label: 'Modul Pencairan',
+    items: [
+      { label: 'Maker-Pencairan', to: '/maker-pencairan', permission: 'maker-pencairan.view', pageTitle: 'Maker-Pencairan' },
+      { label: 'Pencairan-Gen', to: 'https://rversse.github.io/catatan-pencairan-gen/', permission: 'maker-pencairan.view', pageTitle: 'Pencairan-Gen', external: true }
     ]
   },
   {
@@ -134,10 +142,6 @@ const mobileLabels: Record<string, string> = {
   '/maker-import': 'Import'
 }
 const primaryMobilePaths = ['/dashboard', '/bank', '/reports', '/maker-import']
-const externalLinks = [
-  { label: 'Maker-Pencairan', href: '/sim-sppg/maker-pencairan/' },
-  { label: 'Pencairan-Gen', href: 'https://rversse.github.io/catatan-pencairan-gen/' }
-]
 function getPageTitle(pathname: string) {
   return (
     navigationSections
@@ -239,7 +243,7 @@ export function AppLayout() {
   const visibleSections = user?.role === 'koperasi'
     ? [{ label: '', items: [koperasiRealNavigationItem] }]
     : user?.role === 'accountant'
-      ? []
+      ? navigationSections.filter((section) => section.label === 'Modul Pencairan')
     : navigationSections
         .map((section) => ({
           ...section,
@@ -289,49 +293,14 @@ export function AppLayout() {
   }
   return (
     <div className={'app-shell' + (user?.role === 'koperasi' ? ' is-koperasi' : '')}>
-      {user?.role !== 'koperasi' && user?.role !== 'accountant' ? <aside className="app-sidebar">
+      {user?.role !== 'koperasi' ? <aside className="app-sidebar">
         <div className="app-brand">
           <NavLink to="/dashboard" className="app-brand-home" aria-label="Dashboard">
             <span className="app-brand-mark" aria-hidden="true">
               <img src={appBrandIcon} alt="" />
             </span>
           </NavLink>
-          {user?.role === 'admin' ? (
-            <>
-              <a
-                className="app-brand-switch"
-                href="/sim-sppg/maker-pencairan" onClick={handleMakerOpen}
-              >
-                <span className="app-brand-switch-mark" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <path d="M6 3.75h8l4 4v12.5H6z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-                    <path d="M14 3.75v4h4M9 12h6M9 15.5h6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-                  </svg>
-                </span>
-                <span>Maker-Pencairan</span>
-                <svg className="app-brand-switch-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M8 16 16 8M9 8h7v7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </a>
-              <a
-                className="app-brand-switch"
-                href="https://rversse.github.io/catatan-pencairan-gen/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                <span className="app-brand-switch-mark" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <path d="M6 3.75h8l4 4v12.5H6z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-                    <path d="M14 3.75v4h4M9 12h6M9 15.5h6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-                  </svg>
-                </span>
-                <span>Pencairan-Gen</span>
-                <svg className="app-brand-switch-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M8 16 16 8M9 8h7v7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </a>
-            </>
-          ) : null}
+
         </div>
         <nav className="app-nav" aria-label="Navigasi utama">
           {visibleSections.map((section) => (
@@ -362,19 +331,24 @@ export function AppLayout() {
                 >
                   {section.items.map((item) => {
                     return (
-                      <NavLink
-                        key={item.to}
-                        to={item.to}
-                        viewTransition
-                        onMouseEnter={() => preloadPage(item.to)}
-                        onFocus={() => preloadPage(item.to)}
-                        className={({ isActive }) =>
-                          `app-nav-link${isActive ? ' is-active' : ''}`
-                        }
-                        aria-label={item.label}
-                      >
-                        <span className="app-nav-label">{item.label}</span>
-                      </NavLink>
+                      {item.external ? (
+                        <a key={item.to} href={item.to} target="_blank" rel="noreferrer" className="app-nav-link" aria-label={item.label}>
+                          <span className="app-nav-label">{item.label}</span>
+                        </a>
+                      ) : (
+                        <NavLink
+                          key={item.to}
+                          to={item.to}
+                          viewTransition
+                          onClick={item.to === '/maker-pencairan' ? (event) => void handleMakerOpen(event) : undefined}
+                          onMouseEnter={() => preloadPage(item.to)}
+                          onFocus={() => preloadPage(item.to)}
+                          className={({ isActive }) => `app-nav-link${isActive ? ' is-active' : ''}`}
+                          aria-label={item.label}
+                        >
+                          <span className="app-nav-label">{item.label}</span>
+                        </NavLink>
+                      )}
                     )
                   })}
                 </div>
@@ -433,7 +407,7 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
-      {user?.role !== 'koperasi' && user?.role !== 'accountant' ? (
+      {user?.role !== 'koperasi' ? (
         <>
           <nav className="app-mobile-nav" aria-label="Navigasi mobile">
             {mobileNavItems.map((item) => {
@@ -545,23 +519,7 @@ export function AppLayout() {
                     })}
                   </section>
                 ))}
-                {user?.role === 'admin' ? (
-                  <section className="app-menu-section">
-                    <h2>Aplikasi lain</h2>
-                    {externalLinks.map((link) => (
-                      <a
-                        key={link.href}
-                        className="app-menu-link"
-                        href={link.href}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        <ExternalLink aria-hidden="true" />
-                        <span>{link.label}</span>
-                      </a>
-                    ))}
-                  </section>
-                ) : null}
+
               </div>
             </div>
           ) : null}
