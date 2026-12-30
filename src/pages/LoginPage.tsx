@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
 import appBrandIcon from '../../fav.svg'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/features/auth/use-auth'
 import { useToast } from '@/features/ui/toast-context'
-import { loginWithUsername } from '@/features/auth/auth-service'
+import { getFunctionErrorMessage, loginWithUsername } from '@/features/auth/auth-service'
 import { supabase } from '@/lib/supabase'
 
 type LoginRole = 'admin' | 'accountant' | 'koperasi' | 'operator'
@@ -22,6 +23,7 @@ export function LoginPage() {
   const [kitchenId, setKitchenId] = useState('')
   const [loadingKitchens, setLoadingKitchens] = useState(false)
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [isLoggingIn, setIsLoggingIn] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
@@ -61,7 +63,8 @@ export function LoginPage() {
       let username: string
       if (role === 'accountant') {
         const { data, error } = await supabase.functions.invoke('maker-auth', { body: { action: 'migrate_accountant_login', kitchen_id: kitchenId, password } })
-        if (error || data?.error || !data?.ok || !data?.username) throw new Error(data?.error ?? error?.message ?? 'Login Akuntan gagal.')
+        if (error) throw new Error(await getFunctionErrorMessage(error, 'Layanan login Akuntan sedang bermasalah. Coba lagi.'))
+        if (data?.error || !data?.ok || !data?.username) throw new Error(data?.error ?? 'Login Akuntan gagal.')
         username = String(data.username)
       } else username = ROLE_USERNAME[role]
       const session = await loginWithUsername(username, password)
@@ -81,7 +84,7 @@ export function LoginPage() {
   }
 
   function changeRole(nextRole: LoginRole) {
-    setRole(nextRole); setPassword(''); setErrorMessage('')
+    setRole(nextRole); setPassword(''); setShowPassword(false); setErrorMessage('')
     if (nextRole !== 'accountant') setKitchenId('')
   }
 
@@ -91,10 +94,9 @@ export function LoginPage() {
         <div className="login-header">
           <div className="login-brand-mark" aria-hidden="true"><img src={appBrandIcon} alt="" /></div>
           <h1>Sistem Informasi SPPG</h1>
-          <p>Masuk menggunakan jenis akun dan password</p>
         </div>
         <form className="login-pin-field" onSubmit={(event) => void login(event)}>
-          <label htmlFor="login-role">Jenis Akun</label>
+          <label htmlFor="login-role">User</label>
           <select id="login-role" value={role} disabled={isLoggingIn} onChange={(event) => changeRole(event.target.value as LoginRole)} className="login-pin-input">
             <option value="admin">Admin</option><option value="accountant">Akuntan</option><option value="koperasi">Koperasi</option><option value="operator">Operator</option>
           </select>
@@ -105,12 +107,21 @@ export function LoginPage() {
               {!loadingKitchens && !kitchens.length && <option value="">Tidak ada dapur aktif</option>}
               {kitchens.map((kitchen) => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
             </select>
-          </> : <>
-            <label htmlFor="username">Username</label>
-            <input id="username" type="text" value={ROLE_USERNAME[role]} disabled readOnly className="login-pin-input" />
-          </>}
+          </> : null}
           <label htmlFor="password">Password</label>
-          <input id="password" type="password" autoComplete="current-password" maxLength={16} placeholder="8–16 karakter" value={password} disabled={isLoggingIn} onChange={(event) => { setPassword(event.target.value.replace(/\s/g, '').slice(0, 16)); setErrorMessage('') }} className="login-pin-input" />
+          <div className="login-password-control">
+            <input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" maxLength={16} placeholder="8–16 karakter" value={password} disabled={isLoggingIn} onChange={(event) => { setPassword(event.target.value.replace(/\s/g, '').slice(0, 16)); setErrorMessage('') }} className="login-pin-input" />
+            <button
+              type="button"
+              className="login-password-toggle"
+              onClick={() => setShowPassword((visible) => !visible)}
+              disabled={isLoggingIn}
+              aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+              title={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+            >
+              {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+            </button>
+          </div>
           <Button type="submit" disabled={isLoggingIn || !password.length || (role === 'accountant' && (!kitchenId || loadingKitchens))} className="login-submit-button w-full">{isLoggingIn ? 'Memproses...' : 'Masuk'}</Button>
         </form>
         {errorMessage && <p role="alert" className="login-error">{errorMessage}</p>}
