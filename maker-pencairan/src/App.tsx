@@ -1364,7 +1364,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
     setMasterError('')
 
     try {
-      const data = await getMakerMasterData()
+      const data = await getMakerMasterData(token)
       setMasterData(data)
     } catch (err) {
       if (silent) {
@@ -1377,7 +1377,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
     } finally {
       if (!silent) setMasterLoading(false)
     }
-  }, [])
+  }, [token])
 
   useEffect(() => {
     let cancelled = false
