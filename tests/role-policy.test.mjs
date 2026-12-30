@@ -59,3 +59,51 @@ test('Operator Dashboard CRUD is limited to OPS - Pencairan Real', () => {
   assert.equal(canManageDashboardTransaction('koperasi', 'ops_disbursement_real'), false)
 })
 
+
+
+test('Maker-Pencairan is exclusive to Admin and Akuntan', () => {
+  assert.equal(canAccess('admin', 'maker-pencairan.view'), true)
+  assert.equal(canAccess('accountant', 'maker-pencairan.view'), true)
+  assert.equal(canAccess('operator', 'maker-pencairan.view'), false)
+  assert.equal(canAccess('koperasi', 'maker-pencairan.view'), false)
+  assert.equal(canAccess('viewer', 'maker-pencairan.view'), false)
+})
+
+test('Akuntan can access only the Maker-Pencairan module', () => {
+  const allPermissions = [
+    'dashboard.view',
+    'dashboard.transaction.create',
+    'dashboard.ops-disbursement-real.manage',
+    'kitchen.view',
+    'kitchen.manage',
+    'disbursement-accounts.view',
+    'vehicle.view',
+    'vehicle.manage',
+    'supplier.view',
+    'supplier.manage',
+    'bank.view',
+    'bank.transaction.create',
+    'bank.export',
+    'reports.view',
+    'salary-calculation.view',
+    'maker-import.view',
+    'maker-pencairan.view',
+    'real-import.view',
+    'kpm-history.view'
+  ]
+
+  for (const permission of allPermissions) {
+    assert.equal(
+      canAccess('accountant', permission),
+      permission === 'maker-pencairan.view',
+      `Akuntan access policy mismatch for ${permission}`
+    )
+  }
+})
+
+test('Operator and Koperasi cannot access Maker-Pencairan', () => {
+  assert.equal(canAccess('operator', 'maker-pencairan.view'), false)
+  assert.equal(canAccess('koperasi', 'maker-pencairan.view'), false)
+  assert.equal(canAccess('operator', 'real-import.view'), false)
+  assert.equal(canAccess('koperasi', 'real-import.view'), true)
+})
