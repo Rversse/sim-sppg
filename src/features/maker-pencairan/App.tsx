@@ -593,8 +593,8 @@ function kitchenWorkspaceStorageKey(kitchenId: string) {
   return KITCHEN_WORKSPACE_STORAGE_PREFIX + kitchenId
 }
 
-function persistWorkspace(workspace: Omit<SavedWorkspace, 'version'>) {
-  if (!workspace.kitchenId) return
+function persistWorkspace(workspace: Omit<SavedWorkspace, 'version'>, disabled = false) {
+  if (disabled || !workspace.kitchenId) return
   persistWorkspaceToKey(workspace, STORAGE_KEY)
   persistWorkspaceToKey(workspace, kitchenWorkspaceStorageKey(workspace.kitchenId))
 }
@@ -1330,7 +1330,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
     if (typeof window === 'undefined') return
 
     const persistNow = () => {
-      persistWorkspace(workspaceRef.current)
+      if (!readOnlyPreview) persistWorkspace(workspaceRef.current)
     }
 
     const handleVisibilityChange = () => {
@@ -1898,7 +1898,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
   }
 
   function handleKitchenChange(nextKitchenId: string) {
-    persistWorkspace({ kitchenId, activeTransactionId, transactions })
+    persistWorkspace({ kitchenId, activeTransactionId, transactions }, readOnlyPreview)
     setKitchenId(nextKitchenId)
     setCopyMessage('')
 
@@ -3047,7 +3047,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
       const savedTransaction = normalizeTransaction({ ...nextTransaction, id: activeTransaction.id }, activeDate)
       setTransactions([savedTransaction])
       setActiveTransactionId(savedTransaction.id)
-      persistWorkspace({ kitchenId, activeTransactionId: savedTransaction.id, transactions: [savedTransaction] })
+      persistWorkspace({ kitchenId, activeTransactionId: savedTransaction.id, transactions: [savedTransaction] }, readOnlyPreview)
       setHistoryChangeBase(null)
       setHistoryEntryKeys([])
       setHistoryAdditionalKeys([])
@@ -3106,7 +3106,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
       setKitchenId(first.kitchenId)
       setTransactions([restored])
       setActiveTransactionId(1)
-      persistWorkspace({ kitchenId: first.kitchenId, activeTransactionId: 1, transactions: [restored] })
+      persistWorkspace({ kitchenId: first.kitchenId, activeTransactionId: 1, transactions: [restored] }, readOnlyPreview)
       setImportOpen(false)
       setImportConfirmOpen(false)
       setImportText('')
@@ -3181,7 +3181,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
                 const restoredKitchenId = String(payload.kitchenId ?? historyKitchenId)
                 setHistoryChangeBase(payload); setHistoryEntryKeys(getHistoryEntryKeys(restored)); setHistoryAdditionalKeys([])
                 setKitchenId(restoredKitchenId); setTransactions([restored]); setActiveTransactionId(1)
-                persistWorkspace({ kitchenId: restoredKitchenId, activeTransactionId: 1, transactions: [restored] })
+                persistWorkspace({ kitchenId: restoredKitchenId, activeTransactionId: 1, transactions: [restored] }, readOnlyPreview)
                 setHistoryMessage('Seluruh snapshot dimuat ke Form Utama. Revisi nominal, aktifkan Tambahan pada baris terkait, atau tambahkan transaksi baru di Form.')
                 onNavigate?.('workspace')
               }}
@@ -3201,7 +3201,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
                 const refreshed = normalizeTransaction({ ...source, id: 1 }, String(payload.transactionDate ?? source.date ?? today))
                 const refreshedKitchenId = String(payload.kitchenId ?? historyKitchenId)
                 setKitchenId(refreshedKitchenId); setTransactions([refreshed]); setActiveTransactionId(1)
-                persistWorkspace({ kitchenId: refreshedKitchenId, activeTransactionId: 1, transactions: [refreshed] })
+                persistWorkspace({ kitchenId: refreshedKitchenId, activeTransactionId: 1, transactions: [refreshed] }, readOnlyPreview)
               }}
             />
           ) : historySection === 'ops-real' ? (
