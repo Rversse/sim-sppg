@@ -1552,17 +1552,18 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
     (rule.accounts?.name ?? '').trim().toLocaleLowerCase('id-ID') === 'koperasi arutala'
   )
 
-  useEffect(() => {
-    if (!readOnlyPreview || !fixedKitchenId || !masterData || !selectedKitchen || transactions.length > 0) return
-    const previewTransaction = makeTransaction(1, today, rabRules, gasRules, selectedKitchen.name, masterData)
-    setTransactions([previewTransaction])
-    setActiveTransactionId(1)
-  }, [readOnlyPreview, fixedKitchenId, masterData, selectedKitchen, today, rabRules, gasRules, transactions.length])
+  const previewTransaction = useMemo(() => {
+    if (!readOnlyPreview || !fixedKitchenId || !masterData || !selectedKitchen) return null
+    return makeTransaction(1, today, rabRules, gasRules, selectedKitchen.name, masterData)
+  }, [readOnlyPreview, fixedKitchenId, masterData, selectedKitchen, today, rabRules, gasRules])
+  const effectiveTransactions = previewTransaction && transactions.length === 0
+    ? [previewTransaction]
+    : transactions
 
   const activeTransaction =
-    transactions.find(
+    effectiveTransactions.find(
       (transaction) => transaction.id === activeTransactionId
-    ) ?? transactions[0]
+    ) ?? effectiveTransactions[0]
 
   useEffect(() => {
     if (!selectedKitchen || !activeTransaction) return
@@ -1835,7 +1836,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
     accountId: string,
     productType: string
   ) {
-    const transaction = transactions.find((item) => item.id === transactionId)
+    const transaction = effectiveTransactions.find((item) => item.id === transactionId)
     if (!transaction) return
 
     // Be resilient to older drafts or incomplete transaction rows. If this
@@ -1860,7 +1861,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
     value: string,
     availableProducts: string[]
   ) {
-    const transaction = transactions.find((item) => item.id === transactionId)
+    const transaction = effectiveTransactions.find((item) => item.id === transactionId)
     if (!transaction) return
 
     const entry = transaction.rab.find((item) => item.accountId === accountId)
@@ -1913,7 +1914,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
   }
 
   function handleKitchenChange(nextKitchenId: string) {
-    persistWorkspace({ kitchenId, activeTransactionId, transactions }, readOnlyPreview)
+    persistWorkspace({ kitchenId, activeTransactionId, effectiveTransactions }, readOnlyPreview)
     setKitchenId(nextKitchenId)
     setCopyMessage('')
 
@@ -1924,7 +1925,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
     }
 
     const savedKitchen = readWorkspaceFromStorageKey(kitchenWorkspaceStorageKey(nextKitchenId))
-    const savedKitchenTransaction = savedKitchen?.transactions.find(
+    const savedKitchenTransaction = savedKitchen?.effectiveTransactions.find(
       (transaction) => transaction.id === savedKitchen.activeTransactionId
     ) ?? savedKitchen?.transactions[0]
     if (savedKitchen && savedKitchenTransaction && savedKitchen.kitchenId === nextKitchenId) {
