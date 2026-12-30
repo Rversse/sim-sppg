@@ -132,6 +132,9 @@ Deno.serve(async (request: Request) => {
           (simProfile.role === "accountant" && makerProfile.role !== "accountant")) {
         return json(request, { error: "Role SIM-SPPG tidak sesuai dengan profil Maker" }, 403);
       }
+      const { data: makerCredential, error: makerCredentialError } = await db.from("maker_credentials")
+        .select("must_change_credential").eq("maker_user_id", makerProfile.user_id).maybeSingle();
+      if (makerCredentialError || !makerCredential) return json(request, { error: "Credential Maker tidak dapat diverifikasi" }, 503);
       if (makerProfile.role === "accountant") {
         const { data: assignment, error: assignmentError } = await db.from("maker_assignments")
           .select("kitchen_id").eq("maker_user_id", makerProfile.user_id).maybeSingle();
@@ -148,7 +151,7 @@ Deno.serve(async (request: Request) => {
         access_token: simAccessToken,
         token_type: "Bearer",
         expires_at: authData.user?.last_sign_in_at ?? null,
-        must_change_credential: false,
+        must_change_credential: Boolean(makerCredential.must_change_credential),
         user: { id: makerProfile.user_id, role: makerProfile.role, display_name: makerProfile.display_name || (makerProfile.role === "admin" ? "Admin" : "Akuntan") },
       });
     }
@@ -433,9 +436,10 @@ Deno.serve(async (request: Request) => {
           credential_updated_at: new Date().toISOString(),
         }).eq("maker_user_id", linkedProfile.user_id);
         if (updateError) return json(request, { error: "Password SIM-SPPG tersimpan tetapi sinkronisasi Maker gagal. Hubungi Admin." }, 503);
-        await db.from("maker_sessions").update({
+        const { error: revokeError } = await db.from("maker_sessions").update({
           revoked_at: new Date().toISOString(), revoke_reason: "password_changed",
         }).eq("maker_user_id", linkedProfile.user_id).is("revoked_at", null);
+        if (revokeError) return json(request, { error: "Password berubah tetapi sesi Maker lama gagal dicabut. Hubungi Admin." }, 503);
         return json(request, { ok: true, must_change_credential: false });
       }
       if (sessionToken.length > 128) return json(request, { error: "Sesi tidak valid atau kedaluwarsa" }, 401);
