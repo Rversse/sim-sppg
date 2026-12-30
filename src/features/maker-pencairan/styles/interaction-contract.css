@@ -311,3 +311,34 @@
 :root .mp-app-shell main .mp-form-stack .mp-custom-field-dot.is-missing {
   background: var(--color-danger);
 }
+
+
+/* OPS Real: focus the rounded field wrapper, not a square outline around its input. */
+:root .mp-ops-real-dialog .grid > div > div:has(> input:focus-visible) {
+  border-color: var(--color-accent) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 0 0 3px var(--color-focus-ring) !important;
+}
+
+:root .mp-ops-real-dialog .grid > div > div > input:focus,
+:root .mp-ops-real-dialog .grid > div > div > input:focus-visible {
+  outline: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+:root .mp-ops-real-dialog .mp-ops-real-form-row > label {
+  gap: 6px !important;
+  padding-inline: 9px !important;
+}
+
+:root .mp-ops-real-dialog .mp-ops-real-form-row > label > input {
+  min-width: 0 !important;
+  padding-inline: 0 !important;
+  text-align: right !important;
+}
+
+:root .mp-ops-real-dialog .mp-ops-real-form-row > label > span {
+  white-space: nowrap;
+}
