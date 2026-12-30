@@ -47,7 +47,16 @@ export function LoginPage() {
     setErrorMessage('')
     setIsLoggingIn(true)
     try {
-      const session = await loginWithUsername(cleanUsername, password)
+      let session
+      try {
+        session = await loginWithUsername(cleanUsername, password)
+      } catch (primaryError) {
+        const { data: migration, error: migrationError } = await supabase.functions.invoke('maker-auth', {
+          body: { action: 'migrate_accountant_login', username: cleanUsername, password }
+        })
+        if (migrationError || migration?.error || !migration?.ok) throw primaryError
+        session = await loginWithUsername(cleanUsername, password)
+      }
       const { data: profile, error: profileError } = await supabase
         .from('profiles').select('role').eq('id', session.user.id).single()
       if (profileError || !profile) throw new Error('Profil akun tidak dapat diverifikasi')

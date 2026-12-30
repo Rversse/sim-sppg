@@ -185,6 +185,64 @@ Deno.serve(async (request: Request) => {
       return json(request, { ok: true, kitchens: kitchens ?? [] });
     }
 
+    if (action === "migrate_accountant_login") {
+      const username = String(body?.username ?? "").trim().toLowerCase();
+      const password = String(body?.password ?? "");
+      if (!/^akuntan\.[a-z0-9.]+@internal\.com$/.test(username) ||
+          !/^(?=.*[A-Za-z])(?=.*\d)[\x21-\x7E]{8,16}$/.test(password)) {
+        return json(request, { error: "Username atau password salah" }, 401);
+      }
+      const { data: credential, error: credentialError } = await db.from("maker_credentials")
+        .select("maker_user_id,credential_type,credential_hash,hash_algorithm")
+        .eq("login_identifier", username).maybeSingle();
+      if (credentialError) return json(request, { error: "Authentication temporarily unavailable" }, 503);
+      if (!credential || credential.credential_type !== "accountant_password" ||
+          credential.hash_algorithm !== "pbkdf2_sha256" || !(await verifyPassword(password, credential.credential_hash))) {
+        return json(request, { error: "Username atau password salah" }, 401);
+      }
+      const { data: makerProfile, error: makerProfileError } = await db.from("maker_profiles")
+        .select("user_id,role,is_active,auth_user_id").eq("user_id", credential.maker_user_id).maybeSingle();
+      if (makerProfileError) return json(request, { error: "Account service unavailable" }, 503);
+      if (!makerProfile || makerProfile.role !== "accountant" || !makerProfile.is_active) {
+        return json(request, { error: "Akun Akuntan tidak aktif" }, 403);
+      }
+      const { data: assignment, error: assignmentError } = await db.from("maker_assignments")
+        .select("kitchen_id").eq("maker_user_id", makerProfile.user_id).maybeSingle();
+      if (assignmentError || !assignment) return json(request, { error: "Penugasan dapur tidak tersedia" }, 403);
+      const { data: kitchen, error: kitchenError } = await db.from("kitchens")
+        .select("id").eq("id", assignment.kitchen_id).eq("is_active", true).maybeSingle();
+      if (kitchenError || !kitchen) return json(request, { error: "Dapur Akuntan tidak aktif" }, 403);
+
+      if (!makerProfile.auth_user_id) {
+        const { data: created, error: createError } = await db.auth.admin.createUser({
+          email: username, password, email_confirm: true,
+          user_metadata: { username, migrated_from_maker: true },
+        });
+        if (createError || !created.user) {
+          if (createError?.message?.toLowerCase().includes("already")) {
+            return json(request, { error: "Identitas login sudah ada. Hubungi Admin untuk menyelesaikan pengaitan akun." }, 409);
+          }
+          return json(request, { error: "Akun SIM-SPPG gagal dibuat. Coba lagi atau hubungi Admin." }, 503);
+        }
+        const authUserId = created.user.id;
+        const { error: profileInsertError } = await db.from("profiles").insert({
+          id: authUserId, username, role: "accountant",
+        });
+        if (profileInsertError) {
+          await db.auth.admin.deleteUser(authUserId);
+          return json(request, { error: "Profil SIM-SPPG gagal dibuat; tidak ada perubahan pada akun Maker lama." }, 503);
+        }
+        const { error: linkError } = await db.from("maker_profiles").update({ auth_user_id: authUserId })
+          .eq("user_id", makerProfile.user_id).is("auth_user_id", null);
+        if (linkError) {
+          await db.from("profiles").delete().eq("id", authUserId);
+          await db.auth.admin.deleteUser(authUserId);
+          return json(request, { error: "Pengaitan akun gagal; silakan coba kembali." }, 503);
+        }
+      }
+      return json(request, { ok: true, username, migrated: !makerProfile.auth_user_id });
+    }
+
     if (action === "login") {
       const role = String(body?.role ?? "");
       const password = String(body?.password ?? "");
