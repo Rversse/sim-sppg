@@ -13,6 +13,7 @@ type Accountant = {
   resolved_accountant_name: string | null
   is_active: boolean
   email: string | null
+  auth_linked: boolean
   must_change_credential: boolean
   credential_updated_at: string | null
   kitchen: Kitchen | null
@@ -469,6 +470,7 @@ export default function AdminPanel({ token }: { token: string }) {
                             </div>
                             <div className="flex flex-wrap items-center gap-2">
                               <span className={account.is_active ? 'rounded-full border border-emerald-700/60 bg-emerald-950/40 px-2.5 py-1 text-[10px] text-emerald-300' : 'rounded-full border border-rose-700/60 bg-rose-950/40 px-2.5 py-1 text-[10px] text-rose-300'}>{account.is_active ? 'Aktif' : 'Nonaktif'}</span>
+                              <span className={account.auth_linked ? 'rounded-full border border-emerald-700/60 bg-emerald-950/40 px-2.5 py-1 text-[10px] text-emerald-300' : 'rounded-full border border-amber-700/60 bg-amber-950/30 px-2.5 py-1 text-[10px] text-amber-200'}>{account.auth_linked ? 'Login SIM-SPPG aktif' : 'Perlu migrasi login'}</span>
                               {account.must_change_credential && <span className="rounded-full border border-amber-700/60 bg-amber-950/30 px-2.5 py-1 text-[10px] text-amber-200">Ganti password</span>}
                               {account.login_lock?.locked_at && <span className="rounded-full border border-rose-700/70 bg-rose-950/40 px-2.5 py-1 text-[10px] font-semibold text-rose-200">Login diblokir · 5/5</span>}
                               {!account.login_lock?.locked_at && Boolean(account.login_lock?.failed_attempts) && <span className="rounded-full border border-amber-700/60 bg-amber-950/30 px-2.5 py-1 text-[10px] text-amber-200">Percobaan gagal · {account.login_lock?.failed_attempts}/5</span>}
