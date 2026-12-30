@@ -108,7 +108,7 @@ Deno.serve(async (request: Request) => {
       const [kitchensResult, draftsResult, kpmResult, rulesResult, opsDisbursementResult, opsRealResult] = await Promise.all([
         db.from("kitchens").select("id,name").eq("is_active", true).order("name"),
         db.from("maker_drafts").select("kitchen_id").eq("transaction_date", transactionDate).is("deleted_at", null),
-        db.from("maker_kpm_daily").select("kitchen_id").eq("kpm_date", transactionDate),
+        db.from("maker_kpm_daily").select("kitchen_id").eq("kpm_date", transactionDate).eq("is_cleared", false),
         db.from("kitchen_operational_account_rules").select("kitchen_id,target_role")
           .eq("rule_type", "ops_harian").eq("is_active", true).eq("mapping_status", "active"),
         db.from("transactions").select("kitchen_id,amount,destination_label")
@@ -188,7 +188,7 @@ Deno.serve(async (request: Request) => {
       return Boolean(kitchen);
     };
 
-    if (action === "kpm_daily_list" || action === "kpm_daily_batch_save") {
+    if (action === "kpm_daily_list" || action === "kpm_daily_batch_save" || action === "kpm_daily_batch_clear") {
       const kitchenId = body?.kitchen_id;
       const dateFrom = body?.date_from;
       const dateTo = body?.date_to;
@@ -201,13 +201,35 @@ Deno.serve(async (request: Request) => {
       if (action === "kpm_daily_list") {
         const { data, error } = await db.from("maker_kpm_daily")
           .select("id,kitchen_id,kpm_date,jumlah_kpm,initial_value,initial_source,latest_source,version,created_at,updated_at,created_by,updated_by")
-          .eq("kitchen_id", kitchenId).gte("kpm_date", dateFrom).lte("kpm_date", dateTo)
+          .eq("kitchen_id", kitchenId).eq("is_cleared", false).gte("kpm_date", dateFrom).lte("kpm_date", dateTo)
           .order("kpm_date", { ascending: true });
         if (error) return json(request, { error: "Riwayat KPM gagal dimuat" }, 503);
         return json(request, { ok: true, records: data ?? [] });
       }
 
       const rawItems = body?.items;
+      if (action === "kpm_daily_batch_clear") {
+        if (!Array.isArray(rawItems) || rawItems.length < 1 || rawItems.length > 100) {
+          return json(request, { error: "Batch reset KPM tidak valid (maksimal 100 tanggal)" }, 400);
+        }
+        const clearItems = rawItems.map((item: Record<string, unknown>) => ({
+          kitchen_id: kitchenId,
+          kpm_date: item?.kpm_date,
+        }));
+        if (clearItems.some((item: { kpm_date: unknown }) =>
+          !validDate(item.kpm_date) || String(item.kpm_date) < dateFrom || String(item.kpm_date) > dateTo
+        )) return json(request, { error: "Tanggal reset KPM tidak valid" }, 400);
+
+        const { data, error } = await db.rpc("maker_kpm_daily_batch_clear", {
+          p_actor_user_id: profile.user_id,
+          p_actor_name: profile.display_name,
+          p_items: clearItems,
+        });
+        if (error) return json(request, { error: "KPM gagal direset" }, 503);
+        if (!data?.ok) return json(request, { error: "Batch reset KPM tidak valid" }, 400);
+        return json(request, { ok: true, updated_count: data.updated_count ?? 0 });
+      }
+
       if (!Array.isArray(rawItems) || rawItems.length < 1 || rawItems.length > 100) {
         return json(request, { error: "Batch KPM tidak valid (maksimal 100 tanggal)" }, 400);
       }
