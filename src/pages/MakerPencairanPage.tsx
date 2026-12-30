@@ -198,7 +198,7 @@ export function MakerPencairanPage() {
           <button type="button" onClick={() => navigate('/maker-pencairan/admin')} className="rounded-lg border border-amber-600/60 px-3 py-2 text-xs font-semibold">Keluar dari Pratinjau</button>
         </div>
       )}
-      <div inert={isAccountantPreview || undefined} aria-label={isAccountantPreview ? 'Pratinjau Akuntan baca saja' : undefined}>
+      <div inert={isAccountantPreview || undefined} className={isAccountantPreview ? 'mp-accountant-preview-readonly' : undefined} aria-label={isAccountantPreview ? 'Pratinjau Akuntan baca saja' : undefined}>
         <MakerWorkspace
           fixedKitchen={!isAdmin || isAccountantPreview}
           fixedKitchenId={isAccountantPreview ? previewKitchenId ?? undefined : undefined}
