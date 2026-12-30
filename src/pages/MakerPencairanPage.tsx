@@ -20,6 +20,12 @@ import '@/features/maker-pencairan/styles/skeleton.css'
 const AdminPanel = lazy(() => import('@/features/maker-pencairan/AdminPanel'))
 
 type MakerView = 'workspace' | 'ops-real' | 'history' | 'admin'
+const LEGACY_MAKER_VIEW_PATHS: Record<string, string> = {
+  workspace: '/maker-pencairan',
+  'ops-real': '/maker-pencairan/ops-real',
+  history: '/maker-pencairan/riwayat',
+  admin: '/maker-pencairan/admin'
+}
 const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d)[\x21-\x7E]{8,16}$/
 
 function MakerCredentialChange({ token, onComplete }: { token: string; onComplete: () => void }) {
@@ -88,12 +94,6 @@ export function MakerPencairanPage() {
   const [retryStatusCheck, setRetryStatusCheck] = useState(0)
   const normalizedPath = location.pathname.endsWith('/') ? location.pathname.slice(0, -1) : location.pathname
   const legacyRequestedView = searchParams.get('view')
-  const legacyViewPaths: Record<string, string> = {
-    workspace: '/maker-pencairan',
-    'ops-real': '/maker-pencairan/ops-real',
-    history: '/maker-pencairan/riwayat',
-    admin: '/maker-pencairan/admin'
-  }
   const view: MakerView = normalizedPath === '/maker-pencairan/admin'
     ? 'admin'
     : normalizedPath === '/maker-pencairan/ops-real'
@@ -113,7 +113,7 @@ export function MakerPencairanPage() {
     const nextParams = new URLSearchParams(searchParams)
     nextParams.delete('view')
     const hasPreview = nextParams.has('preview_user') && nextParams.has('preview_kitchen')
-    const targetPath = hasPreview ? '/maker-pencairan/preview' : legacyViewPaths[legacyRequestedView] ?? '/maker-pencairan'
+    const targetPath = hasPreview ? '/maker-pencairan/preview' : LEGACY_MAKER_VIEW_PATHS[legacyRequestedView] ?? '/maker-pencairan'
     const query = nextParams.toString()
     navigate({ pathname: targetPath, search: query ? `?${query}` : '' }, { replace: true })
   }, [normalizedPath, legacyRequestedView, searchParams, navigate])
