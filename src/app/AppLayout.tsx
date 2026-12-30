@@ -23,6 +23,7 @@ import { VehicleExpiryNotification } from '@/components/ui/VehicleExpiryNotifica
 import { preloadPage } from '@/app/lazy-pages'
 import { canAccess, type Permission } from '@/features/auth/role-policy'
 import { useAuth } from '@/features/auth/use-auth'
+import { supabase } from '@/lib/supabase'
 import { useToast } from '@/features/ui/toast-context'
 
 type NavigationItem = {
