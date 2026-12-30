@@ -150,10 +150,6 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
     return () => window.clearTimeout(timer)
   }, [load])
 
-  useEffect(() => {
-    if (!loading && data.available_kitchens.length === 0 && activeTab === 'accounts') setActiveTab('status')
-  }, [loading, data.available_kitchens.length, activeTab])
-
   const loadDailyStatus = useCallback(async () => {
     setDailyStatusLoading(true)
     setDailyStatusError('')
@@ -372,13 +368,13 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
       {message && <div role="status" className="rounded-xl border border-emerald-700/50 bg-emerald-950/30 p-3 text-sm text-emerald-200">{message}</div>}
 
       <div role="tablist" aria-label="Bagian Admin Panel" className={`grid gap-2 rounded-xl border border-slate-700/80 bg-slate-950/45 p-1.5 ${!loading && data.available_kitchens.length > 0 ? 'grid-cols-3' : 'grid-cols-2'}`}>
-        <button type="button" role="tab" aria-selected={activeTab === 'status'} onClick={() => setActiveTab('status')} className={`rounded-lg border px-3 py-2.5 text-sm font-semibold transition ${activeTab === 'status' ? 'border-blue-500/60 bg-blue-600 text-white' : 'border-transparent bg-transparent text-slate-400 hover:bg-slate-800 hover:text-white'}`}>Status Input Data</button>
+        <button type="button" role="tab" aria-selected={activeTab === 'status' || (!loading && data.available_kitchens.length === 0 && activeTab === 'accounts')} onClick={() => setActiveTab('status')} className={`rounded-lg border px-3 py-2.5 text-sm font-semibold transition ${(activeTab === 'status' || (!loading && data.available_kitchens.length === 0 && activeTab === 'accounts')) ? 'border-blue-500/60 bg-blue-600 text-white' : 'border-transparent bg-transparent text-slate-400 hover:bg-slate-800 hover:text-white'}`}>Status Input Data</button>
         {!loading && data.available_kitchens.length > 0 && (
           <button type="button" role="tab" aria-selected={activeTab === 'accounts'} onClick={() => setActiveTab('accounts')} className={`rounded-lg border px-3 py-2.5 text-sm font-semibold transition ${activeTab === 'accounts' ? 'border-blue-500/60 bg-blue-600 text-white' : 'border-transparent bg-transparent text-slate-400 hover:bg-slate-800 hover:text-white'}`}>Manajemen Akun</button>
         )}
         <button type="button" role="tab" aria-selected={activeTab === 'ops-compare'} onClick={() => setActiveTab('ops-compare')} className={`rounded-lg border px-3 py-2.5 text-sm font-semibold transition ${activeTab === 'ops-compare' ? 'border-blue-500/60 bg-blue-600 text-white' : 'border-transparent bg-transparent text-slate-400 hover:bg-slate-800 hover:text-white'}`}>Perbandingan OPS</button>
       </div>
-      {activeTab === 'status' && (
+      {(activeTab === 'status' || (!loading && data.available_kitchens.length === 0 && activeTab === 'accounts')) && (
         <div className="rounded-xl border border-slate-700/75 bg-slate-950/45 p-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
