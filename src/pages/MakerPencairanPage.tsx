@@ -78,11 +78,6 @@ function MakerCredentialChange({ token, onComplete }: { token: string; onComplet
   )
 }
 
-function masterDataKitchenName(kitchenId: string | null) {
-  if (!kitchenId) return 'Dapur tidak dipilih'
-  return kitchenId
-}
-
 export function MakerPencairanPage() {
   const { user, session } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
