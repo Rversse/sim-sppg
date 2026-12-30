@@ -4649,3 +4649,79 @@ main .mp-form-stack .mp-salary-flex-row:has(.mp-revision-nominal){
   opacity: 0.58 !important;
   filter: saturate(0.55);
 }
+
+
+/* Final Gaji Security layout contract. Keep the category, period, account mapping
+   and nominal on one aligned desktop row; never let generic salary rules override it. */
+:root .mp-app-shell main .mp-form-stack .mp-security-flex-row {
+  display: grid !important;
+  grid-template-columns: max-content minmax(180px, 220px) minmax(0, 1fr) 150px !important;
+  grid-template-areas: "tag period account amount" !important;
+  align-items: center !important;
+  column-gap: 10px !important;
+  row-gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-tag { grid-area: tag !important; }
+:root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-period {
+  grid-area: period !important;
+  width: 100% !important;
+  max-width: 220px !important;
+  min-width: 0 !important;
+}
+:root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-account {
+  grid-area: account !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr) !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+:root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-nominal {
+  grid-area: amount !important;
+  width: 150px !important;
+  max-width: 150px !important;
+  min-width: 0 !important;
+}
+:root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-nominal > input {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+@media (max-width: 1023px) {
+  :root .mp-app-shell main .mp-form-stack .mp-security-flex-row {
+    grid-template-columns: max-content minmax(0, 1fr) 120px !important;
+    grid-template-areas: "tag period amount" "account account account" !important;
+  }
+  :root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-period { max-width: none !important; }
+  :root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-account {
+    grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr) !important;
+  }
+  :root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-nominal {
+    width: 120px !important;
+    max-width: 120px !important;
+  }
+}
+
+@media (max-width: 639px) {
+  :root .mp-app-shell main .mp-form-stack .mp-security-flex-row {
+    grid-template-columns: minmax(0, 1fr) minmax(145px, 1.15fr) !important;
+    grid-template-areas: "tag period" "account account" "amount amount" !important;
+  }
+  :root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-tag {
+    width: 100% !important;
+    justify-self: stretch !important;
+  }
+  :root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-account {
+    grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr) !important;
+    gap: 6px !important;
+  }
+  :root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-nominal {
+    width: min(160px, 45vw) !important;
+    max-width: min(160px, 45vw) !important;
+    justify-self: end !important;
+  }
+}
