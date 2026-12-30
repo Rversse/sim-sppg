@@ -9,7 +9,7 @@ import { useToast } from '@/features/ui/toast-context'
 import { loginWithUsername } from '@/features/auth/auth-service'
 import { supabase } from '@/lib/supabase'
 
-const PASSWORD_PATTERN = /^(?:\\d{8}|(?=.*[A-Za-z])(?=.*\\d)[\\x21-\\x7E]{8,16})$/
+const PASSWORD_PATTERN = /^(?:\d{8}|(?=.*[A-Za-z])(?=.*\d)[\x21-\x7E]{8,16})$/
 
 export function LoginPage() {
   const navigate = useNavigate()
@@ -85,7 +85,7 @@ export function LoginPage() {
           <label htmlFor="username">Username</label>
           <input id="username" type="text" autoComplete="username" maxLength={120} value={username} disabled={isLoggingIn} onChange={(event) => { setUsername(event.target.value); setErrorMessage('') }} className="login-pin-input" />
           <label htmlFor="password">Password</label>
-          <input id="password" type="password" autoComplete="current-password" maxLength={16} value={password} disabled={isLoggingIn} onChange={(event) => { setPassword(event.target.value.replace(/\\s/g, '').slice(0, 16)); setErrorMessage('') }} className="login-pin-input" />
+          <input id="password" type="password" autoComplete="current-password" maxLength={16} value={password} disabled={isLoggingIn} onChange={(event) => { setPassword(event.target.value.replace(/\s/g, '').slice(0, 16)); setErrorMessage('') }} className="login-pin-input" />
           <p className="login-pin-hint">Password 8–16 karakter, minimal huruf dan angka. PIN lama 8 digit tetap berlaku selama transisi.</p>
           <Button type="submit" disabled={isLoggingIn || !username.trim() || !PASSWORD_PATTERN.test(password)} className="w-full">{isLoggingIn ? 'Memproses...' : 'Masuk'}</Button>
         </form>
