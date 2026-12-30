@@ -237,10 +237,12 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
     setBusy(account.user_id)
     setError('')
     setMessage('')
+    setNotice(null)
     try {
-      await adminRequest(token, { action: 'reset_password', user_id: account.user_id, password })
+      const result = await adminRequest<{ warning?: string }>(token, { action: 'reset_password', user_id: account.user_id, password })
       setNotice({ title: 'Password berhasil dibuat', kind: 'single', kitchen: account.kitchen?.name ?? account.display_name, password })
-      setMessage(`Password akun ${account.display_name} berhasil direset. Sesi lama sudah dicabut.`)
+      setMessage(`Password akun ${account.display_name} berhasil direset.`)
+      if (result.warning) setError(result.warning)
       await load()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mereset password.')
@@ -269,7 +271,7 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
       return { user_id: account.user_id, password }
     })
 
-    setBusy("bulk-reset"); setError(""); setMessage("")
+    setBusy("bulk-reset"); setError(""); setMessage(""); setNotice(null)
     try {
       const result = await adminRequest<{
         total: number
@@ -293,7 +295,7 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
         kind: "bulk",
         accounts: deliveredCredentials
       } : null)
-      setMessage(`Reset berhasil: ${result.reset_count}/${result.total} akun. ${result.linked_count} identitas login SIM-SPPG sudah disiapkan. Semua Akuntan wajib mengganti password saat login pertama.`)
+      setMessage(`Reset selesai: ${result.reset_count}/${result.total} akun.`)
       const failures = result.results.filter(item => item.status === "failed")
       const warnings = result.results.filter(item => item.warning)
       const resultDetails = [
@@ -560,7 +562,7 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
                               {!account.login_lock?.locked_at && Boolean(account.login_lock?.failed_attempts) && <span className="rounded-full border border-amber-700/60 bg-amber-950/30 px-2.5 py-1 text-[10px] text-amber-200">Percobaan gagal · {account.login_lock?.failed_attempts}/5</span>}
                             </div>
                           </div>
-                          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(135px,0.85fr)_minmax(150px,1fr)_40px_auto_auto_auto] sm:items-end">
+                          <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-[minmax(135px,0.85fr)_minmax(150px,1fr)_40px_auto_auto_auto] md:items-end">
                             <label className="block min-w-0 text-xs font-medium text-slate-300">Sumber Nama Akuntan
                               <select value={accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg'} onChange={(e) => setAccountantNameSourceEdits(current => ({ ...current, [account.user_id]: e.target.value as 'sim_sppg' | 'manual' }))} className="mt-1.5 h-10 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-2 text-xs text-white">
                                 <option value="sim_sppg">Data Rekening SIM-SPPG</option>
