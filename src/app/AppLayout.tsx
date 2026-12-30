@@ -215,7 +215,7 @@ function useAppVersionStatus(): VersionStatus {
 }
 
 export function AppLayout() {
-  const { user } = useAuth()
+  const { user, session } = useAuth()
   const { success, error } = useToast()
   const { pathname } = useLocation()
   const versionStatus = useAppVersionStatus()
@@ -251,6 +251,28 @@ export function AppLayout() {
         .filter((item): item is NavigationItem => Boolean(item))
     : visibleNavigation
   const overflowActive = hasOverflow && !mobileNavItems.some((item) => item.to === pathname)
+  async function handleMakerOpen(event: React.MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault()
+    if (!session?.access_token || user?.role !== 'admin') {
+      error('Akses ditolak', 'Login sebagai Admin SIM-SPPG terlebih dahulu.')
+      return
+    }
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke('maker-auth', {
+        body: { action: 'sso_exchange' },
+        headers: { Authorization: `Bearer ${session.access_token}` }
+      })
+      if (invokeError || data?.error || !data?.access_token || !data?.user) {
+        throw new Error(data?.error ?? invokeError?.message ?? 'SSO Maker gagal dibuat.')
+      }
+      window.sessionStorage.setItem('maker-session-token', data.access_token)
+      window.location.assign('/sim-sppg/maker-pencairan/')
+    } catch (cause) {
+      console.error('Maker SSO gagal:', cause)
+      error('Gagal membuka Maker-Pencairan', cause instanceof Error ? cause.message : 'Silakan coba lagi.')
+    }
+  }
+
   async function handleLogout() {
     const { error: signOutError } = await supabase.auth.signOut()
     if (signOutError) {
@@ -273,9 +295,7 @@ export function AppLayout() {
             <>
               <a
                 className="app-brand-switch"
-                href="/sim-sppg/maker-pencairan/"
-                target="_blank"
-                rel="noreferrer"
+                href="/sim-sppg/maker-pencairan/" onClick={handleMakerOpen}
               >
                 <span className="app-brand-switch-mark" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none">
