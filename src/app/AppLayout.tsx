@@ -230,6 +230,25 @@ export function AppLayout() {
   const { success, error } = useToast()
   const { pathname, search } = useLocation()
   const searchParams = new URLSearchParams(search)
+  const [makerAccountantName, setMakerAccountantName] = useState('Akuntan')
+
+  useEffect(() => {
+    if (user?.role !== 'accountant' || !pathname.startsWith('/maker-pencairan')) {
+      setMakerAccountantName('Akuntan')
+      return
+    }
+    let active = true
+    void supabase.functions.invoke('maker-auth', { body: { action: 'credential_status' } })
+      .then(({ data, error }) => {
+        if (!active) return
+        const name = !error && typeof data?.user?.display_name === 'string'
+          ? data.user.display_name.trim()
+          : ''
+        setMakerAccountantName(name && name !== 'Nama Akuntan belum diatur' ? name : 'Akuntan')
+      })
+      .catch(() => { if (active) setMakerAccountantName('Akuntan') })
+    return () => { active = false }
+  }, [user?.id, user?.role, pathname])
   const isAccountantPreview = user?.role === 'admin' && pathname.startsWith('/maker-pencairan') && Boolean(searchParams.get('preview_user') && searchParams.get('preview_kitchen'))
   const versionStatus = useAppVersionStatus()
   const [collapsedSections, setCollapsedSections] = useState<string[]>([])
@@ -357,7 +376,7 @@ export function AppLayout() {
         <header className="app-header">
           <div className="app-header-left">
             <div className="app-page-heading">
-              <h1 className="app-page-title">{user?.role === 'koperasi' ? 'Belanja Harian Real' : getPageTitle(pathname)}</h1>
+              <h1 className="app-page-title">{user?.role === 'koperasi' ? 'Belanja Harian Real' : user?.role === 'accountant' && pathname.startsWith('/maker-pencairan') ? makerAccountantName : getPageTitle(pathname)}</h1>
             </div>
           </div>
           <div className="app-user">
