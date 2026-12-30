@@ -93,21 +93,18 @@ function PasswordGuidance({ value }: { value: string }) {
 }
 type KitchenOption = { id: string; name: string }
 
-function LoginScreen({ onLogin }: { onLogin: (role: 'admin' | 'accountant', kitchenId: string, password: string) => Promise<void> }) {
-  const [role, setRole] = useState<'admin' | 'accountant' | null>(null)
+function LoginScreen({ onLogin }: { onLogin: (kitchenId: string, password: string) => Promise<void> }) {
   const [kitchens, setKitchens] = useState<KitchenOption[]>([])
   const [kitchenId, setKitchenId] = useState('')
-  const [loadingKitchens, setLoadingKitchens] = useState(false)
+  const [loadingKitchens, setLoadingKitchens] = useState(true)
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [shake, setShake] = useState(false)
   const passwordRef = useRef<HTMLInputElement>(null)
   const busyRef = useRef(false)
 
   useEffect(() => {
-    if (role !== 'accountant' || kitchens.length) return
     let active = true
     void authRequest({ action: 'list_kitchens' }).then((result) => {
       if (!active) return
@@ -119,17 +116,15 @@ function LoginScreen({ onLogin }: { onLogin: (role: 'admin' | 'accountant', kitc
       if (active) setError(err instanceof Error ? err.message : 'Daftar dapur gagal dimuat.')
     }).finally(() => { if (active) setLoadingKitchens(false) })
     return () => { active = false }
-  }, [role, kitchens.length])
+  }, [])
 
   async function submit() {
-    if (!role) return
-    const migrationPin = role === 'admin' && /^\d{8}$/.test(password)
-    if (!migrationPin && !PASSWORD_PATTERN.test(password)) {
+    if (!PASSWORD_PATTERN.test(password)) {
       setError('Password harus 8–16 karakter, minimal huruf dan angka, tanpa spasi.')
       passwordRef.current?.focus()
       return
     }
-    if (role === 'accountant' && !kitchenId) {
+    if (!kitchenId) {
       setError('Pilih dapur terlebih dahulu.')
       return
     }
@@ -138,19 +133,13 @@ function LoginScreen({ onLogin }: { onLogin: (role: 'admin' | 'accountant', kitc
     setBusy(true)
     setError('')
     try {
-      await onLogin(role, role === 'accountant' ? kitchenId : '', password)
+      await onLogin(kitchenId, password)
     } catch (err) {
       const status = (err as Error & { status?: number })?.status
       const rawMessage = err instanceof Error ? err.message : 'Login gagal.'
-      const message = status === 401
-        ? role === 'admin' ? 'Password Admin salah.' : 'Password salah.'
-        : status === 423 ? 'Akses login dapur ini diblokir setelah 5 kali percobaan gagal. Silakan hubungi Admin untuk membuka blokir.' : rawMessage
-      setError(message)
-      if (role === 'admin' && status === 401) {
-        setPassword('')
-        setShake(false)
-        requestAnimationFrame(() => { setShake(true); passwordRef.current?.focus() })
-      }
+      setError(status === 401 ? 'Password salah.' : status === 423
+        ? 'Akses login dapur ini diblokir setelah 5 kali percobaan gagal. Silakan hubungi Admin.'
+        : rawMessage)
     } finally {
       busyRef.current = false
       setBusy(false)
@@ -162,48 +151,35 @@ function LoginScreen({ onLogin }: { onLogin: (role: 'admin' | 'accountant', kitc
       <div className="mp-auth-card mp-auth-card--login w-full max-w-md rounded-2xl border border-slate-700/70 bg-slate-900/85 p-6 shadow-xl sm:p-8">
         <div className="mb-7 text-center">
           <p className="mp-auth-title text-lg font-bold tracking-tight text-white">Maker Pencairan</p>
-          <h1 className="mp-auth-subtitle mt-1 text-xs font-semibold uppercase tracking-[0.24em] text-emerald-400">LOGIN</h1>
+          <h1 className="mp-auth-subtitle mt-1 text-xs font-semibold uppercase tracking-[0.24em] text-emerald-400">LOGIN AKUNTAN</h1>
+          <p className="mp-auth-hint mt-2 text-xs text-slate-500">Admin masuk melalui akun SIM-SPPG.</p>
         </div>
-        <div className="mp-auth-role-switcher grid grid-cols-2 gap-2 rounded-xl border border-slate-700 bg-slate-950 p-1">
-          <button type="button" data-option-button="true" data-selected={role === 'admin'} onClick={() => { setRole('admin'); setLoadingKitchens(false); setError(''); setPassword('') }} className="mp-auth-role-button rounded-lg px-3 py-2.5 text-sm font-semibold">Admin</button>
-          <button type="button" data-option-button="true" data-selected={role === 'accountant'} onClick={() => { setRole('accountant'); setLoadingKitchens(kitchens.length === 0); setError(''); setPassword('') }} className="mp-auth-role-button rounded-lg px-3 py-2.5 text-sm font-semibold">Akuntan</button>
-        </div>
-        <div className={`mp-auth-fields overflow-hidden transition-all duration-300 ease-out ${role ? 'mt-5 max-h-[420px] translate-y-0 opacity-100' : 'max-h-0 translate-y-2 opacity-0'}`}>
-          {role && (
-            <form onSubmit={(event) => { event.preventDefault(); void submit() }} className="mp-auth-form space-y-4">
-              {role === 'accountant' && (
-                <label className="block text-sm font-medium text-slate-300">Pilih dapur
-                  <select value={kitchenId} onChange={(event) => { setKitchenId(event.target.value); setError('') }} disabled={loadingKitchens || kitchens.length === 0} className="mp-auth-kitchen-select mt-1.5 h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none">
-                    {loadingKitchens && <option value="">Memuat dapur...</option>}
-                    {!loadingKitchens && !kitchens.length && <option value="">Tidak ada akun dapur aktif</option>}
-                    {kitchens.map((kitchen) => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
-                  </select>
-                </label>
-              )}
-              <label className="block text-sm font-medium text-slate-300">{role === 'admin' ? 'Password Admin' : 'Password'}
-                <div className="relative mt-1.5">
-                  <input ref={passwordRef} type={showPassword ? 'text' : 'password'} autoComplete="current-password" required minLength={8} maxLength={16} value={password}
-                    onChange={(event) => { setPassword(event.target.value.slice(0, 16)); setError('') }}
-                    onAnimationEnd={() => setShake(false)}
-                    placeholder="Masukkan password"
-                    className={`mp-auth-password-input h-11 w-full rounded-lg border bg-slate-950 py-2 pl-3 pr-20 text-sm text-white outline-none transition-colors ${error ? 'border-rose-500' : 'border-slate-700 '} ${shake ? 'maker-pin-shake' : ''}`} />
-                  <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} className="mp-auth-eye-button absolute inset-y-1 right-1 grid w-10 place-items-center rounded-md border-0 text-slate-300 shadow-none"><EyeIcon visible={showPassword} /></button>
-                </div>
-              </label>
-              {role !== 'admin' && <p className="mp-auth-hint text-[11px] text-slate-500">8–16 karakter, minimal huruf dan angka. Simbol opsional, tanpa spasi.</p>}
-              {error && <p role="alert" className="mp-auth-error rounded-lg border border-rose-800/60 bg-rose-950/40 p-3 text-sm text-rose-200">{error}</p>}
-              {busy && <p className="mp-auth-loading text-center text-xs text-emerald-400">Memverifikasi...</p>}
-              <button type="submit" data-button-kind="primary" disabled={busy || (role === 'accountant' && (!kitchenId || loadingKitchens)) || (!PASSWORD_PATTERN.test(password) && !(role === 'admin' && /^\d{8}$/.test(password)))} className="mp-auth-submit h-11 w-full rounded-lg text-sm font-semibold disabled:opacity-40">{busy ? 'Memverifikasi...' : 'Masuk'}</button>
-
-            </form>
-          )}
-        </div>
-        {!role && <p className="mp-auth-hint mt-4 text-center text-xs text-slate-500">Pilih jenis akun untuk melanjutkan.</p>}
+        <form onSubmit={(event) => { event.preventDefault(); void submit() }} className="mp-auth-form space-y-4">
+          <label className="block text-sm font-medium text-slate-300">Pilih dapur
+            <select value={kitchenId} onChange={(event) => { setKitchenId(event.target.value); setError('') }} disabled={loadingKitchens || kitchens.length === 0} className="mp-auth-kitchen-select mt-1.5 h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none">
+              {loadingKitchens && <option value="">Memuat dapur...</option>}
+              {!loadingKitchens && !kitchens.length && <option value="">Tidak ada akun dapur aktif</option>}
+              {kitchens.map((kitchen) => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
+            </select>
+          </label>
+          <label className="block text-sm font-medium text-slate-300">Password
+            <div className="relative mt-1.5">
+              <input ref={passwordRef} type={showPassword ? 'text' : 'password'} autoComplete="current-password" required minLength={8} maxLength={16} value={password}
+                onChange={(event) => { setPassword(event.target.value.slice(0, 16)); setError('') }}
+                placeholder="Masukkan password"
+                className={`mp-auth-password-input h-11 w-full rounded-lg border bg-slate-950 py-2 pl-3 pr-20 text-sm text-white outline-none transition-colors ${error ? 'border-rose-500' : 'border-slate-700'}`} />
+              <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} className="mp-auth-eye-button absolute inset-y-1 right-1 grid w-10 place-items-center rounded-md border-0 text-slate-300 shadow-none"><EyeIcon visible={showPassword} /></button>
+            </div>
+          </label>
+          <PasswordGuidance value={password} />
+          {error && <p role="alert" className="mp-auth-error rounded-lg border border-rose-800/60 bg-rose-950/40 p-3 text-sm text-rose-200">{error}</p>}
+          {busy && <p className="mp-auth-loading text-center text-xs text-emerald-400">Memverifikasi...</p>}
+          <button type="submit" data-button-kind="primary" disabled={busy || loadingKitchens || !kitchenId || !PASSWORD_PATTERN.test(password)} className="mp-auth-submit h-11 w-full rounded-lg text-sm font-semibold disabled:opacity-40">{busy ? 'Memverifikasi...' : 'Masuk'}</button>
+        </form>
       </div>
     </main>
   )
 }
-
 function ChangePasswordScreen({ onSave }: { onSave: (password: string, confirmPassword: string) => Promise<void> }) {
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -283,8 +259,8 @@ export default function AuthApp() {
     return () => { active = false }
   }, [])
 
-  const login = useCallback(async (role: 'admin' | 'accountant', kitchenId: string, password: string) => {
-    const result = await authRequest({ action: 'login', role, kitchen_id: kitchenId || undefined, password })
+  const login = useCallback(async (kitchenId: string, password: string) => {
+    const result = await authRequest({ action: 'login', role: 'accountant', kitchen_id: kitchenId, password })
     if (!result.access_token || !result.user) throw new Error('Respons login tidak lengkap.')
     window.sessionStorage.setItem(SESSION_KEY, result.access_token)
     setAuth({ token: result.access_token, user: result.user, mustChange: Boolean(result.must_change_credential) })
