@@ -225,7 +225,7 @@ function useAppVersionStatus(): VersionStatus {
 export function AppLayout() {
   const { user, session } = useAuth()
   const { success, error } = useToast()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const navigate = useNavigate()
   const versionStatus = useAppVersionStatus()
   const [collapsedSections, setCollapsedSections] = useState<string[]>([])
@@ -348,7 +348,7 @@ export function AppLayout() {
                         onClick={item.makerView ? (event) => void handleMakerOpen(event, item.makerView!) : undefined}
                         onMouseEnter={() => preloadPage(item.to)}
                         onFocus={() => preloadPage(item.to)}
-                        className={({ isActive }) => `app-nav-link${isActive ? ' is-active' : ''}`}
+                        className={({ isActive }) => `app-nav-link${(item.makerView ? pathname === '/maker-pencairan' && search === `?view=${item.makerView}` : isActive) ? ' is-active' : ''}`}
                         aria-label={item.label}
                       >
                         <span className="app-nav-label">{item.label}</span>
@@ -513,7 +513,7 @@ export function AppLayout() {
                           viewTransition
                           onClick={() => setMenuOpen(false)}
                           className={({ isActive }) =>
-                            `app-menu-link${isActive ? ' is-active' : ''}`
+                            `app-menu-link${(item.makerView ? pathname === '/maker-pencairan' && search === `?view=${item.makerView}` : isActive) ? ' is-active' : ''}`
                           }
                         >
                           <Icon aria-hidden="true" />
