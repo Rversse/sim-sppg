@@ -254,8 +254,12 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
   }
 
   async function resetAllAccountantPasswords() {
-    const targets = data.accountants.filter(account => account.is_active && account.kitchen)
-    if (!targets.length) { setError("Tidak ada akun Akuntan aktif dengan penugasan dapur untuk direset."); return }
+    const targets = data.accountants.filter(account => account.is_active)
+    if (!targets.length) { setError("Tidak ada akun Akuntan aktif untuk direset."); return }
+    if (targets.some(account => !account.kitchen)) {
+      setError("Reset massal dibatalkan: ada akun Akuntan aktif yang belum memiliki penugasan dapur. Tetapkan dapur terlebih dahulu.")
+      return
+    }
     const confirmed = window.confirm(
       `Reset password untuk semua ${targets.length} akun Akuntan aktif? Setiap akun akan menerima password sementara yang BERBEDA dan wajib menggantinya saat login pertama.`
     )
@@ -512,7 +516,7 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
                     <div className="mt-4 space-y-3">
                       <div className="mb-4 rounded-xl border border-amber-700/50 bg-amber-950/15 p-3 sm:p-4">
                         <div className="mb-3"><h4 className="text-sm font-semibold text-amber-100">Reset Semua Password Akuntan</h4><p className="mt-1 text-xs leading-5 text-slate-400">Sistem membuat password sementara yang berbeda untuk setiap Akuntan, menyiapkan login SIM-SPPG, lalu mewajibkan password pribadi saat login pertama. Kirim setiap password hanya kepada Akuntan yang sesuai dengan dapurnya.</p></div>
-                        <button type="button" disabled={Boolean(busy) || !data.accountants.some(account => account.is_active && account.kitchen)} onClick={() => void resetAllAccountantPasswords()} className="rounded-lg border border-amber-600/70 bg-amber-900/30 px-4 py-2.5 text-xs font-semibold text-amber-100 disabled:opacity-40">{busy === "bulk-reset" ? "Menyiapkan akun..." : "Buat Password Unik & Reset Semua"}</button>
+                        <button type="button" disabled={Boolean(busy) || !data.accountants.some(account => account.is_active)} onClick={() => void resetAllAccountantPasswords()} className="rounded-lg border border-amber-600/70 bg-amber-900/30 px-4 py-2.5 text-xs font-semibold text-amber-100 disabled:opacity-40">{busy === "bulk-reset" ? "Menyiapkan akun..." : "Buat Password Unik & Reset Semua"}</button>
                       </div>
                       <label className="block max-w-sm text-xs font-medium text-slate-300">
                         <select value={accountKitchenSelection} onChange={event => setAccountKitchenSelection(event.target.value)} aria-label="Filter akun berdasarkan dapur" className="mp-global-filter-control mp-admin-account-kitchen-select mt-1.5 w-full">
