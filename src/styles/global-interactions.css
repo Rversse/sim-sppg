@@ -87,7 +87,7 @@ a[href]:active {
 
 /* Standard pointer feedback for enabled neutral/action buttons.
    Destructive and semantic status actions keep their own meaning. */
-button:not(:disabled):not([data-variant='destructive']):not([data-variant='danger']):not([data-tone='danger']):not(.danger):not(.delete):not(.delete-button):not(.danger-button):not(.btn-danger):not(.is-danger):not(.app-logout-button):hover {
+button:not(:disabled):not(.login-password-toggle):not([data-variant='destructive']):not([data-variant='danger']):not([data-tone='danger']):not(.danger):not(.delete):not(.delete-button):not(.danger-button):not(.btn-danger):not(.is-danger):not(.app-logout-button):hover {
   border-color: var(--theme-interaction-border);
   background-color: var(--theme-interaction-hover);
   color: #FFFFFF;
@@ -95,7 +95,7 @@ button:not(:disabled):not([data-variant='destructive']):not([data-variant='dange
   filter: none;
 }
 
-button:not(:disabled):not([data-variant='destructive']):not([data-variant='danger']):not([data-tone='danger']):not(.danger):not(.delete):not(.delete-button):not(.danger-button):not(.btn-danger):not(.is-danger):not(.app-logout-button) {
+button:not(:disabled):not(.login-password-toggle):not([data-variant='destructive']):not([data-variant='danger']):not([data-tone='danger']):not(.danger):not(.delete):not(.delete-button):not(.danger-button):not(.btn-danger):not(.is-danger):not(.app-logout-button) {
   transition:
     background-color var(--theme-motion-fast) ease,
     border-color var(--theme-motion-fast) ease,
