@@ -352,7 +352,7 @@ Deno.serve(async (request: Request) => {
       if (!session) return json(request, { error: "Sesi tidak valid atau kedaluwarsa" }, 401);
       const { data: profile, error: profileError } = await db
         .from("maker_profiles")
-        .select("user_id,role,is_active")
+        .select("user_id,role,is_active,auth_user_id")
         .eq("user_id", session.maker_user_id)
         .maybeSingle();
       if (profileError) return json(request, { error: "Profile service unavailable" }, 503);
@@ -368,6 +368,10 @@ Deno.serve(async (request: Request) => {
       }
       if (credential.must_change_credential && await verifyPassword(newPassword, credential.credential_hash)) {
         return json(request, { error: "Password baru harus berbeda dari password reset sementara" }, 400);
+      }
+      if (profile.auth_user_id) {
+        const { error: authPasswordError } = await db.auth.admin.updateUserById(profile.auth_user_id, { password: newPassword });
+        if (authPasswordError) return json(request, { error: "Password SIM-SPPG tidak dapat diselaraskan" }, 503);
       }
       const nextHash = await hashPassword(newPassword);
       const { error: updateError } = await db.from("maker_credentials").update({
