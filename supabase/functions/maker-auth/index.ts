@@ -209,9 +209,31 @@ Deno.serve(async (request: Request) => {
       const { data: assignment, error: assignmentError } = await db.from("maker_assignments")
         .select("kitchen_id").eq("maker_user_id", makerProfile.user_id).maybeSingle();
       if (assignmentError || !assignment) return json(request, { error: "Penugasan dapur tidak tersedia" }, 403);
+      const kitchenId = assignment.kitchen_id;
+      const { data: kitchenLock, error: kitchenLockError } = await db.from("maker_kitchen_login_locks")
+        .select("failed_attempts,locked_at").eq("kitchen_id", kitchenId).maybeSingle();
+      if (kitchenLockError) return json(request, { error: "Login protection service unavailable" }, 503);
+      if (kitchenLock?.locked_at) return json(request, {
+        error: "Akses login dapur ini dikunci setelah 5 kali percobaan gagal. Silakan hubungi Admin untuk membuka blokir.",
+        code: "KITCHEN_LOGIN_LOCKED",
+      }, 423);
       const { data: kitchen, error: kitchenError } = await db.from("kitchens")
-        .select("id").eq("id", assignment.kitchen_id).eq("is_active", true).maybeSingle();
+        .select("id").eq("id", kitchenId).eq("is_active", true).maybeSingle();
       if (kitchenError || !kitchen) return json(request, { error: "Dapur Akuntan tidak aktif" }, 403);
+      if (!(await verifyPassword(password, credential.credential_hash))) {
+        const { data: lockResultRaw, error: rateError } = await db.rpc("maker_register_kitchen_login_failure", {
+          p_kitchen_id: kitchenId,
+        }).maybeSingle();
+        const lockResult = lockResultRaw as { is_locked: boolean; attempts: number } | null;
+        if (rateError || !lockResult) return json(request, { error: "Login protection service unavailable" }, 503);
+        if (lockResult.is_locked) return json(request, {
+          error: "Akses login dapur ini dikunci setelah 5 kali percobaan gagal. Silakan hubungi Admin untuk membuka blokir.",
+          code: "KITCHEN_LOGIN_LOCKED",
+        }, 423);
+        return json(request, { error: "Username atau password salah", attempts_remaining: Math.max(0, 5 - lockResult.attempts) }, 401);
+      }
+      const { error: clearKitchenError } = await db.rpc("maker_clear_kitchen_login_failures", { p_kitchen_id: kitchenId });
+      if (clearKitchenError) return json(request, { error: "Login protection service unavailable" }, 503);
 
       if (!makerProfile.auth_user_id) {
         const { data: created, error: createError } = await db.auth.admin.createUser({
