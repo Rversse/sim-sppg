@@ -367,14 +367,12 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
       {error && <div role="alert" className="rounded-xl border border-rose-700/60 bg-rose-950/40 p-3 text-sm text-rose-200">{error}</div>}
       {message && <div role="status" className="rounded-xl border border-emerald-700/50 bg-emerald-950/30 p-3 text-sm text-emerald-200">{message}</div>}
 
-      <div role="tablist" aria-label="Bagian Admin Panel" className={`grid gap-2 rounded-xl border border-slate-700/80 bg-slate-950/45 p-1.5 ${!loading && data.available_kitchens.length > 0 ? 'grid-cols-3' : 'grid-cols-2'}`}>
-        <button type="button" role="tab" aria-selected={activeTab === 'status' || (!loading && data.available_kitchens.length === 0 && activeTab === 'accounts')} onClick={() => setActiveTab('status')} className={`rounded-lg border px-3 py-2.5 text-sm font-semibold transition ${(activeTab === 'status' || (!loading && data.available_kitchens.length === 0 && activeTab === 'accounts')) ? 'border-blue-500/60 bg-blue-600 text-white' : 'border-transparent bg-transparent text-slate-400 hover:bg-slate-800 hover:text-white'}`}>Status Input Data</button>
-        {!loading && data.available_kitchens.length > 0 && (
-          <button type="button" role="tab" aria-selected={activeTab === 'accounts'} onClick={() => setActiveTab('accounts')} className={`rounded-lg border px-3 py-2.5 text-sm font-semibold transition ${activeTab === 'accounts' ? 'border-blue-500/60 bg-blue-600 text-white' : 'border-transparent bg-transparent text-slate-400 hover:bg-slate-800 hover:text-white'}`}>Manajemen Akun</button>
-        )}
+      <div role="tablist" aria-label="Bagian Admin Panel" className="grid grid-cols-3 gap-2 rounded-xl border border-slate-700/80 bg-slate-950/45 p-1.5">
+        <button type="button" role="tab" aria-selected={activeTab === 'status'} onClick={() => setActiveTab('status')} className={`rounded-lg border px-3 py-2.5 text-sm font-semibold transition ${activeTab === 'status' ? 'border-blue-500/60 bg-blue-600 text-white' : 'border-transparent bg-transparent text-slate-400 hover:bg-slate-800 hover:text-white'}`}>Status Input Data</button>
+        <button type="button" role="tab" aria-selected={activeTab === 'accounts'} onClick={() => setActiveTab('accounts')} className={`rounded-lg border px-3 py-2.5 text-sm font-semibold transition ${activeTab === 'accounts' ? 'border-blue-500/60 bg-blue-600 text-white' : 'border-transparent bg-transparent text-slate-400 hover:bg-slate-800 hover:text-white'}`}>Manajemen Akun</button>
         <button type="button" role="tab" aria-selected={activeTab === 'ops-compare'} onClick={() => setActiveTab('ops-compare')} className={`rounded-lg border px-3 py-2.5 text-sm font-semibold transition ${activeTab === 'ops-compare' ? 'border-blue-500/60 bg-blue-600 text-white' : 'border-transparent bg-transparent text-slate-400 hover:bg-slate-800 hover:text-white'}`}>Perbandingan OPS</button>
       </div>
-      {(activeTab === 'status' || (!loading && data.available_kitchens.length === 0 && activeTab === 'accounts')) && (
+      {activeTab === 'status' && (
         <div className="rounded-xl border border-slate-700/75 bg-slate-950/45 p-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
@@ -454,8 +452,9 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
           )}
         </div>
       )}
-      {activeTab === 'accounts' && data.available_kitchens.length > 0 && (
+      {activeTab === 'accounts' && (
         <>
+                {(loading || data.available_kitchens.length > 0) && (
                 <div className="mp-admin-card mp-admin-management-card rounded-2xl border border-slate-700/70 bg-slate-900/55 p-4 sm:p-5">
                   <div className="mb-4 flex items-center justify-between gap-3"><div><h3 className="font-semibold text-white">Manajemen Akuntan</h3><p className="mt-1 text-xs text-slate-400">Buat akun baru dan kelola kredensial dapur.</p>{lastRefreshedAt && <p className="mt-1 text-[10px] text-slate-500">Data diperbarui pukul {lastRefreshedAt}</p>}</div><button type="button" onClick={() => void load()} disabled={refreshing || Boolean(busy)} aria-label="Muat ulang daftar akun" title={refreshing ? "Memperbarui daftar akun" : "Muat ulang daftar akun"} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-600 bg-slate-800/70 text-slate-200 disabled:opacity-50">{refreshing ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent" /> : "↻"}</button></div>
           
@@ -495,6 +494,8 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
                   )}
                   
                 </div>
+                )}
+
           
                 <div className="mp-admin-card mp-admin-list-card rounded-2xl border border-slate-700/80 bg-slate-900/70 p-4 sm:p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
