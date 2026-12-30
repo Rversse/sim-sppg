@@ -67,9 +67,9 @@ export default function KpmHistoryPanel({ token, kitchenId, kitchenName, kitchen
   const [notice, setNotice] = useState('')
 
   const dates = useMemo(() => businessDates(range.startDate, range.endDate), [range.startDate, range.endDate])
-  const load = useCallback(async () => {
+  const load = useCallback(async (options: { silent?: boolean } = {}) => {
     if (!range.startDate || !range.endDate || !kitchenId) return
-    setBusy(true)
+    if (!options.silent) setBusy(true)
     setError('')
     try {
       const result = await request<{ records: DailyRecord[] }>(token, {
@@ -138,10 +138,10 @@ export default function KpmHistoryPanel({ token, kitchenId, kitchenName, kitchen
         updatedCount += result.updated_count
       }
       setNotice(updatedCount + ' perubahan KPM berhasil disimpan. Riwayat perubahan tetap tercatat di audit.')
-      await load()
+      await load({ silent: true })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Batch KPM gagal disimpan.')
-      await load()
+      await load({ silent: true })
     } finally {
       setSaving(false)
     }
@@ -160,7 +160,9 @@ export default function KpmHistoryPanel({ token, kitchenId, kitchenName, kitchen
             </label>
           ) : <strong className="truncate text-sm font-semibold text-slate-100">{kitchenName}</strong>}
         </div>
-        <DateRangePicker className="mp-date-width-200" value={range} onChange={setRange} placeholder="Pilih rentang tanggal" active={Boolean(range.startDate && range.endDate)} />
+        <div className="mp-history-date-picker ml-auto w-[200px] max-w-full min-w-0">
+            <DateRangePicker className="mp-date-width-200" value={range} onChange={setRange} placeholder="Pilih rentang tanggal" active={Boolean(range.startDate && range.endDate)} />
+          </div>
       </header>
 
       {(error || notice) && <div className="space-y-2 px-4 pt-3 sm:px-5">
