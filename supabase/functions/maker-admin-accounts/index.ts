@@ -503,7 +503,7 @@ Deno.serve(async (request: Request) => {
       for (const item of requested) {
         const userId = String(item?.user_id ?? "");
         const password = String(item?.password ?? "");
-        if (!/^[0-9a-f-]{36}$/i.test(userId) || !/^(?=.*[A-Za-z])(?=.*\\d)[\\x21-\\x7E]{8,16}$/.test(password)) {
+        if (!/^[0-9a-f-]{36}$/i.test(userId) || !/^(?=.*[A-Za-z])(?=.*\d)[\x21-\x7E]{8,16}$/.test(password)) {
           return reply(request, { error: "Setiap Akuntan harus memiliki password unik 8–16 karakter" }, 400);
         }
         if (credentialsById.has(userId) || uniquePasswords.has(password)) {
