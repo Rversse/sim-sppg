@@ -81,9 +81,15 @@ Deno.serve(async (request: Request) => {
       .gt("expires_at", new Date().toISOString()).maybeSingle();
     if (sessionError) return reply(request, { error: "Session service unavailable" }, 503);
     let makerUserId: string | null = session?.maker_user_id ?? null;
+    let centralAuthUserId: string | null = null;
     if (!makerUserId) {
       const { data: authData, error: authError } = await db.auth.getUser(token);
       if (authError || !authData.user) return reply(request, { error: "Unauthorized" }, 401);
+      centralAuthUserId = authData.user.id;
+      const { data: centralProfile, error: centralProfileError } = await db.from("profiles")
+        .select("id,role").eq("id", authData.user.id).maybeSingle();
+      if (centralProfileError) return reply(request, { error: "Profile service unavailable" }, 503);
+      if (!centralProfile || centralProfile.role !== "admin") return reply(request, { error: "Forbidden" }, 403);
       const { data: linked, error: linkedError } = await db.from("maker_profiles")
         .select("user_id").eq("auth_user_id", authData.user.id).maybeSingle();
       if (linkedError) return reply(request, { error: "Profile service unavailable" }, 503);
@@ -387,10 +393,12 @@ Deno.serve(async (request: Request) => {
         failed_attempts: 0, locked_until: null, credential_updated_at: new Date().toISOString(),
       }).eq("maker_user_id", admin.user_id);
       if (updateError) return reply(request, { error: "Unable to change password" }, 503);
-      const { error: revokeError } = await db.from("maker_sessions").update({
-        revoked_at: new Date().toISOString(), revoke_reason: "password_changed",
-      }).eq("maker_user_id", admin.user_id).neq("id", session.id).is("revoked_at", null);
-      if (revokeError) return reply(request, { error: "Password changed but other sessions could not be revoked" }, 503);
+      if (session?.id) {
+        const { error: revokeError } = await db.from("maker_sessions").update({
+          revoked_at: new Date().toISOString(), revoke_reason: "password_changed",
+        }).eq("maker_user_id", admin.user_id).neq("id", session.id).is("revoked_at", null);
+        if (revokeError) return reply(request, { error: "Password changed but other sessions could not be revoked" }, 503);
+      }
       return reply(request, { ok: true, must_change_credential: false });
     }
 
