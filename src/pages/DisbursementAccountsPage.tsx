@@ -1,3 +1,4 @@
+import { CustomSelect } from '@/components/ui/custom-select'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Edit3, Plus, Save, Trash2, X } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -263,7 +264,7 @@ function MappingEditor({
         </label>
         <label>
           <span>Tujuan rekening</span>
-          <select
+          <CustomSelect aria-label="Peran tujuan"
             value={draft.targetRole}
             onChange={(event) => setDraft((current) => ({ ...current, targetRole: event.target.value as DestinationRole }))}
             disabled={saving || !editing}
@@ -271,11 +272,11 @@ function MappingEditor({
             {ROLE_OPTIONS.map((option) => (
               <option key={option.value || 'unspecified'} value={option.value}>{option.label}</option>
             ))}
-          </select>
+          </CustomSelect>
         </label>
         <label className="disbursement-mapping-status-field">
           <span>Input ke Database</span>
-          <select
+          <CustomSelect aria-label="Status mapping"
             value={draft.status}
             onChange={(event) => setDraft((current) => ({ ...current, status: event.target.value as MappingStatus }))}
             disabled={saving || !editing}
@@ -283,7 +284,7 @@ function MappingEditor({
             {STATUS_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>{option.label}</option>
             ))}
-          </select>
+          </CustomSelect>
         </label>
         <div className="disbursement-mapping-actions">
           {editing ? (
@@ -400,7 +401,7 @@ export function DisbursementAccountsPage() {
       <section className="disbursement-toolbar-grid" aria-label="Pengaturan dapur">
         <label className="disbursement-kitchen-picker">
           <span>Dapur</span>
-          <select
+          <CustomSelect aria-label="Dapur"
             value={selectedKitchenId}
             onChange={(event) => setSelectedKitchenId(event.target.value)}
             disabled={loading || kitchens.length === 0}
@@ -410,7 +411,7 @@ export function DisbursementAccountsPage() {
                 {kitchen.name}{kitchen.is_active ? '' : ' — Nonaktif'}
               </option>
             ))}
-          </select>
+          </CustomSelect>
         </label>
         <div className="disbursement-status-field">
           <span>Status dapur</span>
@@ -454,7 +455,7 @@ export function DisbursementAccountsPage() {
           <div className="disbursement-add-form-fields">
             <label>
               <span>Dapur</span>
-              <select
+              <CustomSelect aria-label="Dapur tambahan"
                 value={addingKitchenId}
                 onChange={(event) => {
                   setAddingKitchenId(event.target.value)
@@ -464,11 +465,11 @@ export function DisbursementAccountsPage() {
                 {kitchens.map((kitchen) => (
                   <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>
                 ))}
-              </select>
+              </CustomSelect>
             </label>
             <label>
               <span>Jenis mapping</span>
-              <select
+              <CustomSelect aria-label="Jenis mapping"
                 value={addingRuleType}
                 onChange={(event) => setAddingRuleType(event.target.value as Exclude<RuleType, 'vehicle_rent'> | '')}
               >
@@ -481,7 +482,7 @@ export function DisbursementAccountsPage() {
                     </option>
                   )
                 })}
-              </select>
+              </CustomSelect>
             </label>
           </div>
           {addingRuleType && addingKitchen ? (
