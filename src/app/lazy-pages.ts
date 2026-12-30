@@ -24,6 +24,7 @@ const pageLoaders = {
   '/reports': () => import('@/pages/ReportsPage'),
   '/salary-calculation': () => import('@/pages/SalaryCalculationPage'),
   '/maker-import': () => import('@/pages/MakerImportPage'),
+  '/maker-pencairan': () => import('@/pages/MakerPencairanPage'),
   '/real-import': () => import('@/pages/RealImportPage'),
   '/kpm-report': () => import('@/pages/KpmReportPage')
 } as const
@@ -63,6 +64,7 @@ export const lazyPages = {
   ReportsPage: lazyNamed(() => import('@/pages/ReportsPage'), 'ReportsPage'),
   SalaryCalculationPage: lazyNamed(() => import('@/pages/SalaryCalculationPage'), 'SalaryCalculationPage'),
   MakerImportPage: lazyNamed(() => import('@/pages/MakerImportPage'), 'MakerImportPage'),
+  MakerPencairanPage: lazyNamed(() => import('@/pages/MakerPencairanPage'), 'MakerPencairanPage'),
   RealImportPage: lazyNamed(() => import('@/pages/RealImportPage'), 'RealImportPage'),
   KpmReportPage: lazyNamed(() => import('@/pages/KpmReportPage'), 'KpmReportPage'),
   DefaultRoute: lazyNamed(() => import('@/pages/DefaultRoute'), 'DefaultRoute')
