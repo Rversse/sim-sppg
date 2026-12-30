@@ -337,7 +337,7 @@ export function AppLayout() {
                         onFocus={() => preloadPage(item.makerView ? '/maker-pencairan' : item.to)}
                         className={({ isActive }) => {
                           const selected = item.makerView
-                            ? pathname === item.to || (item.makerView === 'workspace' && pathname === '/maker-pencairan/preview')
+                            ? pathname === item.to.split('?')[0] || (item.makerView === 'workspace' && pathname === '/maker-pencairan/preview')
                             : isActive
                           return `app-nav-link${selected ? ' is-active' : ''}`
                         }}
@@ -506,7 +506,7 @@ export function AppLayout() {
                           onClick={() => setMenuOpen(false)}
                           className={({ isActive }) => {
                             const selected = item.makerView
-                              ? pathname === item.to || (item.makerView === 'workspace' && pathname === '/maker-pencairan/preview')
+                              ? pathname === item.to.split('?')[0] || (item.makerView === 'workspace' && pathname === '/maker-pencairan/preview')
                               : isActive
                             return `app-menu-link${selected ? ' is-active' : ''}`
                           }}
