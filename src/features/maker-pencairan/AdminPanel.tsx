@@ -92,7 +92,7 @@ function EyeIcon({ visible }: { visible: boolean }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />{visible && <path d="m4 4 16 16" />}</svg>
 }
 
-export default function AdminPanel({ token }: { token: string }) {
+export default function AdminPanel({ token, onPreviewAccount }: { token: string; onPreviewAccount?: (account: { user_id: string; display_name: string; kitchen: Kitchen }) => void }) {
   const [activeTab, setActiveTab] = useState<'status' | 'accounts'>('status')
   const [data, setData] = useState<AdminList>({ accountants: [], available_kitchens: [] })
   const [loading, setLoading] = useState(true)
@@ -104,6 +104,8 @@ export default function AdminPanel({ token }: { token: string }) {
   const [kitchenId, setKitchenId] = useState('')
   const [accountKitchenSelection, setAccountKitchenSelection] = useState('all')
   const [initialPassword, setInitialPassword] = useState('')
+  const [bulkResetPassword, setBulkResetPassword] = useState('')
+  const [showBulkResetPassword, setShowBulkResetPassword] = useState(false)
   const [initialAccountantName, setInitialAccountantName] = useState('')
   const [initialAccountantNameSource, setInitialAccountantNameSource] = useState<'sim_sppg' | 'manual'>('sim_sppg')
   const [accountantNameEdits, setAccountantNameEdits] = useState<Record<string, string>>({})
@@ -251,6 +253,25 @@ export default function AdminPanel({ token }: { token: string }) {
     }
   }
 
+  async function resetAllAccountantPasswords() {
+    if (!PASSWORD_PATTERN.test(bulkResetPassword)) return
+    const activeCount = data.accountants.filter(account => account.is_active).length
+    if (!activeCount) { setError("Tidak ada akun Akuntan aktif untuk direset."); return }
+    const confirmed = window.confirm(`Reset password sementara untuk semua ${activeCount} akun Akuntan aktif? Semua Akuntan wajib mengganti password pada login berikutnya.`)
+    if (!confirmed) return
+    setBusy("bulk-reset"); setError(""); setMessage("")
+    try {
+      const result = await adminRequest<{ total: number; reset_count: number; failed_count: number; results: Array<{ display_name: string; status: "reset" | "failed"; error?: string; warning?: string }> }>(token, { action: "reset_all_accountant_passwords", password: bulkResetPassword })
+      setNotice({ title: "Password sementara Akuntan", kitchen: `${result.reset_count} dari ${result.total} akun berhasil direset`, password: bulkResetPassword })
+      setBulkResetPassword("")
+      setMessage(`Reset selesai: ${result.reset_count}/${result.total} akun. Semua akun yang berhasil direset wajib mengganti password saat login pertama.`)
+      const failures = result.results.filter(item => item.status === "failed")
+      const warnings = result.results.filter(item => item.warning)
+      if (failures.length || warnings.length) setError([...failures.map(item => `${item.display_name}: ${item.error ?? "Reset gagal"}`), ...warnings.map(item => `${item.display_name}: ${item.warning}`)].join(" · "))
+      await load()
+    } catch (err) { setError(err instanceof Error ? err.message : "Reset massal gagal.") }
+    finally { setBusy("") }
+  }
   async function unlockKitchenLogin(account: Accountant) {
     if (!account.kitchen) return
     setBusy(account.user_id)
@@ -453,6 +474,14 @@ export default function AdminPanel({ token }: { token: string }) {
                     <p className="mt-4 rounded-lg border border-slate-700 bg-slate-950/60 p-3 text-sm text-slate-400">Belum ada akun Akuntan. Buat akun dari dapur aktif di atas.</p>
                   ) : (
                     <div className="mt-4 space-y-3">
+                      <div className="mb-4 rounded-xl border border-amber-700/50 bg-amber-950/15 p-3 sm:p-4">
+                        <div className="mb-2"><h4 className="text-sm font-semibold text-amber-100">Reset Password Semua Akuntan</h4><p className="mt-1 text-xs leading-5 text-slate-400">Tetapkan satu password sementara untuk seluruh akun Akuntan aktif. Password lama diganti dan setiap Akuntan wajib membuat password pribadi saat login pertama.</p></div>
+                        <div className="grid gap-2 sm:grid-cols-[minmax(220px,1fr)_auto_auto]">
+                          <div className="relative min-w-0"><input type={showBulkResetPassword ? "text" : "password"} autoComplete="new-password" maxLength={16} value={bulkResetPassword} onChange={(event) => setBulkResetPassword(event.target.value.replace(/\s/g, "").slice(0, 16))} placeholder="Password sementara untuk semua Akuntan" className="h-10 w-full rounded-lg border border-amber-800/60 bg-slate-950 px-3 pr-12 text-xs text-white placeholder:text-slate-500" /><button type="button" onClick={() => setShowBulkResetPassword(value => !value)} aria-label={showBulkResetPassword ? "Sembunyikan password sementara" : "Tampilkan password sementara"} className="absolute inset-y-1 right-1 grid w-9 place-items-center rounded-md border-0 text-slate-300"><EyeIcon visible={showBulkResetPassword} /></button></div>
+                          <button type="button" disabled={Boolean(busy)} onClick={() => setBulkResetPassword(generatePassword(true))} className="rounded-lg border border-emerald-700/70 px-3 py-2 text-xs font-semibold text-emerald-200 disabled:opacity-40">Acak</button>
+                          <button type="button" disabled={!PASSWORD_PATTERN.test(bulkResetPassword) || Boolean(busy) || !data.accountants.some(account => account.is_active)} onClick={() => void resetAllAccountantPasswords()} className="rounded-lg border border-amber-600/70 bg-amber-900/30 px-3 py-2 text-xs font-semibold text-amber-100 disabled:opacity-40">{busy === "bulk-reset" ? "Memproses..." : "Reset Semua Password"}</button>
+                        </div>
+                      </div>
                       <label className="block max-w-sm text-xs font-medium text-slate-300">
                         <select value={accountKitchenSelection} onChange={event => setAccountKitchenSelection(event.target.value)} aria-label="Filter akun berdasarkan dapur" className="mp-global-filter-control mp-admin-account-kitchen-select mt-1.5 w-full">
                           <option value="all">Semua Dapur ({data.accountants.length})</option>
@@ -502,6 +531,7 @@ export default function AdminPanel({ token }: { token: string }) {
                             <div className="flex min-w-0 gap-1.5"><div className="relative min-w-0 flex-1"><input type={showResetPasswords[account.user_id] ? 'text' : 'password'} autoComplete="new-password" maxLength={16} value={resetPasswords[account.user_id] ?? ''} onChange={(e) => setResetPasswords((current) => ({ ...current, [account.user_id]: e.target.value.replace(/\s/g, '').slice(0, 16) }))} placeholder="Password baru" className="h-10 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-3 pr-12 text-xs text-white placeholder:text-slate-500 outline-none" /><button type="button" onClick={() => setShowResetPasswords((current) => ({ ...current, [account.user_id]: !current[account.user_id] }))} aria-label={showResetPasswords[account.user_id] ? 'Sembunyikan password' : 'Tampilkan password'} className="mp-admin-password-toggle absolute inset-y-1 right-1 z-10 grid w-9 place-items-center rounded-md border-0 text-slate-300 shadow-none"><EyeIcon visible={Boolean(showResetPasswords[account.user_id])} /></button></div><button type="button" onClick={() => setResetPasswords((current) => ({ ...current, [account.user_id]: generatePassword(true) }))} className="rounded-lg border border-emerald-700/70 px-2.5 text-[10px] font-semibold text-emerald-200">Acak</button></div>
                             <button type="button" disabled={!PASSWORD_PATTERN.test(resetPasswords[account.user_id] ?? '') || Boolean(busy)} onClick={() => void resetPassword(account)} className="rounded-lg border border-amber-700/70 px-3 py-2 text-xs font-semibold text-amber-200 disabled:opacity-40">{busy === account.user_id ? 'Memproses...' : 'Reset'}</button>
                             {account.login_lock?.locked_at && <button type="button" disabled={Boolean(busy)} onClick={() => void unlockKitchenLogin(account)} className="rounded-lg border border-rose-700/70 px-3 py-2 text-xs font-semibold text-rose-200 disabled:opacity-40">{busy === account.user_id ? 'Memproses...' : 'Buka blokir login'}</button>}
+                            {onPreviewAccount && account.is_active && account.kitchen && <button type="button" disabled={Boolean(busy)} onClick={() => onPreviewAccount({ user_id: account.user_id, display_name: account.display_name, kitchen: account.kitchen! })} className="rounded-lg border border-cyan-700/70 px-3 py-2 text-xs font-semibold text-cyan-200 disabled:opacity-40">Pratinjau Akuntan</button>}
                             <button type="button" disabled={Boolean(busy)} onClick={() => void setAccountStatus(account, !account.is_active)} className="rounded-lg border border-slate-600 px-3 py-2 text-xs font-semibold text-slate-200 disabled:opacity-40">{account.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
                           </div>
                         </article>

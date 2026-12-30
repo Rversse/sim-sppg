@@ -229,6 +229,8 @@ export function AppLayout() {
   const { user } = useAuth()
   const { success, error } = useToast()
   const { pathname, search } = useLocation()
+  const searchParams = new URLSearchParams(search)
+  const isAccountantPreview = user?.role === 'admin' && pathname === '/maker-pencairan' && Boolean(searchParams.get('preview_user') && searchParams.get('preview_kitchen'))
   const versionStatus = useAppVersionStatus()
   const [collapsedSections, setCollapsedSections] = useState<string[]>([])
   const [menuOpen, setMenuOpen] = useState(false)
@@ -244,7 +246,19 @@ export function AppLayout() {
     permission: 'real-import.view',
     pageTitle: 'Belanja Harian Real'
   }
-  const visibleSections = user?.role === 'koperasi'
+  const visibleSections = isAccountantPreview
+    ? navigationSections
+        .filter((section) => section.label === 'Modul Pencairan')
+        .map((section) => ({
+          ...section,
+          items: section.items
+            .filter((item) => item.makerView && item.makerView !== 'admin')
+            .map((item) => ({
+              ...item,
+              to: `${item.to}&preview_user=${encodeURIComponent(searchParams.get('preview_user') ?? '')}&preview_kitchen=${encodeURIComponent(searchParams.get('preview_kitchen') ?? '')}&preview_name=${encodeURIComponent(searchParams.get('preview_name') ?? '')}`
+            }))
+        }))
+    : user?.role === 'koperasi'
     ? [{ label: '', items: [koperasiRealNavigationItem] }]
     : user?.role === 'accountant'
       ? navigationSections
@@ -323,7 +337,7 @@ export function AppLayout() {
                         onFocus={() => preloadPage(item.to.split('?')[0])}
                         className={({ isActive }) => {
                           const selected = item.makerView
-                            ? pathname === '/maker-pencairan' && (search || '?view=workspace') === `?view=${item.makerView}`
+                            ? pathname === '/maker-pencairan' && (searchParams.get('view') ?? 'workspace') === item.makerView
                             : isActive
                           return `app-nav-link${selected ? ' is-active' : ''}`
                         }}
@@ -373,7 +387,7 @@ export function AppLayout() {
               ) : null}
             </div>
             {user?.role !== 'koperasi' ? <VehicleExpiryNotification /> : null}
-            <span className="app-user-role">{getRoleLabel(user?.role)}</span>
+            <span className="app-user-role">{isAccountantPreview ? "Pratinjau Akuntan" : getRoleLabel(user?.role)}</span>
             <button
               type="button"
               className="app-logout-button"
@@ -492,7 +506,7 @@ export function AppLayout() {
                           onClick={() => setMenuOpen(false)}
                           className={({ isActive }) => {
                             const selected = item.makerView
-                              ? pathname === '/maker-pencairan' && (search || '?view=workspace') === `?view=${item.makerView}`
+                              ? pathname === '/maker-pencairan' && (searchParams.get('view') ?? 'workspace') === item.makerView
                               : isActive
                             return `app-menu-link${selected ? ' is-active' : ''}`
                           }}

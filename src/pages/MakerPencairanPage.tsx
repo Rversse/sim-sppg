@@ -90,6 +90,10 @@ export function MakerPencairanPage() {
     : 'workspace'
   const isAdmin = user?.role === 'admin'
   const token = session?.access_token
+  const previewUserId = searchParams.get('preview_user')
+  const previewKitchenId = searchParams.get('preview_kitchen')
+  const previewName = searchParams.get('preview_name') ?? 'Akuntan'
+  const isAccountantPreview = Boolean(isAdmin && previewUserId && previewKitchenId)
 
   useEffect(() => {
     if (!token || (user?.role !== 'admin' && user?.role !== 'accountant')) return
@@ -143,7 +147,15 @@ export function MakerPencairanPage() {
     return (
       <div className="mp-native-module mp-command-page-container mp-command-admin">
         <Suspense fallback={<div className="app-page-loading" role="status" aria-label="Memuat panel admin" />}>
-          <AdminPanel token={token} />
+          <AdminPanel
+            token={token}
+            onPreviewAccount={(account) => setSearchParams({
+              view: 'workspace',
+              preview_user: account.user_id,
+              preview_kitchen: account.kitchen.id,
+              preview_name: `${account.display_name} · ${account.kitchen.name}`
+            })}
+          />
         </Suspense>
       </div>
     )
@@ -151,13 +163,31 @@ export function MakerPencairanPage() {
 
   return (
     <div className="mp-native-module mp-command-page-container mp-command-workspace">
-      <MakerWorkspace
-        fixedKitchen={!isAdmin}
-        token={token}
-        role={isAdmin ? 'admin' : 'accountant'}
-        page={view}
-        onNavigate={(nextView) => setSearchParams({ view: nextView })}
-      />
+      {isAccountantPreview && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-600/50 bg-amber-950/30 p-3 text-sm text-amber-100" role="status">
+          <div>
+            <strong className="block">MODE PRATINJAU AKUNTAN — BACA SAJA</strong>
+            <span className="text-xs text-amber-200/80">{previewName}</span>
+          </div>
+          <button type="button" onClick={() => setSearchParams({ view: 'admin' })} className="rounded-lg border border-amber-600/60 px-3 py-2 text-xs font-semibold">Keluar dari Pratinjau</button>
+        </div>
+      )}
+      <div inert={isAccountantPreview || undefined} aria-label={isAccountantPreview ? 'Pratinjau Akuntan baca saja' : undefined}>
+        <MakerWorkspace
+          fixedKitchen={!isAdmin || isAccountantPreview}
+          fixedKitchenId={isAccountantPreview ? previewKitchenId ?? undefined : undefined}
+          readOnlyPreview={isAccountantPreview}
+          token={token}
+          role={isAdmin && !isAccountantPreview ? 'admin' : 'accountant'}
+          page={view}
+          onNavigate={(nextView) => setSearchParams((current) => {
+            const next = new URLSearchParams(current)
+            next.set('view', nextView)
+            return next
+          })}
+        />
+      </div>
+      {isAccountantPreview && <p className="mt-3 text-center text-xs text-amber-300">Pratinjau tidak mengubah transaksi, riwayat, maupun data dapur.</p>}
     </div>
   )
 }

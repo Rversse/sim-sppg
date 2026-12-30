@@ -374,6 +374,67 @@ Deno.serve(async (request: Request) => {
       return reply(request, { ok: true, must_change_credential: true });
     }
 
+    if (action === "reset_all_accountant_passwords") {
+      const password = String(body?.password ?? "");
+      if (!/^(?=.*[A-Za-z])(?=.*\d)[\x21-\x7E]{8,16}$/.test(password)) {
+        return reply(request, { error: "Password sementara harus 8–16 karakter, minimal huruf dan angka, tanpa spasi" }, 400);
+      }
+      const { data: targets, error: targetError } = await db.from("maker_profiles")
+        .select("user_id,display_name,auth_user_id").eq("role", "accountant").eq("is_active", true).order("display_name");
+      if (targetError) return reply(request, { error: "Daftar akun Akuntan tidak dapat dimuat" }, 503);
+      const results: Array<{ user_id: string; display_name: string; status: "reset" | "failed"; error?: string; warning?: string }> = [];
+      const now = new Date().toISOString();
+      for (const target of targets ?? []) {
+        const { data: credential, error: credentialReadError } = await db.from("maker_credentials")
+          .select("credential_hash,hash_algorithm,credential_type,must_change_credential,credential_version,failed_attempts,locked_until,credential_updated_at")
+          .eq("maker_user_id", target.user_id).maybeSingle();
+        if (credentialReadError || !credential) {
+          results.push({ user_id: target.user_id, display_name: target.display_name, status: "failed", error: "Credential tidak dapat dimuat" });
+          continue;
+        }
+        const nextHash = await hashPassword(password);
+        const nextVersion = Number(credential.credential_version ?? 0) + 1;
+        const { error: credentialUpdateError } = await db.from("maker_credentials").update({
+          credential_hash: nextHash, hash_algorithm: "pbkdf2_sha256", credential_type: "accountant_password",
+          must_change_credential: true, credential_version: nextVersion, failed_attempts: 0, locked_until: null, credential_updated_at: now,
+        }).eq("maker_user_id", target.user_id);
+        if (credentialUpdateError) {
+          results.push({ user_id: target.user_id, display_name: target.display_name, status: "failed", error: "Password Maker gagal diperbarui" });
+          continue;
+        }
+        if (target.auth_user_id) {
+          const { error: authUpdateError } = await db.auth.admin.updateUserById(target.auth_user_id, { password });
+          if (authUpdateError) {
+            const { error: rollbackError } = await db.from("maker_credentials").update({
+              credential_hash: credential.credential_hash, hash_algorithm: credential.hash_algorithm, credential_type: credential.credential_type,
+              must_change_credential: credential.must_change_credential, credential_version: credential.credential_version,
+              failed_attempts: credential.failed_attempts, locked_until: credential.locked_until, credential_updated_at: credential.credential_updated_at,
+            }).eq("maker_user_id", target.user_id);
+            results.push({
+              user_id: target.user_id, display_name: target.display_name, status: "failed",
+              error: rollbackError ? "Sinkronisasi Auth gagal dan pemulihan credential perlu diperiksa Admin" : "Password SIM-SPPG gagal diperbarui; credential lama dipulihkan",
+            });
+            continue;
+          }
+        }
+        const { error: revokeError } = await db.from("maker_sessions").update({ revoked_at: now, revoke_reason: "bulk_credential_reset" })
+          .eq("maker_user_id", target.user_id).is("revoked_at", null);
+        const { data: assignment } = await db.from("maker_assignments").select("kitchen_id").eq("maker_user_id", target.user_id).maybeSingle();
+        let lockError: string | null = null;
+        if (assignment?.kitchen_id) {
+          const { error } = await db.from("maker_kitchen_login_locks").upsert({
+            kitchen_id: assignment.kitchen_id, failed_attempts: 0, locked_at: null, last_failed_at: null, unlocked_at: now, unlocked_by: makerUserId,
+          }, { onConflict: "kitchen_id" });
+          if (error) lockError = "Blokir login dapur gagal dibuka otomatis";
+        }
+        const warning = revokeError ? "Password direset, tetapi sesi Maker lama gagal dicabut" : lockError ?? undefined;
+        results.push({ user_id: target.user_id, display_name: target.display_name, status: "reset", ...(warning ? { warning } : {}) });
+      }
+      const resetCount = results.filter((item) => item.status === "reset").length;
+      const failedCount = results.length - resetCount;
+      return reply(request, { ok: failedCount === 0, total: results.length, reset_count: resetCount, failed_count: failedCount, must_change_credential: true, results });
+    }
+
     if (action === "change_password") {
       const newPassword = String(body?.new_password ?? "");
       const oldPassword = String(body?.old_password ?? "");
