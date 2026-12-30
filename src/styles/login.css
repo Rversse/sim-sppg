@@ -413,7 +413,8 @@ select.login-pin-input::-ms-expand {
 }
 
 :root .login-page .login-fields-grid--accountant {
-  grid-template-columns: minmax(0, .82fr) minmax(0, 1fr) minmax(0, 1.12fr);
+  /* Kolom Dapur paling lebar supaya nama dapur tidak terpotong. */
+  grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr) minmax(0, 1fr);
 }
 
 :root .login-page .login-field-item {
@@ -448,12 +449,17 @@ select.login-pin-input::-ms-expand {
 
 :root .login-page .login-fields-grid select.login-pin-input {
   /* Equal side gutters keep the selected label centered around the field,
-     instead of shifting left to compensate for the dropdown arrow. */
-  padding-left: 30px;
-  padding-right: 30px;
+     instead of shifting left to compensate for the dropdown arrow.
+     Gutter = arrow offset (8px) + arrow width (13px) + 5px gap. */
+  padding-left: 26px;
+  padding-right: 26px;
+  overflow: hidden;
   text-align: center;
   text-align-last: center;
-  background-position: right 10px center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background-position: right 8px center;
+  background-size: 13px;
 }
 
 :root .login-page .login-password-control {
@@ -495,7 +501,7 @@ select.login-pin-input::-ms-expand {
   }
 
   :root .login-page .login-fields-grid--accountant {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
   }
 
   :root .login-page .login-fields-grid--accountant .login-password-field {
