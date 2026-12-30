@@ -11,26 +11,15 @@ type LoginResponse = {
 
 export async function loginWithUsername(
   username: LoginUsername,
-  pin?: string
+  password: string
 ): Promise<Session> {
-  const body: {
-    username: LoginUsername
-    pin?: string
-  } = {
-    username
-  }
-
-  body.pin = pin
-
   const { data, error } = await supabase.functions.invoke<LoginResponse>(
     'login-with-username',
-    {
-      body
-    }
+    { body: { username, password } }
   )
 
   if (error || !data?.access_token || !data.refresh_token) {
-    throw new Error('Username atau PIN salah')
+    throw new Error('Username atau password salah')
   }
 
   const { data: sessionData, error: sessionError } =
