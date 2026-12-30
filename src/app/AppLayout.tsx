@@ -296,7 +296,7 @@ export function AppLayout() {
               <img src={appBrandIcon} alt="" />
             </span>
           </NavLink>
-          {user?.role === 'admin' || user?.role === 'accountant' ? (
+          {user?.role === 'admin' ? (
             <>
               <a
                 className="app-brand-switch"
