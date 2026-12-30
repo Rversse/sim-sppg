@@ -47,7 +47,13 @@ export function LoginPage() {
 
   async function login(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (isLoggingIn || !PASSWORD_PATTERN.test(password)) return
+    if (isLoggingIn) return
+    if (!PASSWORD_PATTERN.test(password)) {
+      setErrorMessage(role === 'accountant'
+        ? 'Password Akuntan harus 8–16 karakter, minimal satu huruf dan satu angka, tanpa spasi.'
+        : 'Password harus 8–16 karakter, minimal satu huruf dan satu angka. PIN lama 8 digit tetap berlaku selama transisi.')
+      return
+    }
     if (role === 'accountant' && !kitchenId) { setErrorMessage('Pilih dapur terlebih dahulu.'); return }
     setErrorMessage('')
     setIsLoggingIn(true)
@@ -105,8 +111,8 @@ export function LoginPage() {
           </>}
           <label htmlFor="password">Password</label>
           <input id="password" type="password" autoComplete="current-password" maxLength={16} value={password} disabled={isLoggingIn} onChange={(event) => { setPassword(event.target.value.replace(/\s/g, '').slice(0, 16)); setErrorMessage('') }} className="login-pin-input" />
-          <p className="login-pin-hint">{role === 'accountant' ? 'Pilih dapur yang ditugaskan, lalu masukkan password Akuntan Maker.' : 'Password 8–16 karakter, minimal huruf dan angka. PIN lama 8 digit tetap berlaku selama transisi.'}</p>
-          <Button type="submit" disabled={isLoggingIn || !PASSWORD_PATTERN.test(password) || (role === 'accountant' && (!kitchenId || loadingKitchens))} className="w-full">{isLoggingIn ? 'Memproses...' : 'Masuk'}</Button>
+          <p className="login-pin-hint">{role === 'accountant' ? 'Password sementara: 8–16 karakter, minimal satu huruf dan satu angka. Masukkan persis seperti hasil Reset.' : 'Password 8–16 karakter, minimal huruf dan angka. PIN lama 8 digit tetap berlaku selama transisi.'}</p>
+          <Button type="submit" disabled={isLoggingIn || !password.length || (role === 'accountant' && (!kitchenId || loadingKitchens))} className="login-submit-button w-full">{isLoggingIn ? 'Memproses...' : 'Masuk'}</Button>
         </form>
         {errorMessage && <p role="alert" className="login-error">{errorMessage}</p>}
       </section>
