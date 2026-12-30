@@ -264,3 +264,106 @@ select.login-pin-input::-ms-expand {
   font-size: 14px;
   font-weight: 600;
 }
+
+
+/* Final login control contract: keep role, kitchen and password fields visually aligned. */
+:root .login-page .login-pin-field select.login-pin-input,
+:root .login-page .login-pin-field input.login-pin-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 54px;
+  margin: 0;
+  border: 1px solid var(--app-border-mid);
+  border-radius: 12px;
+  background-color: var(--theme-surface-raised);
+  color: var(--theme-text-primary);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.25;
+  text-align: center;
+  box-shadow: none;
+  outline: none;
+}
+
+:root .login-page .login-pin-field select.login-pin-input {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 0 42px 0 16px;
+  text-align: center;
+  text-align-last: center;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  background-size: 15px;
+}
+
+:root .login-page .login-pin-field select.login-pin-input option {
+  background: #111a25;
+  color: #e7edf5;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+:root .login-page .login-pin-field select.login-pin-input:focus,
+:root .login-page .login-pin-field input.login-pin-input:focus {
+  border-color: var(--app-accent);
+  box-shadow: var(--app-focus-ring);
+}
+
+.login-password-control {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+:root .login-page .login-password-control input.login-pin-input {
+  padding-right: 52px;
+  padding-left: 16px;
+  text-align: center;
+  letter-spacing: 0.12em;
+}
+
+.login-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  transform: translateY(-50%);
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--app-text-muted);
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.login-password-toggle:hover:not(:disabled),
+.login-password-toggle:focus-visible {
+  background: var(--theme-primary-soft);
+  color: var(--theme-text-primary);
+}
+
+.login-password-toggle:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 1px;
+}
+
+.login-password-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.login-password-toggle svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
