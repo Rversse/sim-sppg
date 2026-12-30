@@ -1,3 +1,4 @@
+import { CustomSelect } from '@/components/ui/custom-select'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Calculator, RefreshCw, Save } from 'lucide-react'
 
@@ -219,7 +220,7 @@ export function SalaryCalculationPage() {
         <div className="salary-filter-grid salary-parameter-grid">
           <div className="salary-field salary-field--kitchen">
             <label htmlFor="salary-kitchen">Dapur</label>
-            <select id="salary-kitchen" value={kitchenId} onChange={(event) => {
+            <CustomSelect aria-label="Dapur" id="salary-kitchen" value={kitchenId} onChange={(event) => {
               setAllocationLoading(true)
               allocationDirtyRef.current = false
               allocationRateDirtyRef.current = false
@@ -230,7 +231,7 @@ export function SalaryCalculationPage() {
             }} disabled={loading}>
               <option value="">{loading ? 'Memuat dapur...' : 'Pilih dapur'}</option>
               {kitchens.map((kitchen) => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
-            </select>
+            </CustomSelect>
           </div>
           <div className="salary-field salary-field--date-range">
             <label>Tanggal</label>
