@@ -85,6 +85,14 @@ Deno.serve(async (request: Request) => {
     if (!profile?.is_active || !["admin", "accountant"].includes(profile.role)) {
       return json(request, { error: "Akun tidak aktif atau tidak berhak" }, 403);
     }
+    if (profile.role === "accountant") {
+      const { data: credential, error: credentialError } = await db.from("maker_credentials")
+        .select("must_change_credential").eq("maker_user_id", profile.user_id).maybeSingle();
+      if (credentialError || !credential) return json(request, { error: "Credential service unavailable" }, 503);
+      if (credential.must_change_credential) {
+        return json(request, { error: "Password sementara wajib diganti sebelum mengakses data Maker", code: "PASSWORD_CHANGE_REQUIRED" }, 423);
+      }
+    }
 
     const body = await request.json();
     const action = String(body?.action ?? "");
