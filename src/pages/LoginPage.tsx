@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/features/auth/use-auth'
 import { useToast } from '@/features/ui/toast-context'
 import { loginWithUsername } from '@/features/auth/auth-service'
+import { supabase } from '@/lib/supabase'
 
 const PASSWORD_PATTERN = /^(?:\\d{8}|(?=.*[A-Za-z])(?=.*\\d)[\\x21-\\x7E]{8,16})$/
 
@@ -47,7 +48,7 @@ export function LoginPage() {
     setIsLoggingIn(true)
     try {
       const session = await loginWithUsername(cleanUsername, password)
-      const { data: profile, error: profileError } = await (await import('@/lib/supabase')).supabase
+      const { data: profile, error: profileError } = supabase
         .from('profiles').select('role').eq('id', session.user.id).single()
       if (profileError || !profile) throw new Error('Profil akun tidak dapat diverifikasi')
       if (profile.role === 'accountant') {
