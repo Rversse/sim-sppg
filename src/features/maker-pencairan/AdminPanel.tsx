@@ -23,7 +23,9 @@ type AdminList = {
   accountants: Accountant[]
   available_kitchens: Kitchen[]
 }
-type CredentialNotice = { title: string; kitchen: string; password: string }
+type CredentialNotice =
+  | { title: string; kind: 'single'; kitchen: string; password: string }
+  | { title: string; kind: 'bulk'; accounts: Array<{ display_name: string; kitchen: string; password: string }>; reset_count: number; total: number }
 const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d)[\x21-\x7E]{8,16}$/
 
 async function adminRequest<T>(token: string, body: Record<string, unknown>): Promise<T> {
@@ -104,8 +106,6 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
   const [kitchenId, setKitchenId] = useState('')
   const [accountKitchenSelection, setAccountKitchenSelection] = useState('all')
   const [initialPassword, setInitialPassword] = useState('')
-  const [bulkResetPassword, setBulkResetPassword] = useState('')
-  const [showBulkResetPassword, setShowBulkResetPassword] = useState(false)
   const [initialAccountantName, setInitialAccountantName] = useState('')
   const [initialAccountantNameSource, setInitialAccountantNameSource] = useState<'sim_sppg' | 'manual'>('sim_sppg')
   const [accountantNameEdits, setAccountantNameEdits] = useState<Record<string, string>>({})
@@ -195,7 +195,7 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
         accountant_name: initialAccountantNameSource === 'manual' ? accountantName : null,
         password: initialPassword
       })
-      setNotice({ title: 'Akun berhasil dibuat', kitchen: result.kitchen.name, password: initialPassword })
+      setNotice({ title: 'Akun berhasil dibuat', kind: 'single', kitchen: result.kitchen.name, password: initialPassword })
       setInitialPassword('')
       setInitialAccountantName('')
       setInitialAccountantNameSource('sim_sppg')
@@ -242,7 +242,7 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
     setMessage('')
     try {
       await adminRequest(token, { action: 'reset_password', user_id: account.user_id, password })
-      setNotice({ title: 'Password berhasil dibuat', kitchen: account.kitchen?.name ?? account.display_name, password })
+      setNotice({ title: 'Password berhasil dibuat', kind: 'single', kitchen: account.kitchen?.name ?? account.display_name, password })
       setResetPasswords((current) => ({ ...current, [account.user_id]: '' }))
       setMessage(`Password akun ${account.display_name} berhasil direset. Sesi lama sudah dicabut.`)
       await load()
@@ -254,17 +254,53 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
   }
 
   async function resetAllAccountantPasswords() {
-    if (!PASSWORD_PATTERN.test(bulkResetPassword)) return
-    const activeCount = data.accountants.filter(account => account.is_active).length
-    if (!activeCount) { setError("Tidak ada akun Akuntan aktif untuk direset."); return }
-    const confirmed = window.confirm(`Reset password sementara untuk semua ${activeCount} akun Akuntan aktif? Semua Akuntan wajib mengganti password pada login berikutnya.`)
+    const targets = data.accountants.filter(account => account.is_active)
+    if (!targets.length) { setError("Tidak ada akun Akuntan aktif untuk direset."); return }
+    if (targets.some(account => !account.kitchen)) {
+      setError("Reset massal dibatalkan: ada akun Akuntan aktif yang belum memiliki penugasan dapur. Tetapkan dapur terlebih dahulu.")
+      return
+    }
+    const confirmed = window.confirm(
+      `Reset password untuk semua ${targets.length} akun Akuntan aktif? Setiap akun akan menerima password sementara yang BERBEDA dan wajib menggantinya saat login pertama.`
+    )
     if (!confirmed) return
+
+    const usedPasswords = new Set<string>()
+    const credentials = targets.map(account => {
+      let password = generatePassword(true)
+      while (usedPasswords.has(password)) password = generatePassword(true)
+      usedPasswords.add(password)
+      return { user_id: account.user_id, password }
+    })
+
     setBusy("bulk-reset"); setError(""); setMessage("")
     try {
-      const result = await adminRequest<{ total: number; reset_count: number; failed_count: number; results: Array<{ display_name: string; status: "reset" | "failed"; error?: string; warning?: string }> }>(token, { action: "reset_all_accountant_passwords", password: bulkResetPassword })
-      setNotice({ title: "Password sementara Akuntan", kitchen: `${result.reset_count} dari ${result.total} akun berhasil direset`, password: bulkResetPassword })
-      setBulkResetPassword("")
-      setMessage(`Reset selesai: ${result.reset_count}/${result.total} akun. Semua akun yang berhasil direset wajib mengganti password saat login pertama.`)
+      const result = await adminRequest<{
+        total: number
+        reset_count: number
+        linked_count: number
+        failed_count: number
+        results: Array<{ user_id: string; display_name: string; status: "reset" | "failed"; error?: string; warning?: string }>
+      }>(token, { action: "reset_all_accountant_passwords", credentials })
+
+      const resultById = new Map(result.results.map(item => [item.user_id, item]))
+      const deliveredCredentials = targets.flatMap(account => {
+        if (resultById.get(account.user_id)?.status !== "reset") return []
+        const credential = credentials.find(item => item.user_id === account.user_id)
+        return credential ? [{
+          display_name: account.resolved_accountant_name || account.display_name,
+          kitchen: account.kitchen?.name ?? "Dapur tidak diketahui",
+          password: credential.password
+        }] : []
+      })
+      setNotice({
+        title: "Password sementara unik Akuntan",
+        kind: "bulk",
+        accounts: deliveredCredentials,
+        reset_count: result.reset_count,
+        total: result.total
+      })
+      setMessage(`Reset berhasil: ${result.reset_count}/${result.total} akun. ${result.linked_count} identitas login SIM-SPPG sudah disiapkan. Semua Akuntan wajib mengganti password saat login pertama.`)
       const failures = result.results.filter(item => item.status === "failed")
       const warnings = result.results.filter(item => item.warning)
       const resultDetails = [
@@ -479,12 +515,8 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
                   ) : (
                     <div className="mt-4 space-y-3">
                       <div className="mb-4 rounded-xl border border-amber-700/50 bg-amber-950/15 p-3 sm:p-4">
-                        <div className="mb-2"><h4 className="text-sm font-semibold text-amber-100">Reset Password Semua Akuntan</h4><p className="mt-1 text-xs leading-5 text-slate-400">Tetapkan satu password sementara untuk seluruh akun Akuntan aktif. Password lama diganti dan setiap Akuntan wajib membuat password pribadi saat login pertama.</p></div>
-                        <div className="grid gap-2 sm:grid-cols-[minmax(220px,1fr)_auto_auto]">
-                          <div className="relative min-w-0"><input type={showBulkResetPassword ? "text" : "password"} autoComplete="new-password" maxLength={16} value={bulkResetPassword} onChange={(event) => setBulkResetPassword(event.target.value.replace(/\s/g, "").slice(0, 16))} placeholder="Password sementara untuk semua Akuntan" className="h-10 w-full rounded-lg border border-amber-800/60 bg-slate-950 px-3 pr-12 text-xs text-white placeholder:text-slate-500" /><button type="button" onClick={() => setShowBulkResetPassword(value => !value)} aria-label={showBulkResetPassword ? "Sembunyikan password sementara" : "Tampilkan password sementara"} className="absolute inset-y-1 right-1 grid w-9 place-items-center rounded-md border-0 text-slate-300"><EyeIcon visible={showBulkResetPassword} /></button></div>
-                          <button type="button" disabled={Boolean(busy)} onClick={() => setBulkResetPassword(generatePassword(true))} className="rounded-lg border border-emerald-700/70 px-3 py-2 text-xs font-semibold text-emerald-200 disabled:opacity-40">Acak</button>
-                          <button type="button" disabled={!PASSWORD_PATTERN.test(bulkResetPassword) || Boolean(busy) || !data.accountants.some(account => account.is_active)} onClick={() => void resetAllAccountantPasswords()} className="rounded-lg border border-amber-600/70 bg-amber-900/30 px-3 py-2 text-xs font-semibold text-amber-100 disabled:opacity-40">{busy === "bulk-reset" ? "Memproses..." : "Reset Semua Password"}</button>
-                        </div>
+                        <div className="mb-3"><h4 className="text-sm font-semibold text-amber-100">Reset Semua Password Akuntan</h4><p className="mt-1 text-xs leading-5 text-slate-400">Sistem membuat password sementara yang berbeda untuk setiap Akuntan, menyiapkan login SIM-SPPG, lalu mewajibkan password pribadi saat login pertama. Kirim setiap password hanya kepada Akuntan yang sesuai dengan dapurnya.</p></div>
+                        <button type="button" disabled={Boolean(busy) || !data.accountants.some(account => account.is_active)} onClick={() => void resetAllAccountantPasswords()} className="rounded-lg border border-amber-600/70 bg-amber-900/30 px-4 py-2.5 text-xs font-semibold text-amber-100 disabled:opacity-40">{busy === "bulk-reset" ? "Menyiapkan akun..." : "Buat Password Unik & Reset Semua"}</button>
                       </div>
                       <label className="block max-w-sm text-xs font-medium text-slate-300">
                         <select value={accountKitchenSelection} onChange={event => setAccountKitchenSelection(event.target.value)} aria-label="Filter akun berdasarkan dapur" className="mp-global-filter-control mp-admin-account-kitchen-select mt-1.5 w-full">
@@ -535,7 +567,7 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
                             <div className="flex min-w-0 gap-1.5"><div className="relative min-w-0 flex-1"><input type={showResetPasswords[account.user_id] ? 'text' : 'password'} autoComplete="new-password" maxLength={16} value={resetPasswords[account.user_id] ?? ''} onChange={(e) => setResetPasswords((current) => ({ ...current, [account.user_id]: e.target.value.replace(/\s/g, '').slice(0, 16) }))} placeholder="Password baru" className="h-10 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-3 pr-12 text-xs text-white placeholder:text-slate-500 outline-none" /><button type="button" onClick={() => setShowResetPasswords((current) => ({ ...current, [account.user_id]: !current[account.user_id] }))} aria-label={showResetPasswords[account.user_id] ? 'Sembunyikan password' : 'Tampilkan password'} className="mp-admin-password-toggle absolute inset-y-1 right-1 z-10 grid w-9 place-items-center rounded-md border-0 text-slate-300 shadow-none"><EyeIcon visible={Boolean(showResetPasswords[account.user_id])} /></button></div><button type="button" onClick={() => setResetPasswords((current) => ({ ...current, [account.user_id]: generatePassword(true) }))} className="rounded-lg border border-emerald-700/70 px-2.5 text-[10px] font-semibold text-emerald-200">Acak</button></div>
                             <button type="button" disabled={!PASSWORD_PATTERN.test(resetPasswords[account.user_id] ?? '') || Boolean(busy)} onClick={() => void resetPassword(account)} className="rounded-lg border border-amber-700/70 px-3 py-2 text-xs font-semibold text-amber-200 disabled:opacity-40">{busy === account.user_id ? 'Memproses...' : 'Reset'}</button>
                             {account.login_lock?.locked_at && <button type="button" disabled={Boolean(busy)} onClick={() => void unlockKitchenLogin(account)} className="rounded-lg border border-rose-700/70 px-3 py-2 text-xs font-semibold text-rose-200 disabled:opacity-40">{busy === account.user_id ? 'Memproses...' : 'Buka blokir login'}</button>}
-                            {onPreviewAccount && account.is_active && account.kitchen && <button type="button" disabled={Boolean(busy)} onClick={() => onPreviewAccount({ user_id: account.user_id, display_name: account.display_name, kitchen: account.kitchen! })} className="rounded-lg border border-cyan-700/70 px-3 py-2 text-xs font-semibold text-cyan-200 disabled:opacity-40">Pratinjau Akuntan</button>}
+                            {onPreviewAccount && account.is_active && account.kitchen && <button type="button" disabled={Boolean(busy)} onClick={() => onPreviewAccount({ user_id: account.user_id, display_name: account.display_name, kitchen: account.kitchen! })} className="rounded-lg border border-cyan-700/70 px-3 py-2 text-xs font-semibold text-cyan-200 disabled:opacity-40">Pratinjau sebagai Akuntan</button>}
                             <button type="button" disabled={Boolean(busy)} onClick={() => void setAccountStatus(account, !account.is_active)} className="rounded-lg border border-slate-600 px-3 py-2 text-xs font-semibold text-slate-200 disabled:opacity-40">{account.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
                           </div>
                         </article>
@@ -546,23 +578,41 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
                 </div>
         </>
       )}
+
       {activeTab === 'accounts' && notice && (
         <div className="mp-admin-credential-notice rounded-2xl border border-teal-700/55 bg-teal-950/20 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-semibold text-emerald-100">{notice.title}</h3>
             <button type="button" onClick={() => setNotice(null)} className="rounded-lg border border-emerald-700/60 px-2.5 py-1.5 text-xs text-emerald-100">Tutup</button>
           </div>
-          
-          <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_auto]">
-            <div className="min-w-0 rounded-lg bg-slate-950/80 p-3">
-              <p className="text-[10px] uppercase tracking-wider text-slate-500">Dapur</p>
-              <p className="break-all font-mono text-sm text-white">{notice.kitchen}</p>
-              <p className="mt-3 text-[10px] uppercase tracking-wider text-slate-500">Password</p>
-              <p className="break-all font-mono text-sm text-white">{notice.password}</p>
+          {notice.kind === 'single' ? (
+            <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_auto]">
+              <div className="min-w-0 rounded-lg bg-slate-950/80 p-3">
+                <p className="text-[10px] uppercase tracking-wider text-slate-500">Dapur</p>
+                <p className="break-all font-mono text-sm text-white">{notice.kitchen}</p>
+                <p className="mt-3 text-[10px] uppercase tracking-wider text-slate-500">Password sementara</p>
+                <p className="break-all font-mono text-sm text-white">{notice.password}</p>
+              </div>
+              <button type="button" onClick={() => void copy(`Dapur: ${notice.kitchen}\nPassword: ${notice.password}`)} className="rounded-lg border border-emerald-700/70 px-3 py-2 text-xs font-semibold text-emerald-100">Salin</button>
             </div>
-            <button type="button" onClick={() => void copy(`Dapur: ${notice.kitchen}\nPassword: ${notice.password}`)} className="rounded-lg border border-emerald-700/70 px-3 py-2 text-xs font-semibold text-emerald-100">Salin</button>
-          </div>
-          <p className="mt-2 text-xs text-amber-200">Hanya ditampilkan sekali, simpan dan kirim data ke Akuntan.</p>
+          ) : (
+            <>
+              <p className="mt-2 text-xs text-slate-300">Berhasil disiapkan: {notice.reset_count} dari {notice.total}. Setiap dapur mendapat password berbeda. Daftar ini hanya tampil sampai panel ditutup atau halaman dimuat ulang.</p>
+              <div className="mt-3 flex justify-end">
+                <button type="button" onClick={() => void copy(notice.accounts.map(account => `Dapur: ${account.kitchen}\nAkuntan: ${account.display_name}\nPassword sementara: ${account.password}`).join('\n\n'))} className="rounded-lg border border-emerald-700/70 px-3 py-2 text-xs font-semibold text-emerald-100">Salin Semua Kredensial</button>
+              </div>
+              <div className="mt-3 space-y-2">
+                {notice.accounts.map(account => (
+                  <div key={account.kitchen} className="grid gap-2 rounded-lg bg-slate-950/80 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-center">
+                    <div><p className="text-[10px] uppercase tracking-wider text-slate-500">Dapur</p><p className="text-sm font-medium text-white">{account.kitchen}</p></div>
+                    <div><p className="text-[10px] uppercase tracking-wider text-slate-500">Akuntan · Password sementara</p><p className="break-all font-mono text-sm text-emerald-100">{account.display_name} · {account.password}</p></div>
+                    <button type="button" onClick={() => void copy(`Dapur: ${account.kitchen}\nAkuntan: ${account.display_name}\nPassword sementara: ${account.password}`)} className="rounded-lg border border-emerald-700/70 px-3 py-2 text-xs font-semibold text-emerald-100">Salin</button>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+          <p className="mt-2 text-xs text-amber-200">Kirim setiap password hanya kepada Akuntan yang tertera. Semua password sementara wajib diganti saat login pertama.</p>
         </div>
       )}
 
