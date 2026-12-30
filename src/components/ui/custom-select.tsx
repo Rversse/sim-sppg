@@ -21,7 +21,16 @@ type CustomSelectChangeEvent = {
   target: { value: string }
 }
 
+export type CustomSelectOption = {
+  value: string
+  label: ReactNode
+  disabled?: boolean
+  group?: string
+}
+
 export type CustomSelectProps = {
+  options?: CustomSelectOption[]
+  label?: string
   value?: string
   defaultValue?: string
   onChange?: (event: CustomSelectChangeEvent) => void
@@ -95,11 +104,13 @@ export function CustomSelect({
   className = '',
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
+  label,
+  options: suppliedOptions,
   searchable = false,
   size = 'md'
 }: CustomSelectProps) {
   const generatedId = useId()
-  const options = parseOptions(children)
+  const options = suppliedOptions ?? parseOptions(children)
   const placeholderOption = options.find((option) => option.value === '')
   const visibleOptions = options.filter((option) => option.value !== '')
   const selectedValue = value === undefined ? defaultValue ?? null : value || null
@@ -177,12 +188,15 @@ export function CustomSelect({
     >
       <Select.Trigger
         id={id ?? generatedId}
-        className={`custom-select__trigger custom-select__trigger--${size} ${className}`.trim()}
-        aria-label={ariaLabel}
+        className={`custom-select__trigger custom-select__trigger--${size} ${label ? 'custom-select__trigger--labelled' : ''} ${className}`.trim()}
+        aria-label={ariaLabel ?? label}
         aria-labelledby={ariaLabelledBy}
         aria-required={required || undefined}
       >
-        <Select.Value placeholder={selectedLabel} />
+        {label ? <span className="custom-select__label">{label}</span> : null}
+        <span className={label ? 'custom-select__value custom-select__value--labelled' : 'custom-select__value'}>
+          <Select.Value placeholder={selectedLabel} />
+        </span>
         <Select.Icon className="custom-select__icon">
           <ChevronDown aria-hidden="true" />
         </Select.Icon>
