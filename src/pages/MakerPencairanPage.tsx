@@ -97,7 +97,7 @@ export function MakerPencairanPage() {
     const checkCredential = async () => {
       try {
         const { data, error } = await supabase.functions.invoke('maker-auth', {
-          body: { action: 'sso_exchange' },
+          body: { action: 'credential_status' },
           headers: { Authorization: `Bearer ${token}` }
         })
         if (error || data?.error || !data?.user || !data?.access_token) {
