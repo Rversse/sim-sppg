@@ -188,8 +188,8 @@ Deno.serve(async (request: Request) => {
     if (action === "migrate_accountant_login") {
       const username = String(body?.username ?? "").trim().toLowerCase();
       const password = String(body?.password ?? "");
-      if (!/^akuntan\\.[a-z0-9.]+@internal\\.com$/.test(username) ||
-          !/^(?=.*[A-Za-z])(?=.*\\d)[\\x21-\\x7E]{8,16}$/.test(password)) {
+      if (!/^akuntan\.[a-z0-9.]+@internal\.com$/.test(username) ||
+          !/^(?=.*[A-Za-z])(?=.*\d)[\x21-\x7E]{8,16}$/.test(password)) {
         return json(request, { error: "Username atau password salah" }, 401);
       }
       const { data: credential, error: credentialError } = await db.from("maker_credentials")
