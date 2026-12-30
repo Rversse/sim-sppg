@@ -28,7 +28,6 @@ export function LoginPage() {
   useEffect(() => {
     if (role !== 'accountant' || kitchens.length || loadingKitchens) return
     let active = true
-    setLoadingKitchens(true)
     void supabase.functions.invoke('maker-auth', { body: { action: 'list_kitchens' } })
       .then(({ data, error }) => {
         if (error || data?.error) throw new Error(data?.error ?? error?.message ?? 'Daftar dapur gagal dimuat.')
