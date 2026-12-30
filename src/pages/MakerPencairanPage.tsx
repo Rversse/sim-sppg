@@ -10,4 +10,8 @@ import '../../maker-pencairan/src/styles/interaction-contract.css'
 import '../../maker-pencairan/src/styles/typography.css'
 import '../../maker-pencairan/src/styles/enterprise-modules.css'
 
-export { default as MakerPencairanPage } from '../../maker-pencairan/src/AuthApp'
+import AuthApp from '../../maker-pencairan/src/AuthApp'
+
+export function MakerPencairanPage() {
+  return <AuthApp embedded />
+}
