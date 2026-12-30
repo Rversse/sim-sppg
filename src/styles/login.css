@@ -371,7 +371,7 @@ select.login-pin-input::-ms-expand {
 
 /* Compact horizontal login layout: role/password, with kitchen added for accountants. */
 :root .login-page .login-card {
-  width: min(620px, 100%);
+  width: min(560px, 100%);
   padding: 26px clamp(20px, 3vw, 30px);
   border-radius: 18px;
 }
