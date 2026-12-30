@@ -18,7 +18,7 @@ export function LoginPage() {
   const navigate = useNavigate()
   const { user, isLoading } = useAuth()
   const { error: toastError } = useToast()
-  const [role, setRole] = useState<LoginRole>('admin')
+  const [role, setRole] = useState<LoginRole | ''>('')
   const [kitchens, setKitchens] = useState<KitchenOption[]>([])
   const [kitchenId, setKitchenId] = useState('')
   const [loadingKitchens, setLoadingKitchens] = useState(false)
@@ -50,6 +50,10 @@ export function LoginPage() {
   async function login(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (isLoggingIn) return
+    if (!role) {
+      setErrorMessage('Pilih User terlebih dahulu.')
+      return
+    }
     if (!PASSWORD_PATTERN.test(password)) {
       setErrorMessage(role === 'accountant'
         ? 'Password Akuntan harus 8–16 karakter, minimal satu huruf dan satu angka, tanpa spasi.'
@@ -83,7 +87,7 @@ export function LoginPage() {
     } finally { setIsLoggingIn(false) }
   }
 
-  function changeRole(nextRole: LoginRole) {
+  function changeRole(nextRole: LoginRole | '') {
     setRole(nextRole); setPassword(''); setShowPassword(false); setErrorMessage('')
     if (nextRole !== 'accountant') setKitchenId('')
   }
@@ -99,8 +103,12 @@ export function LoginPage() {
           <div className={'login-fields-grid' + (role === 'accountant' ? ' login-fields-grid--accountant' : '')}>
             <div className="login-field-item">
               <label htmlFor="login-role">User</label>
-              <select id="login-role" value={role} disabled={isLoggingIn} onChange={(event) => changeRole(event.target.value as LoginRole)} className="login-pin-input">
-                <option value="admin">Admin</option><option value="accountant">Akuntan</option><option value="koperasi">Koperasi</option><option value="operator">Operator</option>
+              <select id="login-role" value={role} disabled={isLoggingIn} onChange={(event) => changeRole(event.target.value as LoginRole | '')} className="login-pin-input">
+                <option value="">Pilih User</option>
+                <option value="admin">Admin</option>
+                <option value="accountant">Akuntan</option>
+                <option value="koperasi">Koperasi</option>
+                <option value="operator">Operator</option>
               </select>
             </div>
             {role === 'accountant' && <div className="login-field-item">
@@ -128,7 +136,7 @@ export function LoginPage() {
               </div>
             </div>
           </div>
-          <Button type="submit" disabled={isLoggingIn || !password.length || (role === 'accountant' && (!kitchenId || loadingKitchens))} className="login-submit-button w-full">{isLoggingIn ? 'Memproses...' : 'Masuk'}</Button>
+          <Button type="submit" disabled={isLoggingIn || !role || !password.length || (role === 'accountant' && (!kitchenId || loadingKitchens))} className="login-submit-button w-full">{isLoggingIn ? 'Memproses...' : 'Masuk'}</Button>
         </form>
         {errorMessage && <p role="alert" className="login-error">{errorMessage}</p>}
       </section>
