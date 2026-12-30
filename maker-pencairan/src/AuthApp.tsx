@@ -45,7 +45,7 @@ function useAppVersionStatus(): VersionStatus {
 }
 
 type MakerUser = { id: string; role: 'admin' | 'accountant'; display_name: string }
-type AuthState = { token: string; user: MakerUser; mustChange: boolean }
+type AuthState = { token: string; managementToken: string; user: MakerUser; mustChange: boolean }
 type AuthResponse = {
   ok: boolean
   access_token?: string
@@ -232,7 +232,7 @@ function ChangePasswordScreen({ onSave }: { onSave: (password: string, confirmPa
   )
 }
 
-export default function AuthApp({ embedded = false }: { embedded?: boolean } = {}) {
+export default function AuthApp({ embedded = false, centralAccessToken }: { embedded?: boolean; centralAccessToken?: string } = {}) {
   const versionStatus = useAppVersionStatus()
   const [auth, setAuth] = useState<AuthState | null>(null)
   const [checking, setChecking] = useState(true)
@@ -241,40 +241,49 @@ export default function AuthApp({ embedded = false }: { embedded?: boolean } = {
   useEffect(() => {
     let active = true
     const restore = async () => {
-      const token = window.sessionStorage.getItem(SESSION_KEY)
-      if (!token) { if (active) setChecking(false); return }
+      const legacyToken = window.sessionStorage.getItem(SESSION_KEY)
       try {
-        const result = await authRequest({ action: 'session' }, token)
+        if (embedded && centralAccessToken) {
+          const result = await authRequest({ action: 'sso_exchange' }, centralAccessToken)
+          if (!result.access_token || !result.user) throw new Error('Sesi SIM-SPPG tidak dapat ditautkan ke Maker.')
+          window.sessionStorage.setItem(SESSION_KEY, result.access_token)
+          if (!active) return
+          setAuth({ token: centralAccessToken, managementToken: result.access_token, user: result.user, mustChange: Boolean(result.must_change_credential) })
+          setView('workspace')
+          return
+        }
+        if (!legacyToken) return
+        const result = await authRequest({ action: 'session' }, legacyToken)
         if (!active) return
         if (!result.user) throw new Error('Sesi tidak valid.')
-        setAuth({ token, user: result.user, mustChange: Boolean(result.must_change_credential) })
+        setAuth({ token: legacyToken, managementToken: legacyToken, user: result.user, mustChange: Boolean(result.must_change_credential) })
         setView('workspace')
       } catch {
-        window.sessionStorage.removeItem(SESSION_KEY)
+        if (!embedded) window.sessionStorage.removeItem(SESSION_KEY)
       } finally {
         if (active) setChecking(false)
       }
     }
     void restore()
     return () => { active = false }
-  }, [])
+  }, [embedded, centralAccessToken])
 
   const login = useCallback(async (kitchenId: string, password: string) => {
     const result = await authRequest({ action: 'login', role: 'accountant', kitchen_id: kitchenId, password })
     if (!result.access_token || !result.user) throw new Error('Respons login tidak lengkap.')
     window.sessionStorage.setItem(SESSION_KEY, result.access_token)
-    setAuth({ token: result.access_token, user: result.user, mustChange: Boolean(result.must_change_credential) })
+    setAuth({ token: result.access_token, managementToken: result.access_token, user: result.user, mustChange: Boolean(result.must_change_credential) })
     setView('workspace')
   }, [])
 
   async function changePassword(password: string, confirmPassword: string) {
     if (!auth) return
-    await authRequest({ action: 'change_password', new_password: password, confirm_password: confirmPassword }, auth.token)
+    await authRequest({ action: 'change_password', new_password: password, confirm_password: confirmPassword }, auth.managementToken)
     setAuth((current) => current ? { ...current, mustChange: false } : current)
   }
 
   function logout() {
-    const token = auth?.token
+    const token = auth?.managementToken
     window.sessionStorage.removeItem(SESSION_KEY)
     setAuth(null)
     setView('workspace')
