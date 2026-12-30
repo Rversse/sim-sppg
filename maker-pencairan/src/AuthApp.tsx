@@ -232,7 +232,7 @@ function ChangePasswordScreen({ onSave }: { onSave: (password: string, confirmPa
   )
 }
 
-export default function AuthApp() {
+export default function AuthApp({ embedded = false }: { embedded?: boolean } = {}) {
   const versionStatus = useAppVersionStatus()
   const [auth, setAuth] = useState<AuthState | null>(null)
   const [checking, setChecking] = useState(true)
@@ -284,15 +284,15 @@ export default function AuthApp() {
   if (checking) {
     return <main className="flex min-h-screen items-center justify-center bg-slate-950 text-sm text-slate-400">Memeriksa sesi...</main>
   }
-  if (!auth) return <LoginScreen onLogin={login} />
+  if (!auth) return embedded ? <main className="mp-embedded-session-error" role="alert"><p>Sesi Maker tidak tersedia. Silakan masuk kembali melalui SIM-SPPG.</p><button type="button" onClick={() => { window.sessionStorage.removeItem(SESSION_KEY); window.location.assign('/sim-sppg/login') }}>Kembali ke Login SIM-SPPG</button></main> : <LoginScreen onLogin={login} />
   if (auth.mustChange) return <ChangePasswordScreen onSave={changePassword} />
 
   const isAdmin = auth.user.role === 'admin'
   const displayName = isAdmin ? 'Admin' : auth.user.display_name
 
   return (
-    <div className="mp-app-shell mp-command-shell min-h-screen bg-slate-950 text-white">
-      <aside className="mp-command-sidebar">
+    <div className={embedded ? 'mp-embedded-content' : 'mp-app-shell mp-command-shell min-h-screen bg-slate-950 text-white'}>
+      {!embedded && <aside className="mp-command-sidebar">
         <button type="button" className="mp-command-brand mp-command-brand-icon-only" onClick={() => setView('workspace')} aria-label="Ke Pencairan">
           <span className="mp-command-brand-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
@@ -310,8 +310,9 @@ export default function AuthApp() {
         <div className={`mp-command-version-status is-${versionStatus}`} role="status" aria-live="polite">
           {versionStatus === 'current' ? 'Versi Terbaru' : versionStatus === 'checking' ? 'Memeriksa Versi' : versionStatus === 'unavailable' ? 'Status Versi Tidak Tersedia' : null}
         </div>
-      </aside>
-      <div className="mp-command-main">
+      </aside>}
+      <div className={embedded ? 'mp-embedded-main' : 'mp-command-main'}>
+        {embedded && <nav className="mp-embedded-nav" aria-label="Navigasi Maker"><button type="button" data-active={view === 'workspace'} onClick={() => setView('workspace')}>Pencairan</button><button type="button" data-active={view === 'ops-real'} onClick={() => setView('ops-real')}>Operasional Real</button><button type="button" data-active={view === 'history'} onClick={() => setView('history')}>Riwayat</button>{isAdmin && <button type="button" data-active={view === 'admin'} onClick={() => setView('admin')}>Admin Panel</button>}</nav>}
         {versionStatus === 'update' && (
           <section className="mp-update-banner" role="status" aria-live="polite">
             <div className="mp-update-banner-copy">
@@ -330,7 +331,7 @@ export default function AuthApp() {
             }}>Update <span aria-hidden="true">→</span></button>
           </section>
         )}
-        <header className="mp-command-topbar">
+        {!embedded && <header className="mp-command-topbar">
           <div className={`mp-command-user ${isAdmin ? "mp-command-user--admin" : ""}`}>
             <span className="mp-command-avatar" aria-hidden="true">
               {isAdmin ? (
@@ -342,10 +343,11 @@ export default function AuthApp() {
             <span className="mp-command-user-copy"><strong>{displayName}</strong>{!isAdmin && <small>AKUNTAN</small>}</span>
             <button type="button" onClick={() => void logout()} className="mp-command-logout">Keluar</button>
           </div>
-        </header>
+        </header>}
         {(view === 'workspace' || view === 'ops-real' || view === 'history') && <div className="mp-command-page-container mp-command-workspace"><Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center text-sm text-slate-400">Memuat modul pencairan...</div>}>{isAdmin ? <MakerWorkspace token={auth.token} role="admin" page={view} onNavigate={(page) => setView(page)} /> : <MakerWorkspace fixedKitchen token={auth.token} role="accountant" page={view} onNavigate={setView} />}</Suspense></div>}
         {view === 'admin' && isAdmin && <div className="mp-command-page-container mp-command-admin"><Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center text-sm text-slate-400">Memuat panel admin...</div>}><AdminPanel token={auth.token} /></Suspense></div>}
       </div>
     </div>
   )
 }
+
