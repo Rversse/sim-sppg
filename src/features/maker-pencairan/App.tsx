@@ -1095,8 +1095,8 @@ export function makeTransaction(
 }
 
 
-function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'workspace', onNavigate }: { fixedKitchen?: boolean; token: string; role: 'admin' | 'accountant'; page?: 'workspace' | 'ops-real' | 'history'; onNavigate?: (page: 'workspace' | 'ops-real' | 'history') => void }) {
-  const saved = useMemo(() => readSavedWorkspace(), [])
+function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview = false, token, role = 'admin', page = 'workspace', onNavigate }: { fixedKitchen?: boolean; fixedKitchenId?: string; readOnlyPreview?: boolean; token: string; role: 'admin' | 'accountant'; page?: 'workspace' | 'ops-real' | 'history'; onNavigate?: (page: 'workspace' | 'ops-real' | 'history') => void }) {
+  const saved = useMemo(() => readOnlyPreview ? null : readSavedWorkspace(), [readOnlyPreview])
   const today = useMemo(() => toIsoDate(new Date()), [])
   const savedTransaction = useMemo(() => {
     if (!saved?.transactions?.length) return null
@@ -1118,7 +1118,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
   const [masterLoading, setMasterLoading] = useState(false)
   const [masterError, setMasterError] = useState('')
 
-  const [kitchenId, setKitchenId] = useState(saved?.kitchenId ?? '')
+  const [kitchenId, setKitchenId] = useState(fixedKitchenId ?? saved?.kitchenId ?? '')
   const [activeTransactionId, setActiveTransactionId] = useState(1)
   const [transactions, setTransactions] = useState<TransactionGroup[]>(
     initialTransaction ? [initialTransaction] : []
@@ -1287,7 +1287,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
   const [customRabOpen, setCustomRabOpen] = useState<Record<string, boolean>>({})
   const [customRabDrafts, setCustomRabDrafts] = useState<Record<string, string[]>>({})
   const workspaceRef = useRef({
-    kitchenId: saved?.kitchenId ?? '',
+    kitchenId: fixedKitchenId ?? saved?.kitchenId ?? '',
     activeTransactionId: 1,
     transactions: initialTransaction ? [initialTransaction] : []
   })
@@ -1323,8 +1323,8 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
       transactions
     }
 
-    persistWorkspace(workspaceRef.current)
-  }, [activeTransactionId, kitchenId, transactions])
+    if (!readOnlyPreview) persistWorkspace(workspaceRef.current)
+  }, [activeTransactionId, kitchenId, transactions, readOnlyPreview])
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -1365,7 +1365,23 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
 
     try {
       const data = await getMakerMasterData(token)
-      setMasterData(data)
+      if (fixedKitchenId) {
+        const kitchens = data.kitchens.filter((kitchen) => kitchen.id === fixedKitchenId)
+        if (kitchens.length !== 1) throw new Error('Dapur pratinjau tidak ditemukan atau tidak aktif.')
+        const allowedKitchenIds = new Set(kitchens.map((kitchen) => kitchen.id))
+        const accountRules = data.account_rules.filter((rule) => allowedKitchenIds.has(rule.kitchen_id))
+        const operationalRules = data.operational_rules.filter((rule) => allowedKitchenIds.has(rule.kitchen_id))
+        const allowedAccountIds = new Set(accountRules.map((rule) => rule.account_id))
+        setMasterData({
+          ...data,
+          kitchens,
+          account_rules: accountRules,
+          operational_rules: operationalRules,
+          operational_accounts: data.operational_accounts.filter((account) => allowedAccountIds.has(account.id))
+        })
+      } else {
+        setMasterData(data)
+      }
     } catch (err) {
       if (silent) {
         console.warn('Gagal memperbarui master data secara otomatis:', err)
@@ -1377,7 +1393,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
     } finally {
       if (!silent) setMasterLoading(false)
     }
-  }, [token])
+  }, [token, fixedKitchenId])
 
   useEffect(() => {
     let cancelled = false
@@ -1462,10 +1478,10 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
   }, [loadMasterData])
 
   useEffect(() => {
-    if (!fixedKitchen || !masterData || masterData.kitchens.length !== 1) return
+    if ((!fixedKitchen && !fixedKitchenId) || !masterData || masterData.kitchens.length !== 1) return
     const assignedKitchen = masterData.kitchens[0]
     if (kitchenId !== assignedKitchen.id) handleKitchenChange(assignedKitchen.id)
-  }, [fixedKitchen, masterData, kitchenId])
+  }, [fixedKitchen, fixedKitchenId, masterData, kitchenId])
 
   const selectedKitchen = masterData?.kitchens.find(
     (kitchen) => kitchen.id === kitchenId
