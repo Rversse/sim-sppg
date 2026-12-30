@@ -247,7 +247,9 @@ export function AppLayout() {
   const visibleSections = user?.role === 'koperasi'
     ? [{ label: '', items: [koperasiRealNavigationItem] }]
     : user?.role === 'accountant'
-      ? navigationSections.filter((section) => section.label === 'Modul Pencairan')
+      ? navigationSections
+          .filter((section) => section.label === 'Modul Pencairan')
+          .map((section) => ({ ...section, items: section.items.filter((item) => item.makerView !== 'admin') }))
     : navigationSections
         .map((section) => ({
           ...section,
