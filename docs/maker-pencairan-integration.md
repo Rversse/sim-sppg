@@ -18,8 +18,17 @@ The Modul Pencairan sidebar contains the native views:
 - Riwayat
 - Admin Panel (Admin only)
 
-The active view is selected by the route query parameter, so changing views does
-not mount another application shell or repeat module initialization.
+The active view is selected by a nested route path, so changing views does
+not mount another application shell or repeat module initialization:
+
+- Pencairan: `/maker-pencairan`
+- Operasional Real: `/maker-pencairan/ops-real`
+- Riwayat: `/maker-pencairan/riwayat`
+- Admin Panel: `/maker-pencairan/admin`
+
+Legacy `?view=` links are redirected to the matching clean path. Admin Preview
+uses a dedicated `/maker-pencairan/preview` path and temporary preview identifiers
+to preserve the read-only kitchen context while navigating.
 
 ## Preserved Maker capabilities
 
