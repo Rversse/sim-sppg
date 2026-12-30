@@ -177,7 +177,7 @@ export function MakerPencairanPage() {
   if (credentialStatus === 'change-required') {
     return <MakerCredentialChange
       token={token}
-      username={user.role === 'admin' ? 'admin' : session.user.email ?? ''}
+      username={user.role === 'admin' ? 'admin' : session?.user.email ?? ''}
       onComplete={() => setCredentialStatus('ready')}
     />
   }
