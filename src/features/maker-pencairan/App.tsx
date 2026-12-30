@@ -1924,7 +1924,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
         kitchenId: nextKitchenId,
         activeTransactionId: restoredTransaction.id,
         transactions: [restoredTransaction]
-      })
+      }, readOnlyPreview)
       return
     }
 
@@ -2613,7 +2613,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
         kitchenId: restoredKitchenId,
         activeTransactionId: 1,
         transactions: [restored]
-      })
+      }, readOnlyPreview)
     }
 
     setHistoryChangeBase(null)
@@ -3191,7 +3191,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
                 const restored = normalizeTransaction({ ...source, id: 1 }, String(payload.transactionDate ?? source.date ?? today))
                 const restoredKitchenId = String(payload.kitchenId ?? historyKitchenId)
                 setKitchenId(restoredKitchenId); setTransactions([restored]); setActiveTransactionId(1)
-                persistWorkspace({ kitchenId: restoredKitchenId, activeTransactionId: 1, transactions: [restored] })
+                persistWorkspace({ kitchenId: restoredKitchenId, activeTransactionId: 1, transactions: [restored] }, readOnlyPreview)
                 setHistoryMessage('Snapshot Riwayat berhasil dimuat ke Form Utama.')
                 onNavigate?.('workspace')
               }}
