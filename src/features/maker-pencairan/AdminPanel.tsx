@@ -382,6 +382,7 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
               <input type="date" aria-label="Tanggal monitoring" value={dailyStatusDate} onChange={event => setDailyStatusDate(event.target.value)} className="h-9 rounded-lg border border-slate-700 bg-slate-900 px-2 text-xs text-white" />
               <button type="button" onClick={() => void loadDailyStatus()} disabled={dailyStatusLoading} aria-label="Muat ulang status input" title="Muat ulang status" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-800/70 text-sm text-slate-200 disabled:opacity-40">↻</button>
             </div>
+          </div>
           {dailyStatusError ? (
             <p role="alert" className="mt-3 rounded-lg border border-rose-800/50 bg-rose-950/20 px-3 py-2 text-xs text-rose-200">{dailyStatusError}</p>
           ) : dailyStatusLoading ? <SkeletonRows count={3} className="mt-3" /> : dailyStatus.length === 0 ? (
