@@ -9,8 +9,6 @@ type NativeOptionProps = {
   children?: ReactNode
 }
 
-type ParsedOption = CustomSelectOption & { textLabel: string }
-
 type CustomSelectChangeEvent = {
   target: { value: string }
 }
@@ -21,6 +19,8 @@ export type CustomSelectOption = {
   disabled?: boolean
   group?: string
 }
+
+type ParsedOption = CustomSelectOption & { textLabel: string }
 
 export type CustomSelectProps = {
   options?: CustomSelectOption[]
