@@ -47,7 +47,7 @@ async function request<T>(token: string, body: Record<string, unknown>): Promise
   return data as T
 }
 
-export default function KpmHistoryPanel({ token, kitchenId, kitchenName, kitchens = [], showKitchenSelector = false, onKitchenChange }: {
+export default function KpmHistoryPanel({ token, kitchenId, kitchenName, kitchens = [], showKitchenSelector = false, onKitchenChange, initialDateFrom, readOnlyPreview = false }: {
   token: string
   role: 'admin' | 'accountant'
   kitchenId: string
@@ -55,9 +55,11 @@ export default function KpmHistoryPanel({ token, kitchenId, kitchenName, kitchen
   kitchens?: Array<{ id: string; name: string }>
   showKitchenSelector?: boolean
   onKitchenChange?: (id: string) => void
+  initialDateFrom?: string
+  readOnlyPreview?: boolean
 }) {
   const today = useMemo(() => todayIso(), [])
-  const [range, setRange] = useState<DateRangeValue>({ startDate: today, endDate: today })
+  const [range, setRange] = useState<DateRangeValue>({ startDate: initialDateFrom ?? today, endDate: today })
   const [rows, setRows] = useState<DailyRow[]>([])
   const [busy, setBusy] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -103,7 +105,7 @@ export default function KpmHistoryPanel({ token, kitchenId, kitchenName, kitchen
   }
 
   async function saveBatch() {
-    if (!changed.length || saving) return
+    if (readOnlyPreview || !changed.length || saving) return
     if (changed.some(row => !/^[0-9]{1,9}$/.test(row.value))) {
       setError('Jumlah KPM wajib diisi dengan bilangan bulat 0 sampai 999.999.999.')
       return
@@ -152,9 +154,9 @@ export default function KpmHistoryPanel({ token, kitchenId, kitchenName, kitchen
       <div className="mp-history-body min-w-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs text-slate-400">{filled} tanggal terisi · {rows.length - filled} belum diisi · Sabtu/Minggu dilewati</p>
-          <button type="button" onClick={() => void saveBatch()} disabled={!changed.length || saving || busy} aria-label="Simpan perubahan KPM" title="Simpan perubahan KPM" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-sky-700 bg-sky-950/70 text-sky-200 transition hover:bg-sky-900 disabled:opacity-40">
+          {!readOnlyPreview && <button type="button" onClick={() => void saveBatch()} disabled={!changed.length || saving || busy} aria-label="Simpan perubahan KPM" title="Simpan perubahan KPM" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-sky-700 bg-sky-950/70 text-sky-200 transition hover:bg-sky-900 disabled:opacity-40">
             <svg viewBox="0 0 24 24" aria-hidden="true" className={`h-4 w-4 ${saving ? 'animate-pulse' : ''}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 3h12l4 4v14H3V3h2Z" /><path d="M7 3v6h10V3M7 21v-8h10v8" /></svg>
-          </button>
+          </button>}
         </div>
         {busy ? <SkeletonRows count={5} className="py-2" /> : rows.length ? (
           <div className="space-y-2">
@@ -165,7 +167,7 @@ export default function KpmHistoryPanel({ token, kitchenId, kitchenName, kitchen
               </div>
               <label className="block min-w-0">
                 <span className="sr-only">Jumlah KPM tanggal {formatDate(row.date)}</span>
-                <input type="text" inputMode="numeric" placeholder="Belum diisi" value={row.value === '' ? '' : formatNumber(row.value)} onChange={event => updateValue(row.date, event.target.value)} disabled={saving} className="h-9 w-full rounded-md border border-slate-700 bg-slate-950 px-3 text-right text-xs font-semibold tabular-nums text-slate-100 outline-none placeholder:font-normal placeholder:text-slate-600 focus:border-sky-600 disabled:opacity-50" />
+                <input type="text" inputMode="numeric" placeholder="Belum diisi" value={row.value === '' ? '' : formatNumber(row.value)} onChange={event => updateValue(row.date, event.target.value)} disabled={saving || readOnlyPreview} className="h-9 w-full rounded-md border border-slate-700 bg-slate-950 px-3 text-right text-xs font-semibold tabular-nums text-slate-100 outline-none placeholder:font-normal placeholder:text-slate-600 focus:border-sky-600 disabled:opacity-50" />
               </label>
             </div>)}
           </div>
