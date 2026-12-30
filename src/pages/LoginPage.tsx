@@ -104,7 +104,7 @@ export function LoginPage() {
             <div className="login-field-item">
               <label htmlFor="login-role">User</label>
               <select id="login-role" value={role} disabled={isLoggingIn} onChange={(event) => changeRole(event.target.value as LoginRole | '')} className="login-pin-input">
-                <option value="">Pilih User</option>
+                <option value="" hidden disabled>Pilih User</option>
                 <option value="admin">Admin</option>
                 <option value="accountant">Akuntan</option>
                 <option value="koperasi">Koperasi</option>
