@@ -17,6 +17,7 @@ export type Permission =
   | 'reports.view'
   | 'salary-calculation.view'
   | 'maker-import.view'
+  | 'maker-pencairan.view'
   | 'real-import.view'
   | 'kpm-history.view'
 
@@ -37,6 +38,7 @@ const permissions: Record<Permission, readonly UserRole[]> = {
   'reports.view': ['admin'],
   'salary-calculation.view': ['admin'],
   'maker-import.view': ['admin'],
+  'maker-pencairan.view': ['admin', 'accountant'],
   'real-import.view': ['koperasi'],
   'kpm-history.view': ['admin', 'operator', 'viewer']
 }
