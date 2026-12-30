@@ -220,3 +220,20 @@
 .custom-select__trigger--labelled[data-popup-open] .custom-select__icon {
   transform: translateY(-50%) rotate(180deg);
 }
+
+/* Login's compact two-column select keeps its selected text optically centered. */
+:root .login-page .login-fields-grid .custom-select__trigger.login-pin-input {
+  justify-content: center;
+  padding-right: 36px;
+  padding-left: 12px;
+  text-align: center;
+}
+:root .login-page .login-fields-grid .custom-select__trigger.login-pin-input .custom-select__icon {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+}
+:root .login-page .login-fields-grid .custom-select__trigger.login-pin-input[data-popup-open] .custom-select__icon {
+  transform: translateY(-50%) rotate(180deg);
+}
