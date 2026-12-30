@@ -106,6 +106,48 @@ Deno.serve(async (request: Request) => {
     const body = await request.json();
     const action = String(body?.action ?? "");
 
+    if (action === "sso_exchange") {
+      const simAccessToken = getBearer(request);
+      if (!simAccessToken || simAccessToken.length < 40 || simAccessToken.length > 4096) {
+        return json(request, { error: "Sesi SIM-SPPG tidak valid" }, 401);
+      }
+      const { data: authData, error: authError } = await db.auth.getUser(simAccessToken);
+      if (authError || !authData.user) {
+        return json(request, { error: "Sesi SIM-SPPG tidak valid atau kedaluwarsa" }, 401);
+      }
+      const { data: simProfile, error: simProfileError } = await db.from("profiles")
+        .select("role").eq("id", authData.user.id).maybeSingle();
+      if (simProfileError) return json(request, { error: "Profil SIM-SPPG tidak dapat diverifikasi" }, 503);
+      if (simProfile?.role !== "admin") {
+        return json(request, { error: "Hanya Admin SIM-SPPG yang dapat membuka Maker-Pencairan" }, 403);
+      }
+      const { data: makerAdmin, error: makerAdminError } = await db.from("maker_profiles")
+        .select("user_id,role,display_name,is_active")
+        .eq("role", "admin").eq("is_active", true).maybeSingle();
+      if (makerAdminError) return json(request, { error: "Akun Admin Maker tidak dapat diverifikasi" }, 503);
+      if (!makerAdmin) return json(request, { error: "Akun Admin Maker aktif tidak ditemukan" }, 403);
+
+      const rawToken = new Uint8Array(32);
+      crypto.getRandomValues(rawToken);
+      const sessionToken = b64url(rawToken);
+      const tokenHash = await sha256(sessionToken);
+      const expiresAt = new Date(Date.now() + SESSION_HOURS * 60 * 60 * 1000).toISOString();
+      const { error: insertError } = await db.from("maker_sessions").insert({
+        maker_user_id: makerAdmin.user_id,
+        token_hash: tokenHash,
+        expires_at: expiresAt,
+      });
+      if (insertError) return json(request, { error: "Tidak dapat membuat sesi Maker" }, 500);
+      return json(request, {
+        ok: true,
+        access_token: sessionToken,
+        token_type: "Bearer",
+        expires_at: expiresAt,
+        must_change_credential: false,
+        user: { id: makerAdmin.user_id, role: "admin", display_name: makerAdmin.display_name || "Admin" },
+      });
+    }
+
     if (action === "list_kitchens") {
       const { data: assignments, error: assignmentError } = await db.from("maker_assignments")
         .select("kitchen_id,maker_user_id");
