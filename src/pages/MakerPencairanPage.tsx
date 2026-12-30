@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import MakerWorkspace from '@/features/maker-pencairan/App'
 import { useAuth } from '@/features/auth/use-auth'
+import { loginWithUsername } from '@/features/auth/auth-service'
 import { supabase } from '@/lib/supabase'
 
 import '@/features/maker-pencairan/styles/theme.css'
@@ -28,7 +29,7 @@ const LEGACY_MAKER_VIEW_PATHS: Record<string, string> = {
 }
 const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d)[\x21-\x7E]{8,16}$/
 
-function MakerCredentialChange({ token, onComplete }: { token: string; onComplete: () => void }) {
+function MakerCredentialChange({ token, username, onComplete }: { token: string; username: string; onComplete: () => void }) {
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
   const [busy, setBusy] = useState(false)
@@ -54,6 +55,13 @@ function MakerCredentialChange({ token, onComplete }: { token: string; onComplet
       if (error || data?.error || data?.ok !== true) {
         throw new Error(data?.error ?? error?.message ?? 'Password belum berhasil diganti.')
       }
+      // Updating the Auth password invalidates the old access/refresh session.
+      // Re-authenticate immediately so Maker credential checks use a fresh JWT.
+      try {
+        await loginWithUsername(username, password)
+      } catch {
+        throw new Error('Password berhasil diubah, tetapi sesi baru belum terbentuk. Muat ulang halaman lalu login kembali dengan password baru.')
+      }
       onComplete()
     } catch (cause) {
       setErrorMessage(cause instanceof Error ? cause.message : 'Password belum berhasil diganti.')
@@ -70,12 +78,11 @@ function MakerCredentialChange({ token, onComplete }: { token: string; onComplet
         <p className="mp-auth-hint mt-2 text-sm text-slate-400">Password akun ini direset oleh Admin. Buat password baru untuk melanjutkan ke Maker-Pencairan.</p>
         <form onSubmit={(event) => void submit(event)} className="mt-6 space-y-4">
           <label className="block text-sm font-medium text-slate-300">Password baru
-            <input type="password" autoComplete="new-password" minLength={8} maxLength={16} required value={password} onChange={(event) => { setPassword(event.target.value.slice(0, 16)); setErrorMessage('') }} className="mp-auth-password-input mt-1.5 h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white" />
+            <input type="password" autoComplete="new-password" minLength={8} maxLength={16} placeholder="8–16 karakter" required value={password} onChange={(event) => { setPassword(event.target.value.slice(0, 16)); setErrorMessage('') }} className="mp-auth-password-input mt-1.5 h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white" />
           </label>
           <label className="block text-sm font-medium text-slate-300">Ulangi password baru
-            <input type="password" autoComplete="new-password" minLength={8} maxLength={16} required value={confirmation} onChange={(event) => { setConfirmation(event.target.value.slice(0, 16)); setErrorMessage('') }} className="mp-auth-password-input mt-1.5 h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white" />
+            <input type="password" autoComplete="new-password" minLength={8} maxLength={16} placeholder="Ulangi password baru" required value={confirmation} onChange={(event) => { setConfirmation(event.target.value.slice(0, 16)); setErrorMessage('') }} className="mp-auth-password-input mt-1.5 h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white" />
           </label>
-          <p className="mp-auth-hint text-xs text-slate-500">8–16 karakter, minimal satu huruf dan satu angka. Simbol opsional, tanpa spasi.</p>
           {errorMessage && <p role="alert" className="mp-auth-error rounded-lg border border-rose-800/60 bg-rose-950/40 p-3 text-sm text-rose-200">{errorMessage}</p>}
           <button type="submit" disabled={busy || !PASSWORD_PATTERN.test(password) || confirmation !== password} className="mp-auth-submit h-11 w-full rounded-lg text-sm font-semibold disabled:opacity-40">{busy ? 'Menyimpan...' : 'Simpan Password'}</button>
         </form>
@@ -168,7 +175,11 @@ export function MakerPencairanPage() {
   }
 
   if (credentialStatus === 'change-required') {
-    return <MakerCredentialChange token={token} onComplete={() => setCredentialStatus('ready')} />
+    return <MakerCredentialChange
+      token={token}
+      username={user.role === 'admin' ? 'admin' : session.user.email ?? ''}
+      onComplete={() => setCredentialStatus('ready')}
+    />
   }
 
   if (view === 'admin') {
