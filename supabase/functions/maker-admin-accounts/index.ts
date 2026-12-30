@@ -74,16 +74,25 @@ Deno.serve(async (request: Request) => {
 
   try {
     const token = bearer(request);
-    if (token.length < 40 || token.length > 128) return reply(request, { error: "Unauthorized" }, 401);
+    if (token.length < 40 || token.length > 4096) return reply(request, { error: "Unauthorized" }, 401);
     const tokenHash = await sha256(token);
     const { data: session, error: sessionError } = await db.from("maker_sessions")
       .select("id,maker_user_id").eq("token_hash", tokenHash).is("revoked_at", null)
       .gt("expires_at", new Date().toISOString()).maybeSingle();
     if (sessionError) return reply(request, { error: "Session service unavailable" }, 503);
-    if (!session) return reply(request, { error: "Unauthorized" }, 401);
+    let makerUserId: string | null = session?.maker_user_id ?? null;
+    if (!makerUserId) {
+      const { data: authData, error: authError } = await db.auth.getUser(token);
+      if (authError || !authData.user) return reply(request, { error: "Unauthorized" }, 401);
+      const { data: linked, error: linkedError } = await db.from("maker_profiles")
+        .select("user_id").eq("auth_user_id", authData.user.id).maybeSingle();
+      if (linkedError) return reply(request, { error: "Profile service unavailable" }, 503);
+      makerUserId = linked?.user_id ?? null;
+    }
+    if (!makerUserId) return reply(request, { error: "Maker identity is not linked" }, 403);
 
     const { data: admin, error: adminError } = await db.from("maker_profiles")
-      .select("user_id,role,is_active").eq("user_id", session.maker_user_id).maybeSingle();
+      .select("user_id,role,is_active").eq("user_id", makerUserId).maybeSingle();
     if (adminError) return reply(request, { error: "Profile service unavailable" }, 503);
     if (!admin?.is_active || admin.role !== "admin") return reply(request, { error: "Forbidden" }, 403);
 
