@@ -54,9 +54,8 @@ export type MakerMasterData = {
   operational_rules: MakerOperationalRule[]
 }
 
-export async function getMakerMasterData(): Promise<MakerMasterData> {
-  const token = window.sessionStorage.getItem('maker-session-token')
-  if (!token) throw new Error('Sesi login tidak ditemukan. Silakan login kembali.')
+export async function getMakerMasterData(token: string): Promise<MakerMasterData> {
+  if (!token) throw new Error('Sesi SIM-SPPG tidak ditemukan. Silakan login kembali.')
 
   const { data, error } = await supabase.functions.invoke('maker-master-data-secure', {
     headers: { Authorization: `Bearer ${token}` }
