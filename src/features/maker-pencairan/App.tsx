@@ -3173,7 +3173,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
     }
     return (
       <main className="mp-maker-workspace min-h-screen bg-slate-950 p-3 text-white sm:p-5">
-        <div className="mx-auto w-full max-w-[960px] space-y-3">
+        <div className="mx-auto w-full max-w-[820px] space-y-3">
           <div role="tablist" aria-label="Jenis riwayat" className="mp-history-section-tabs mx-auto flex w-fit max-w-full flex-wrap justify-center gap-1 rounded-lg border border-slate-800 bg-slate-900/60 p-1">
             <button type="button" role="tab" aria-selected={historySection === 'pencairan'} onClick={() => setHistorySection('pencairan')} className="mp-history-section-tab rounded-md border px-3 py-2 text-xs font-semibold transition" data-active={historySection === 'pencairan'}>Riwayat Pencairan</button>
             <button type="button" role="tab" aria-selected={historySection === 'ops-real'} onClick={() => setHistorySection('ops-real')} className="mp-history-section-tab rounded-md border px-3 py-2 text-xs font-semibold transition" data-active={historySection === 'ops-real'}>Riwayat Ops Real</button>
@@ -3236,7 +3236,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
                     </label>
                   ) : <strong className="truncate text-sm font-semibold text-slate-100">{historySelectedKitchen.name}</strong>}
                 </div>
-                <div className="ml-auto min-w-0">
+                <div className="mp-history-date-picker ml-auto w-[200px] max-w-full min-w-0">
                   <DateRangePicker className="mp-date-width-200" value={historyOpsRealDateRange} onChange={setHistoryOpsRealDateRange} placeholder="Pilih rentang tanggal" active={Boolean(historyOpsRealDateRange.startDate && historyOpsRealDateRange.endDate)} disabled={historyOpsRealEditing} />
                 </div>
               </header>
