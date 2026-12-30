@@ -15,7 +15,6 @@
 @import './styles/toast.css';
 @import './styles/maker-import.css';
 @import './styles/native-select.css';
-@import './styles/custom-select.css';
 @import './styles/theme.css';
 @import './styles/refinement.css';
 @import './styles/professional-system.css';
@@ -23,3 +22,4 @@
 @import './styles/form-design-system.css';
 @import './styles/shell.css';
 @import './styles/global-interactions.css';
+@import './styles/custom-select.css';
