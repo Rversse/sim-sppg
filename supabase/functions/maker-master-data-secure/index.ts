@@ -35,6 +35,12 @@ Deno.serve(async (request: Request) => {
     const {data:profile,error:profileError}=await db.from("maker_profiles").select("user_id,role,is_active").eq("user_id",makerUserId).maybeSingle();
     if (profileError) return respond(request,{error:"Profile service unavailable"},503);
     if (!profile?.is_active) return respond(request,{error:"Forbidden"},403);
+    if (profile.role==="accountant") {
+      const {data:credential,error:credentialError}=await db.from("maker_credentials")
+        .select("must_change_credential").eq("maker_user_id",profile.user_id).maybeSingle();
+      if (credentialError||!credential) return respond(request,{error:"Credential service unavailable"},503);
+      if (credential.must_change_credential) return respond(request,{error:"Password sementara wajib diganti sebelum mengakses data Maker",code:"PASSWORD_CHANGE_REQUIRED"},423);
+    }
     let kitchenIds: string[]|null=null;
     if (profile.role==="accountant") {
       const {data:assignments,error}=await db.from("maker_assignments").select("kitchen_id").eq("maker_user_id",profile.user_id);
