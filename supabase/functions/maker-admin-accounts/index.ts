@@ -496,28 +496,46 @@ Deno.serve(async (request: Request) => {
     }
 
     if (action === "reset_all_accountant_passwords") {
-      const password = String(body?.password ?? "");
-      if (!/^(?=.*[A-Za-z])(?=.*\\d)[\\x21-\\x7E]{8,16}$/.test(password)) {
-        return reply(request, { error: "Password sementara harus 8–16 karakter, minimal huruf dan angka, tanpa spasi" }, 400);
+      const requested = Array.isArray(body?.credentials) ? body.credentials as Array<{ user_id?: unknown; password?: unknown }> : [];
+      if (!requested.length) return reply(request, { error: "Daftar password sementara unik tidak boleh kosong" }, 400);
+      const credentialsById = new Map<string, string>();
+      const uniquePasswords = new Set<string>();
+      for (const item of requested) {
+        const userId = String(item?.user_id ?? "");
+        const password = String(item?.password ?? "");
+        if (!/^[0-9a-f-]{36}$/i.test(userId) || !/^(?=.*[A-Za-z])(?=.*\\d)[\\x21-\\x7E]{8,16}$/.test(password)) {
+          return reply(request, { error: "Setiap Akuntan harus memiliki password unik 8–16 karakter" }, 400);
+        }
+        if (credentialsById.has(userId) || uniquePasswords.has(password)) {
+          return reply(request, { error: "Password sementara harus berbeda untuk setiap akun Akuntan" }, 400);
+        }
+        credentialsById.set(userId, password);
+        uniquePasswords.add(password);
       }
+
       const { data: targets, error: targetError } = await db.from("maker_profiles")
         .select("user_id,display_name,auth_user_id").eq("role", "accountant").eq("is_active", true).order("display_name");
       if (targetError) return reply(request, { error: "Daftar akun Akuntan tidak dapat dimuat" }, 503);
+      const activeTargets = targets ?? [];
+      if (credentialsById.size !== activeTargets.length || activeTargets.some((target) => !credentialsById.has(target.user_id))) {
+        return reply(request, { error: "Daftar password tidak cocok dengan seluruh akun Akuntan aktif. Muat ulang daftar akun dan coba lagi." }, 409);
+      }
+
       const results: Array<{ user_id: string; display_name: string; status: "reset" | "failed"; error?: string; warning?: string }> = [];
-      for (const target of targets ?? []) {
-        const result = await resetAccountantCredential(target, password);
+      for (const target of activeTargets) {
+        const result = await resetAccountantCredential(target, credentialsById.get(target.user_id)!);
         results.push({ user_id: target.user_id, display_name: target.display_name, ...result });
       }
       const resetCount = results.filter((item) => item.status === "reset").length;
       const failedCount = results.length - resetCount;
-      const linkedCount = results.filter((item) => item.status === "reset").length;
       return reply(request, {
         ok: failedCount === 0,
         total: results.length,
         reset_count: resetCount,
-        linked_count: linkedCount,
+        linked_count: resetCount,
         failed_count: failedCount,
         must_change_credential: true,
+        unique_passwords: true,
         results,
       });
     }
