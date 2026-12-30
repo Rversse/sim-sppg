@@ -135,6 +135,7 @@ Deno.serve(async (request: Request) => {
       const { data: makerCredential, error: makerCredentialError } = await db.from("maker_credentials")
         .select("must_change_credential").eq("maker_user_id", makerProfile.user_id).maybeSingle();
       if (makerCredentialError || !makerCredential) return json(request, { error: "Credential Maker tidak dapat diverifikasi" }, 503);
+      let resolvedDisplayName = makerProfile.display_name?.trim() || (makerProfile.role === "admin" ? "Admin" : "Akuntan");
       if (makerProfile.role === "accountant") {
         const { data: assignment, error: assignmentError } = await db.from("maker_assignments")
           .select("kitchen_id").eq("maker_user_id", makerProfile.user_id).maybeSingle();
@@ -144,6 +145,15 @@ Deno.serve(async (request: Request) => {
           .select("id").eq("id", assignment.kitchen_id).eq("is_active", true).maybeSingle();
         if (kitchenError) return json(request, { error: "Data dapur tidak dapat diverifikasi" }, 503);
         if (!kitchen) return json(request, { error: "Dapur Akuntan tidak aktif" }, 403);
+        if (makerProfile.accountant_name_source === "manual") {
+          resolvedDisplayName = makerProfile.accountant_name?.trim() || "Akuntan";
+        } else {
+          const { data: nameRule, error: nameRuleError } = await db.from("kitchen_operational_account_rules")
+            .select("owner_name").eq("kitchen_id", assignment.kitchen_id).eq("rule_type", "gaji_akuntan")
+            .eq("is_active", true).order("updated_at", { ascending: false }).limit(1).maybeSingle();
+          if (nameRuleError) return json(request, { error: "Nama Akuntan tidak dapat diverifikasi" }, 503);
+          resolvedDisplayName = nameRule?.owner_name?.trim() || "Akuntan";
+        }
       }
 
       return json(request, {
@@ -152,7 +162,7 @@ Deno.serve(async (request: Request) => {
         token_type: "Bearer",
         expires_at: authData.user?.last_sign_in_at ?? null,
         must_change_credential: Boolean(makerCredential.must_change_credential),
-        user: { id: makerProfile.user_id, role: makerProfile.role, display_name: makerProfile.display_name || (makerProfile.role === "admin" ? "Admin" : "Akuntan") },
+        user: { id: makerProfile.user_id, role: makerProfile.role, display_name: resolvedDisplayName },
       });
     }
 
