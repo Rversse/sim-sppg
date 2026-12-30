@@ -109,7 +109,7 @@ export const router = createBrowserRouter(
             },
             {
               element: <RoleRoute permission="maker-pencairan.view" />,
-              children: [{ path: 'maker-pencairan', element: pageElement(MakerPencairanPage) }]
+              children: [{ path: 'maker-pencairan/*', element: pageElement(MakerPencairanPage) }]
             },
             {
               element: <RoleRoute permission="real-import.view" />,
