@@ -314,7 +314,7 @@
 
 
 /* OPS Real: focus the rounded field wrapper, not a square outline around its input. */
-:root .mp-ops-real-dialog .grid > div > div:has(> input:focus-visible) {
+:root .mp-ops-real-dialog .grid > div > div:has(> input:focus) {
   border-color: var(--color-accent) !important;
   border-radius: 10px !important;
   box-shadow: 0 0 0 3px var(--color-focus-ring) !important;
