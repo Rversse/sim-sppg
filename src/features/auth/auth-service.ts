@@ -9,6 +9,25 @@ type LoginResponse = {
   refresh_token: string
 }
 
+export async function getFunctionErrorMessage(error: unknown, fallback: string): Promise<string> {
+  if (error && typeof error === 'object') {
+    const candidate = error as { context?: unknown; message?: string }
+    if (candidate.context instanceof Response) {
+      try {
+        const body = await candidate.context.clone().json() as { error?: unknown; message?: unknown }
+        if (typeof body.error === 'string' && body.error.trim()) return body.error
+        if (typeof body.message === 'string' && body.message.trim()) return body.message
+      } catch {
+        // Fall through to a safe, user-facing message.
+      }
+    }
+    if (typeof candidate.message === 'string' && candidate.message && !candidate.message.includes('non-2xx status code')) {
+      return candidate.message
+    }
+  }
+  return fallback
+}
+
 export async function loginWithUsername(
   username: LoginUsername,
   password: string
@@ -18,7 +37,10 @@ export async function loginWithUsername(
     { body: { username, password } }
   )
 
-  if (error || !data?.access_token || !data.refresh_token) {
+  if (error) {
+    throw new Error(await getFunctionErrorMessage(error, 'Layanan login sedang bermasalah. Coba lagi.'))
+  }
+  if (!data?.access_token || !data.refresh_token) {
     throw new Error('Username atau password salah')
   }
 
