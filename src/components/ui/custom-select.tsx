@@ -9,13 +9,7 @@ type NativeOptionProps = {
   children?: ReactNode
 }
 
-type ParsedOption = {
-  value: string
-  label: ReactNode
-  textLabel: string
-  disabled?: boolean
-  group?: string
-}
+type ParsedOption = CustomSelectOption & { textLabel: string }
 
 type CustomSelectChangeEvent = {
   target: { value: string }
@@ -120,7 +114,7 @@ export function CustomSelect({
     label: option.label
   }))
 
-  const groups: Array<{ label?: string; options: ParsedOption[] }> = []
+  const groups: Array<{ label?: string; options: CustomSelectOption[] }> = []
   visibleOptions.forEach((option) => {
     const last = groups[groups.length - 1]
     if (last && last.label === option.group) last.options.push(option)
