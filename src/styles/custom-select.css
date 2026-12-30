@@ -38,6 +38,16 @@
   opacity: .58;
 }
 
+.custom-select__value {
+  display: block;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  color: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .custom-select__trigger--sm { min-height: 34px; padding-inline: 10px; font-size: 12px; }
 .custom-select__trigger--md { min-height: 42px; }
 .custom-select__trigger--lg { min-height: 48px; padding-inline: 15px; font-size: 14px; }
