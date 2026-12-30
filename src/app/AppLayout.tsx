@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import appBrandIcon from '../../fav.svg'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   Calculator,
   ChevronDown,
@@ -225,10 +225,9 @@ function useAppVersionStatus(): VersionStatus {
 }
 
 export function AppLayout() {
-  const { user, session } = useAuth()
+  const { user } = useAuth()
   const { success, error } = useToast()
   const { pathname, search } = useLocation()
-  const navigate = useNavigate()
   const versionStatus = useAppVersionStatus()
   const [collapsedSections, setCollapsedSections] = useState<string[]>([])
   const [menuOpen, setMenuOpen] = useState(false)
