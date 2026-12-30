@@ -4641,3 +4641,11 @@ main .mp-form-stack .mp-salary-flex-row:has(.mp-revision-nominal){
     text-align: right !important;
   }
 }
+
+
+/* Keep controls visually read-only in Admin's Accountant preview. */
+.mp-accountant-preview-readonly :is(button, input, select, textarea, [role="button"]) {
+  cursor: not-allowed !important;
+  opacity: 0.58 !important;
+  filter: saturate(0.55);
+}
