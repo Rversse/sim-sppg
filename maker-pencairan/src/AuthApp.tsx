@@ -3,6 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEven
 const MakerWorkspace = lazy(() => import('./App'))
 const AdminPanel = lazy(() => import('./AdminPanel'))
 import { supabase } from './lib/supabase'
+import { useLocation } from 'react-router-dom'
 
 const APP_BUILD_VERSION = import.meta.env.VITE_APP_VERSION
 
@@ -234,9 +235,18 @@ function ChangePasswordScreen({ onSave }: { onSave: (password: string, confirmPa
 
 export default function AuthApp({ embedded = false, centralAccessToken }: { embedded?: boolean; centralAccessToken?: string } = {}) {
   const versionStatus = useAppVersionStatus()
+  const location = useLocation()
   const [auth, setAuth] = useState<AuthState | null>(null)
   const [checking, setChecking] = useState(true)
-  const [view, setView] = useState<'workspace' | 'ops-real' | 'history' | 'admin'>('workspace')
+  const [view, setView] = useState<'workspace' | 'ops-real' | 'history' | 'admin'>(() => {
+    const requested = new URLSearchParams(window.location.search).get('view')
+    return requested === 'ops-real' || requested === 'history' || requested === 'admin' ? requested : 'workspace'
+  })
+
+  useEffect(() => {
+    const requested = new URLSearchParams(location.search).get('view')
+    setView(requested === 'ops-real' || requested === 'history' || requested === 'admin' ? requested : 'workspace')
+  }, [location.search])
 
   useEffect(() => {
     let active = true
@@ -320,7 +330,7 @@ export default function AuthApp({ embedded = false, centralAccessToken }: { embe
         </div>
       </aside>}
       <div className={embedded ? 'mp-embedded-main' : 'mp-command-main'}>
-        {embedded && <nav className="mp-embedded-nav" aria-label="Navigasi Maker"><button type="button" data-active={view === 'workspace'} onClick={() => setView('workspace')}>Pencairan</button><button type="button" data-active={view === 'ops-real'} onClick={() => setView('ops-real')}>Operasional Real</button><button type="button" data-active={view === 'history'} onClick={() => setView('history')}>Riwayat</button>{isAdmin && <button type="button" data-active={view === 'admin'} onClick={() => setView('admin')}>Admin Panel</button>}</nav>}
+
         {versionStatus === 'update' && (
           <section className="mp-update-banner" role="status" aria-live="polite">
             <div className="mp-update-banner-copy">
