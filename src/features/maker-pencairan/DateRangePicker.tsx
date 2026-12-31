@@ -1,6 +1,7 @@
 import './styles/features/date-range-picker.css'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { SingleDatePicker } from '@/components/ui/date-picker'
 
 export type DateRangeValue = {
   startDate: string
@@ -124,13 +125,11 @@ type DateFieldProps = {
 
 export function DateField({ value, onChange, ariaLabel, min, max, disabled = false, className = '' }: DateFieldProps) {
   return (
-    <DateRangePicker
-      value={{ startDate: value, endDate: value }}
-      onChange={range => onChange(range.startDate)}
-      placeholder="Pilih tanggal"
-      active={Boolean(value)}
-      singleDate
+    <SingleDatePicker
+      value={value}
+      onChange={onChange}
       ariaLabel={ariaLabel}
+      placeholder="Pilih tanggal"
       minDate={min}
       maxDate={max}
       disabled={disabled}
