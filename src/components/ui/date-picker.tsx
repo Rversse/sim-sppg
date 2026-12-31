@@ -8,12 +8,14 @@ import { createPortal } from 'react-dom'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 
 export type SingleDatePickerProps = {
-  label: string
+  label?: string
   labelPlacement?: 'inside' | 'above'
+  ariaLabel?: string
   value: string
   onChange: (value: string) => void
   placeholder?: string
   disabled?: boolean
+  readOnly?: boolean
   minDate?: string
   maxDate?: string
   className?: string
@@ -119,12 +121,14 @@ function formatDateText(value: string, placeholder: string) {
 }
 
 export function SingleDatePicker({
-  label,
+  label = '',
   labelPlacement = 'inside',
+  ariaLabel,
   value,
   onChange,
   placeholder = 'Pilih tanggal',
   disabled = false,
+  readOnly = false,
   minDate,
   maxDate,
   className = ''
@@ -273,7 +277,7 @@ export function SingleDatePicker({
   }, [open, triggerId, showMonthYearPicker])
 
   function handleTriggerClick() {
-    if (disabled) return
+    if (disabled || readOnly) return
 
     if (open) {
       setOpen(false)
@@ -295,22 +299,23 @@ export function SingleDatePicker({
   return (
     <div
       ref={rootRef}
-      className={`single-date-picker ${labelPlacement === 'above' ? 'single-date-picker--label-above' : ''} ${open ? 'is-open' : ''} ${className}`.trim()}
+      className={`single-date-picker ${labelPlacement === 'above' && label ? 'single-date-picker--label-above' : ''} ${open ? 'is-open' : ''} ${className}`.trim()}
     >
-      {labelPlacement === 'above' ? (
+      {labelPlacement === 'above' && label ? (
         <label className="single-date-picker__label single-date-picker__label--above" htmlFor={triggerId}>{label}</label>
       ) : null}
       <button
         id={triggerId}
         type="button"
-        className="single-date-picker__trigger"
-        disabled={disabled}
+        className={`single-date-picker__trigger ${readOnly ? 'is-readonly' : ''}`.trim()}
+        disabled={disabled || readOnly}
         aria-expanded={open}
         aria-haspopup="dialog"
-        aria-label={label}
+        aria-label={ariaLabel ?? label ?? 'Pilih tanggal'}
+        aria-readonly={readOnly || undefined}
         onClick={handleTriggerClick}
       >
-        {labelPlacement === 'inside' ? <span className="single-date-picker__label">{label}</span> : null}
+        {labelPlacement === 'inside' && label ? <span className="single-date-picker__label">{label}</span> : null}
 
         <CalendarDays className="single-date-picker__icon" aria-hidden="true" />
 
