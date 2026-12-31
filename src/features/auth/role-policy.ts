@@ -32,7 +32,7 @@ const permissions: Record<Permission, readonly UserRole[]> = {
   'vehicle.manage': ['admin', 'operator'],
   'supplier.view': ['admin', 'operator'],
   'supplier.manage': ['admin'],
-  'bank.view': ['admin', 'operator', 'viewer'],
+  'bank.view': ['admin', 'operator'],
   'bank.transaction.create': ['admin', 'operator'],
   'bank.export': ['admin', 'operator'],
   'reports.view': ['admin'],
@@ -40,7 +40,7 @@ const permissions: Record<Permission, readonly UserRole[]> = {
   'maker-import.view': ['admin'],
   'maker-pencairan.view': ['admin', 'accountant'],
   'real-import.view': ['koperasi'],
-  'kpm-history.view': ['admin', 'operator', 'viewer']
+  'kpm-history.view': ['admin', 'operator']
 }
 
 export function canManageDashboardTransaction(

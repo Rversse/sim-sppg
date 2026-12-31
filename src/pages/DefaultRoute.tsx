@@ -22,9 +22,5 @@ export function DefaultRoute() {
     return <Navigate to="/real-import" replace />
   }
 
-  if (user.role === 'viewer') {
-    return <Navigate to="/bank" replace />
-  }
-
   return <Navigate to="/dashboard" replace />
 }

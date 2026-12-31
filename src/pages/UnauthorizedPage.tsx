@@ -7,7 +7,6 @@ import { supabase } from '@/lib/supabase'
 const roleHome: Record<string, { path: string; label: string }> = {
   admin: { path: '/dashboard', label: 'Dashboard' },
   operator: { path: '/dashboard', label: 'Dashboard' },
-  viewer: { path: '/bank', label: 'Transaksi Bank' },
   koperasi: { path: '/real-import', label: 'Belanja Harian Real' }
 }
 

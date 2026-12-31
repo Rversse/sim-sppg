@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { canAccess, canManageDashboardTransaction } from '../src/features/auth/role-policy.ts'
 
-test('Legacy Viewer can only view bank transactions', () => {
-  const deniedPermissions = [
+test('Retired Viewer role has no application permissions', () => {
+  const appPermissions = [
     'dashboard.view',
     'dashboard.transaction.create',
     'dashboard.ops-disbursement-real.manage',
@@ -14,23 +14,23 @@ test('Legacy Viewer can only view bank transactions', () => {
     'vehicle.manage',
     'supplier.view',
     'supplier.manage',
+    'bank.view',
     'bank.transaction.create',
     'bank.export',
     'reports.view',
     'salary-calculation.view',
     'maker-import.view',
-    'real-import.view'
+    'maker-pencairan.view',
+    'real-import.view',
+    'kpm-history.view'
   ]
 
-  for (const role of ['viewer']) {
-    assert.equal(canAccess(role, 'bank.view'), true, `${role} can view bank`)
-    for (const permission of deniedPermissions) {
-      assert.equal(
-        canAccess(role, permission),
-        false,
-        `${role} must not access ${permission}`
-      )
-    }
+  for (const permission of appPermissions) {
+    assert.equal(
+      canAccess('viewer', permission),
+      false,
+      `Retired Viewer role must not access ${permission}`
+    )
   }
 })
 
@@ -66,7 +66,6 @@ test('Maker-Pencairan is exclusive to Admin and Akuntan', () => {
   assert.equal(canAccess('accountant', 'maker-pencairan.view'), true)
   assert.equal(canAccess('operator', 'maker-pencairan.view'), false)
   assert.equal(canAccess('koperasi', 'maker-pencairan.view'), false)
-  assert.equal(canAccess('viewer', 'maker-pencairan.view'), false)
 })
 
 test('Akuntan can access only the Maker-Pencairan module', () => {

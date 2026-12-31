@@ -119,7 +119,6 @@ Akses halaman dan aksi dikendalikan melalui role dan permission di src/features/
 | --- | --- |
 | **Admin** | Seluruh modul: Dashboard, Master Data, Transaksi, Import, Laporan, dan Perhitungan Gaji; termasuk pengelolaan data dan proses impor. |
 | **Operator** | Melihat Dashboard, Data Dapur, dan Data Supplier; mengelola Data Kendaraan; serta melihat, membuat/mengoreksi, dan mengekspor transaksi bank. |
-| **Viewer** | Akses baca ke modul Transaksi Bank. Tidak memiliki aksi pembuatan transaksi atau ekspor. |
 | **Guest** | Ringkasan Transaksi Bank terbatas untuk rekening penampung dan rekening prioritas melalui fungsi database khusus. Tidak mendapat akses ke seluruh daftar rekening atau aksi transaksi. |
 | **Koperasi** | Hanya menu Belanja Harian Real. Dapat memasukkan nominal, melihat transaksi yang dibuat oleh akunnya, mengoreksi nominal, dan menghapus transaksi miliknya sesuai aturan backend. |
 

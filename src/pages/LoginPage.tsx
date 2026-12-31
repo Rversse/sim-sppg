@@ -51,7 +51,7 @@ export function LoginPage() {
   }, [])
 
   if (isLoading) return <main className="login-page"><section className="login-loading login-session-skeleton" aria-live="polite" aria-busy="true" aria-label="Memuat sesi"><div className="login-skeleton-card"><Skeleton className="login-skeleton-mark" /><Skeleton className="login-skeleton-title" /><Skeleton className="login-skeleton-subtitle" /><Skeleton className="login-skeleton-input" /><Skeleton className="login-skeleton-submit" /></div></section></main>
-  if (user) return <Navigate to={user.role === 'accountant' ? '/maker-pencairan' : user.role === 'viewer' ? '/bank' : user.role === 'koperasi' ? '/real-import' : '/dashboard'} replace />
+  if (user) return <Navigate to={user.role === 'accountant' ? '/maker-pencairan' : user.role === 'koperasi' ? '/real-import' : '/dashboard'} replace />
 
   async function login(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
