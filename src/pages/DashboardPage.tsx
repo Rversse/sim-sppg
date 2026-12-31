@@ -54,7 +54,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { DateRangePicker } from '@/components/ui/date-range-picker'
 import { SingleDatePicker } from '@/components/ui/date-picker'
-import { AnimatedSelect } from '@/components/ui/animated-select'
+import { CustomSelect } from '@/components/ui/custom-select'
 
 import {
   formatCurrency,
@@ -1990,30 +1990,30 @@ export function DashboardPage() {
               />
             </div>
   
-            <AnimatedSelect
+            <CustomSelect
               label="Dapur"
               value={filters.kitchenId}
               options={kitchenFilterOptions}
               placeholder="Semua dapur"
-              onChange={handleKitchen}
+              onChange={(event) => handleKitchen(event.target.value)}
             />
   
-            <AnimatedSelect
+            <CustomSelect
               label="Jenis transaksi"
               value={filters.flowType}
               options={flowFilterOptions}
               placeholder="Semua transaksi"
-              onChange={(value) => void handleFlow(value as DashboardFlow | '')}
+              onChange={(event) => void handleFlow(event.target.value as DashboardFlow | '')}
             />
   
             {filters.flowType !== 'operational_disbursement' ? (
-              <AnimatedSelect
+              <CustomSelect
                 label={supplierFilterLabel}
                 value={supplierFilterValue}
                 options={supplierFilterOptions}
                 placeholder={supplierPlaceholder}
                 disabled={supplierDisabled}
-                onChange={(value) => updateFilter('supplierFilter', value)}
+                onChange={(event) => updateFilter('supplierFilter', event.target.value)}
               />
             ) : null}
   
