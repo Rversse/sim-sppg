@@ -1,68 +1,41 @@
 # Audit CSS, Dead Code, dan Unused Code — 31 Desember 2026
 
-## Cakupan
+## Snapshot yang diperiksa
 
-Audit dilakukan pada snapshot `main` sebelum perubahan ini:
+- Repository: `Rversse/sim-sppg`
+- Branch: `main`
+- Commit dasar: `982bc74d9c9ca4044de474490057ae8a1a07d72b`
+- Audit sebelumnya mencatat 294 file repository, 38 stylesheet, dan 79 file TypeScript/TSX di `src/`.
 
-- 294 file repository secara keseluruhan.
-- 38 stylesheet CSS.
-- 79 file TypeScript/TSX di `src/`.
-- Entry point, routing/lazy loading, import CSS, komponen Maker-Pencairan, test, README, dan dokumentasi yang relevan.
+## Status hasil
 
-## Hasil inventaris
+Audit batch sebelumnya membersihkan selector CSS yang tidak direferensikan, memperbaiki selector malformed, dan menghapus import CSS duplikat yang telah dipastikan memiliki import pemilik. Rincian perubahan CSS tersebut tetap dicatat pada commit dan audit sebelumnya.
 
-- Seluruh 38 stylesheet CSS terhubung ke `src/index.css`, halaman/komponen, atau entry Maker-Pencairan. Tidak ada file stylesheet utuh yang dihapus hanya berdasarkan nama atau ukuran.
-- Seluruh file TS/TSX berada di jalur aplikasi atau dipakai oleh modul lain. Tidak ditemukan satu modul TS/TSX utuh yang bisa dinyatakan dead dengan bukti yang cukup.
-- Konfigurasi TypeScript sudah mengaktifkan `noUnusedLocals` dan `noUnusedParameters`; ESLint juga memeriksa unused locals/imports. Pada batch ini tidak ada penghapusan fungsi transaksi atau helper TypeScript karena tidak ditemukan kandidat yang aman dan terbukti tidak dipakai.
-- Nama kelas yang dirakit secara dinamis tetap dipertahankan. Contohnya varian baris rekening Bank berdasarkan `accountType`, serta helper kelas flow Dashboard.
+Pemeriksaan lanjutan pada snapshot ini memeriksa entry point, import CSS global, router, lazy loader, kebijakan role, konfigurasi TypeScript/ESLint, package scripts, workflow CI/deploy, serta dokumentasi.
 
-## Perubahan yang dilakukan
+### Temuan yang dapat dikonfirmasi
 
-### CSS dead selectors dibersihkan
+- `src/index.css` mengimpor stylesheet global secara eksplisit.
+- `src/app/router.tsx` menggunakan seluruh page component yang didaftarkan di `lazyPages`.
+- `src/app/AppLayout.tsx` menggunakan `preloadPage` untuk pemuatan halaman navigasi; helper tersebut bukan dead code.
+- `tsconfig.app.json` mengaktifkan `noUnusedLocals` dan `noUnusedParameters`.
+- ESLint menggunakan konfigurasi recommended TypeScript, React Hooks, dan React Refresh.
+- `npm run check` adalah quality gate yang menjalankan lint, test, dan production build.
+- Frontend hanya mengenali role `admin`, `operator`, `koperasi`, dan `accountant`. Role `viewer` tidak didukung oleh AuthProvider.
 
-Selector yang tidak direferensikan oleh TSX/JSX dan tidak termasuk jalur pembentukan kelas dinamis dihapus dari 14 stylesheet:
+### Batas pembuktian
 
-- `src/styles/dashboard.css`
-- `src/styles/bank.css`
-- `src/styles/disbursement-accounts.css`
-- `src/styles/supplier.css`
-- `src/styles/vehicle.css`
-- `src/styles/reports.css`
-- `src/styles/kitchen.css`
-- `src/styles/professional-system.css`
-- `src/features/maker-pencairan/styles/components.css`
-- `src/features/maker-pencairan/styles/enterprise-modules.css`
-- `src/features/maker-pencairan/styles/features/history.css`
-- `src/features/maker-pencairan/styles/features/workspace.css`
-- `src/features/maker-pencairan/styles/interaction-contract.css`
-- `src/features/maker-pencairan/styles/typography.css`
+Tidak ada file TypeScript/TSX, fungsi, komponen, hook, helper, konfigurasi, atau migration yang dihapus pada audit lanjutan ini. Pencarian teks GitHub dan pemeriksaan file satu per satu bukan pengganti analisis graph dependency dari checkout lengkap, terutama untuk pemanggilan dinamis, registrasi runtime, Edge Function, dan SQL/RPC.
 
-Total ukuran CSS berkurang sekitar **56.501 byte** sebelum kompresi. Penghapusan dilakukan pada selector/rule yang tak punya konsumen; aturan yang masih memiliki alternatif selector hidup dipertahankan, termasuk bagian aktif pada `:is()`, `:where()`, dan `:not()`.
+Karena itu, laporan ini tidak mengklaim bahwa seluruh dead code lintas repository telah ditemukan atau bahwa seluruh file yang tampak tidak dipakai aman dihapus. Tidak ada penghapusan yang dilakukan tanpa bukti consumer nol.
 
-### Warning optimizer CSS diperbaiki
+## Batas perubahan
 
-Di `src/styles/professional-system.css` ditemukan rangkaian selector lama yang terputus tanpa blok deklarasi. Rangkaian itu membuat optimizer menggabungkan `.vehicle-notification-item:hover` dengan `@media (prefers-reduced-motion: reduce)`, menghasilkan warning `Invalid dangling combinator in selector`.
-
-Blok malformed dan duplikatnya dihapus. Aturan login dan notifikasi yang valid sudah tersedia pada stylesheet khususnya dan tetap dipertahankan.
-
-### Import CSS duplikat di Maker-Pencairan
-
-Empat import duplikat dari `MakerPencairanPage.tsx` dihapus karena stylesheet yang sama sudah diimpor oleh komponen pemiliknya:
-
-- `features/history.css` oleh `App.tsx`
-- `features/admin.css` oleh `AdminPanel.tsx`
-- `features/date-range-picker.css` oleh `DateRangePicker.tsx`
-- `skeleton.css` oleh `SkeletonRows.tsx`
-
-Import pada komponen tetap ada; tidak ada stylesheet yang kehilangan entry pemuat.
-
-## Yang sengaja tidak diubah
-
-- Tidak menghapus file CSS utuh karena seluruh stylesheet memiliki jalur import.
-- Tidak menghapus komponen atau modul TS/TSX tanpa bukti pemakaian nol.
-- Tidak mengubah aturan bisnis, kalkulasi, transaksi, saldo, role, schema, migration, Edge Function, atau data production.
+- Tidak mengubah alur transaksi, kalkulasi, saldo, mapping, role, permission, schema, migration, Edge Function, atau data produksi.
+- Tidak menghapus migration historis atau snapshot database.
 - Tidak melakukan upgrade dependency.
+- Perubahan lanjutan pada batch ini dibatasi pada sinkronisasi README dengan implementasi saat ini.
 
 ## Validasi
 
-Menunggu CI pada PR ini untuk lint, test, dan production build. Warning optimizer CSS dinyatakan selesai hanya setelah log build CI tidak lagi menampilkannya.
+Workflow CI pada pull request menjalankan `npm run check` (ESLint, unit test, TypeScript, dan production build). Status akhir validasi harus dibaca dari GitHub Actions pada commit PR; audit dokumentasi tidak menganggap pemeriksaan telah lulus sebelum status tersebut selesai.
