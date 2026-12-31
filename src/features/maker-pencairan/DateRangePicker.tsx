@@ -13,7 +13,6 @@ type DateRangePickerProps = {
   onChange: (value: DateRangeValue) => void
   placeholder?: string
   active?: boolean
-  singleDate?: boolean
   ariaLabel?: string
   className?: string
   minDate?: string
@@ -107,12 +106,6 @@ function formatRangeText(value: DateRangeValue, placeholder: string) {
 }
 
 
-function formatSingleDate(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value
-  const [year, month, day] = value.split('-')
-  return day + '-' + MONTH_NAMES[Number(month) - 1] + '-' + year
-}
-
 type DateFieldProps = {
   value: string
   onChange: (value: string) => void
@@ -143,7 +136,6 @@ export function DateRangePicker({
   onChange,
   placeholder = 'Pilih rentang tanggal',
   active = false,
-  singleDate = false,
   ariaLabel,
   className = '',
   minDate,
@@ -318,15 +310,6 @@ export function DateRangePicker({
   function selectDate(dateKey: string) {
     if (minDate && compareDateKeys(dateKey, minDate) < 0) return
     if (maxDate && compareDateKeys(dateKey, maxDate) > 0) return
-    if (singleDate) {
-      onChange({ startDate: dateKey, endDate: dateKey })
-      setOpen(false)
-      setPendingStart('')
-      setHoverDate('')
-      setShowMonthYearPicker(false)
-      triggerRef.current?.focus()
-      return
-    }
     if (!pendingStart) {
       setPendingStart(dateKey)
       setHoverDate(dateKey)
@@ -362,7 +345,7 @@ export function DateRangePicker({
         ref={triggerRef}
         type="button"
         className={`mp-date-range-trigger relative flex h-10 w-full min-w-0 items-center justify-center rounded-md border border-slate-700/90 bg-slate-900 px-3 text-sm font-medium text-slate-100 outline-none transition ${active ? 'mp-field--has-output' : ''}`}
-        aria-label={ariaLabel ?? (singleDate ? "Pilih tanggal" : "Pilih rentang tanggal")}
+        aria-label={ariaLabel ?? "Pilih rentang tanggal"}
         aria-expanded={open}
         aria-haspopup="dialog"
         disabled={disabled}
@@ -372,8 +355,8 @@ export function DateRangePicker({
           <rect x="3" y="5" width="18" height="16" rx="2" />
           <path d="M16 3v4M8 3v4M3 10h18" />
         </svg>
-        <span title={singleDate ? formatSingleDate(value.startDate) : formatRangeText(value, placeholder)} className="w-full min-w-0 truncate whitespace-nowrap px-6 text-center text-[clamp(9px,1.1vw,12px)] font-semibold tabular-nums">
-          {singleDate ? formatSingleDate(value.startDate) : formatRangeText(value, placeholder)}
+        <span title={formatRangeText(value, placeholder)} className="w-full min-w-0 truncate whitespace-nowrap px-6 text-center text-[clamp(9px,1.1vw,12px)] font-semibold tabular-nums">
+          {formatRangeText(value, placeholder)}
         </span>
         <span aria-hidden="true" className="absolute right-3 text-[10px] text-slate-400">▾</span>
       </button>
@@ -392,7 +375,7 @@ export function DateRangePicker({
           }}
           data-placement={popupPosition?.placement ?? 'measuring'}
           role="dialog"
-          aria-label={singleDate ? "Pilih tanggal" : "Pilih rentang tanggal"}
+          aria-label="Pilih rentang tanggal"
         >
           <div className={[
             'grid grid-cols-[26px_minmax(0,1fr)_26px] items-center gap-1.5 border-b border-slate-700 px-2',
@@ -542,7 +525,7 @@ export function DateRangePicker({
                 ? 'min-h-7 py-1 text-[10px]'
                 : 'min-h-6 py-0.5 text-[10px]'
           ].join(' ')}>
-            <span>{singleDate ? 'Pilih satu tanggal' : pendingStart ? 'Pilih tanggal akhir' : 'Pilih tanggal awal lalu tanggal akhir'}</span>
+            <span>{pendingStart ? 'Pilih tanggal akhir' : 'Pilih tanggal awal lalu tanggal akhir'}</span>
             {pendingStart && (
               <button
                 type="button"
