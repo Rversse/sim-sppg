@@ -53,7 +53,7 @@ The following local files do not have an exact name match in production migratio
 - `20261231120000_kitchen_login_lock_expiry.sql`
 - `20261231130000_login_lock_recovery.sql`
 
-Read-only production probes found the corresponding current feature behavior for the first fourteen areas, except that the exact School PIC / Posyandu PIC duplicate-guard expression was not found by the probe. Some may have been applied under different names or superseded by later migrations. This is not sufficient evidence to assign production version IDs to them. The final two migrations are the Batch 1 login-lock migrations and are confirmed absent from production history.
+Read-only production probes found corresponding current feature behavior for 14 of the 15 non-pending local-only feature areas. The exact School PIC / Posyandu PIC duplicate-guard expression was not found by the probe. Some migrations may have been applied under different names or superseded by later migrations. This is not sufficient evidence to assign production version IDs to them. The final two migrations are the Batch 1 login-lock migrations and are confirmed absent from production history.
 
 ## Production-only migration records
 
@@ -146,5 +146,5 @@ The PIC School / Posyandu duplicate-guard probe did not find its historical mark
 - No Edge Function was deployed.
 - No account, credential, transaction, or balance data was changed.
 - The two Batch 1 migrations remain pending deployment.
-- Do not run `supabase db push` while the 64 production-only history records and 15 non-exact local names remain unresolved.
+- Do not run `supabase db push` while the 62 production-only migration names, 15 non-exact local names, and their historical SQL/version mappings remain unresolved.
 - Before any production deployment, recover or formally account for missing historical migration sources, compare the PIC duplicate guard, and validate the two pending login-lock migrations against the live schema. Then deploy the two login-lock migrations and the corresponding Edge Function in a separately approved production change.
