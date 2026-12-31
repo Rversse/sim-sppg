@@ -376,9 +376,9 @@ export function VehiclePage() {
         />
 
         <div className="vehicle-toolbar-select">
-          <label htmlFor="vehicle-kitchen-filter">Dapur</label>
           <CustomSelect
             id="vehicle-kitchen-filter"
+            aria-label="Filter dapur"
             value={kitchenFilter}
             options={[
               { value: '', label: 'Semua dapur' },
@@ -647,6 +647,7 @@ export function VehiclePage() {
                 <div className="vehicle-field vehicle-date-field">
                   <SingleDatePicker
                     label="Masa Berlaku STNK"
+                    labelPlacement="above"
                     value={form.stnk_expiry}
                     onChange={(value) =>
                       setForm((current) => ({
@@ -660,6 +661,7 @@ export function VehiclePage() {
                 <div className="vehicle-field vehicle-date-field">
                   <SingleDatePicker
                     label="Jatuh Tempo PKB"
+                    labelPlacement="above"
                     value={form.pkb_expiry}
                     onChange={(value) =>
                       setForm((current) => ({
