@@ -23,6 +23,7 @@ export function LoginPage() {
   const [kitchens, setKitchens] = useState<KitchenOption[]>([])
   const [kitchenId, setKitchenId] = useState('')
   const [loadingKitchens, setLoadingKitchens] = useState(true)
+  const [kitchenLoadError, setKitchenLoadError] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [isLoggingIn, setIsLoggingIn] = useState(false)
@@ -39,10 +40,10 @@ export function LoginPage() {
         const items = (data?.kitchens ?? []) as KitchenOption[]
         setKitchens(items)
         setKitchenId((current) => current || items[0]?.id || '')
-        if (!items.length) setErrorMessage('Belum ada akun dapur Akuntan yang aktif.')
+        setKitchenLoadError('')
       })
       .catch((cause) => {
-        if (active) setErrorMessage(cause instanceof Error ? cause.message : 'Daftar dapur gagal dimuat.')
+        if (active) setKitchenLoadError(cause instanceof Error ? cause.message : 'Daftar dapur gagal dimuat.')
       })
       .finally(() => {
         if (active) setLoadingKitchens(false)
@@ -94,7 +95,10 @@ export function LoginPage() {
   }
 
   function changeRole(nextRole: LoginRole | '') {
-    setRole(nextRole); setPassword(''); setShowPassword(false); setErrorMessage('')
+    setRole(nextRole); setPassword(''); setShowPassword(false)
+    setErrorMessage(nextRole === 'accountant' && !loadingKitchens && !kitchens.length
+      ? (kitchenLoadError || 'Belum ada akun dapur Akuntan yang aktif.')
+      : '')
     setKitchenId(nextRole === 'accountant' ? (kitchens[0]?.id ?? '') : '')
   }
 
@@ -130,7 +134,7 @@ export function LoginPage() {
               <label htmlFor="login-kitchen">Dapur</label>
               <CustomSelect aria-label="Dapur" id="login-kitchen" value={kitchenId} disabled={loadingKitchens || isLoggingIn || !kitchens.length} onChange={(event) => { setKitchenId(event.target.value); setErrorMessage('') }} className="login-pin-input">
                 {loadingKitchens && <option value="">Memuat dapur...</option>}
-                {!loadingKitchens && !kitchens.length && <option value="">Tidak ada dapur aktif</option>}
+                {!loadingKitchens && !kitchens.length && <option value="">{kitchenLoadError ? 'Gagal memuat dapur' : 'Tidak ada dapur aktif'}</option>}
                 {kitchens.map((kitchen) => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
               </CustomSelect>
             </div>}
