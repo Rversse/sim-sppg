@@ -311,7 +311,7 @@ export function SingleDatePicker({
         disabled={disabled || readOnly}
         aria-expanded={open}
         aria-haspopup="dialog"
-        aria-label={ariaLabel ?? label ?? 'Pilih tanggal'}
+        aria-label={ariaLabel ?? (label || 'Pilih tanggal')}
         aria-readonly={readOnly || undefined}
         onClick={handleTriggerClick}
       >
