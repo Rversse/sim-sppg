@@ -1096,6 +1096,26 @@ export function makeTransaction(
 }
 
 
+async function loadMakerMasterDataSnapshot(token: string, fixedKitchenId?: string) {
+  const data = await getMakerMasterData(token)
+  if (!fixedKitchenId) return data
+
+  const kitchens = data.kitchens.filter((kitchen) => kitchen.id === fixedKitchenId)
+  if (kitchens.length !== 1) throw new Error('Dapur pratinjau tidak ditemukan atau tidak aktif.')
+  const allowedKitchenIds = new Set(kitchens.map((kitchen) => kitchen.id))
+  const accountRules = data.account_rules.filter((rule) => allowedKitchenIds.has(rule.kitchen_id))
+  const operationalRules = data.operational_rules.filter((rule) => allowedKitchenIds.has(rule.kitchen_id))
+  const allowedAccountIds = new Set(accountRules.map((rule) => rule.account_id))
+
+  return {
+    ...data,
+    kitchens,
+    account_rules: accountRules,
+    operational_rules: operationalRules,
+    operational_accounts: data.operational_accounts.filter((account) => allowedAccountIds.has(account.id))
+  }
+}
+
 function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview = false, token, role = 'admin', page = 'workspace', onNavigate }: { fixedKitchen?: boolean; fixedKitchenId?: string; readOnlyPreview?: boolean; token: string; role: 'admin' | 'accountant'; page?: 'workspace' | 'ops-real' | 'history'; onNavigate?: (page: 'workspace' | 'ops-real' | 'history') => void }) {
   const saved = useMemo(() => readOnlyPreview ? null : readSavedWorkspace(), [readOnlyPreview])
   const today = useMemo(() => toIsoDate(new Date()), [])
@@ -1121,7 +1141,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
     [savedTransaction, today]
   )
   const [masterData, setMasterData] = useState<MakerMasterData | null>(null)
-  const [masterLoading, setMasterLoading] = useState(false)
+  const [masterLoading, setMasterLoading] = useState(true)
   const [masterError, setMasterError] = useState('')
 
   const [kitchenId, setKitchenId] = useState(fixedKitchenId ?? saved?.kitchenId ?? '')
@@ -1321,11 +1341,6 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
   }, [operationalAddMenuOpen])
 
   useEffect(() => {
-    if (masterData) return
-    void loadMasterData()
-  }, [masterData])
-
-  useEffect(() => {
     workspaceRef.current = {
       kitchenId,
       activeTransactionId,
@@ -1363,34 +1378,17 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange)
       document.removeEventListener('freeze', handleFreeze)
-      window.removeEventListener('pagehide', handleFreeze)
       window.removeEventListener('pagehide', handlePageHide)
     }
-  }, [])
+  }, [readOnlyPreview])
 
   const loadMasterData = useCallback(async (silent = false) => {
     if (!silent) setMasterLoading(true)
     setMasterError('')
 
     try {
-      const data = await getMakerMasterData(token)
-      if (fixedKitchenId) {
-        const kitchens = data.kitchens.filter((kitchen) => kitchen.id === fixedKitchenId)
-        if (kitchens.length !== 1) throw new Error('Dapur pratinjau tidak ditemukan atau tidak aktif.')
-        const allowedKitchenIds = new Set(kitchens.map((kitchen) => kitchen.id))
-        const accountRules = data.account_rules.filter((rule) => allowedKitchenIds.has(rule.kitchen_id))
-        const operationalRules = data.operational_rules.filter((rule) => allowedKitchenIds.has(rule.kitchen_id))
-        const allowedAccountIds = new Set(accountRules.map((rule) => rule.account_id))
-        setMasterData({
-          ...data,
-          kitchens,
-          account_rules: accountRules,
-          operational_rules: operationalRules,
-          operational_accounts: data.operational_accounts.filter((account) => allowedAccountIds.has(account.id))
-        })
-      } else {
-        setMasterData(data)
-      }
+      const data = await loadMakerMasterDataSnapshot(token, fixedKitchenId)
+      setMasterData(data)
     } catch (err) {
       if (silent) {
         console.warn('Gagal memperbarui master data secara otomatis:', err)
@@ -1403,6 +1401,30 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
       if (!silent) setMasterLoading(false)
     }
   }, [token, fixedKitchenId])
+
+  useEffect(() => {
+    if (masterData) return
+    let cancelled = false
+
+    const loadInitialMasterData = async () => {
+      try {
+        const data = await loadMakerMasterDataSnapshot(token, fixedKitchenId)
+        if (!cancelled) {
+          setMasterError('')
+          setMasterData(data)
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setMasterError(err instanceof Error ? err.message : 'Gagal memuat master data.')
+        }
+      } finally {
+        if (!cancelled) setMasterLoading(false)
+      }
+    }
+
+    void loadInitialMasterData()
+    return () => { cancelled = true }
+  }, [masterData, token, fixedKitchenId])
 
   useEffect(() => {
     let cancelled = false
@@ -1486,11 +1508,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
     }
   }, [loadMasterData])
 
-  useEffect(() => {
-    if ((!fixedKitchen && !fixedKitchenId) || !masterData || masterData.kitchens.length !== 1) return
-    const assignedKitchen = masterData.kitchens[0]
-    if (kitchenId !== assignedKitchen.id) handleKitchenChange(assignedKitchen.id)
-  }, [fixedKitchen, fixedKitchenId, masterData, kitchenId])
+
 
   const selectedKitchen = masterData?.kitchens.find(
     (kitchen) => kitchen.id === kitchenId
@@ -1553,18 +1571,126 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
     (rule.accounts?.name ?? '').trim().toLocaleLowerCase('id-ID') === 'koperasi arutala'
   )
 
+  const selectedKitchenName = selectedKitchen?.name
   const previewTransaction = useMemo(() => {
-    if (!readOnlyPreview || !fixedKitchenId || !masterData || !selectedKitchen) return null
-    return makeTransaction(1, today, rabRules, gasRules, selectedKitchen.name, masterData)
-  }, [readOnlyPreview, fixedKitchenId, masterData, selectedKitchen, today, rabRules, gasRules])
-  const effectiveTransactions = previewTransaction && transactions.length === 0
-    ? [previewTransaction]
-    : transactions
+    if (!readOnlyPreview || !fixedKitchenId || !masterData || !selectedKitchenName) return null
+    return makeTransaction(1, today, rabRules, gasRules, selectedKitchenName, masterData)
+  }, [readOnlyPreview, fixedKitchenId, masterData, selectedKitchenName, today, rabRules, gasRules])
+  const effectiveTransactions = useMemo(
+    () => previewTransaction && transactions.length === 0 ? [previewTransaction] : transactions,
+    [previewTransaction, transactions]
+  )
+
+  const getKitchenRulesFor = useCallback((kitchen: string): MakerAccountRule[] => {
+    if (!masterData) return []
+
+    const seen = new Set<string>()
+    return masterData.account_rules.filter((rule) => {
+      if (rule.kitchen_id !== kitchen) return false
+      if (!rule.accounts || !rule.supplier) return false
+
+      // One account can legitimately appear under more than one flow type.
+      // Deduplicate within Income/Neutral, not across both, or the Income RAB
+      // entry can disappear if the Neutral row is encountered first.
+      const ruleKey = rule.flow_type + ':' + rule.account_id
+      if (seen.has(ruleKey)) return false
+      seen.add(ruleKey)
+      return true
+    })
+  }, [masterData])
+
+  const handleKitchenChange = useCallback((nextKitchenId: string) => {
+    persistWorkspace({ kitchenId, activeTransactionId, transactions: effectiveTransactions }, readOnlyPreview)
+    setKitchenId(nextKitchenId)
+    setCopyMessage('')
+
+    if (!nextKitchenId) {
+      setTransactions([])
+      setActiveTransactionId(1)
+      return
+    }
+
+    const savedKitchen = readWorkspaceFromStorageKey(kitchenWorkspaceStorageKey(nextKitchenId))
+    const savedKitchenTransaction = savedKitchen?.transactions.find(
+      (transaction) => transaction.id === savedKitchen.activeTransactionId
+    ) ?? savedKitchen?.transactions[0]
+    if (savedKitchen && savedKitchenTransaction && savedKitchen.kitchenId === nextKitchenId) {
+      // Keep saved payment/item state, but always start the selected kitchen on today's date.
+      const restoredTransaction = normalizeTransaction(
+        { ...savedKitchenTransaction, date: today },
+        today
+      )
+      setTransactions([restoredTransaction])
+      setActiveTransactionId(restoredTransaction.id)
+      persistWorkspace({
+        kitchenId: nextKitchenId,
+        activeTransactionId: restoredTransaction.id,
+        transactions: [restoredTransaction]
+      }, readOnlyPreview)
+      return
+    }
+
+    const rules = getKitchenRulesFor(nextKitchenId)
+    const nextRabRules = sortRabRules(
+      rules.filter((rule) => rule.flow_type === 'income')
+    )
+    const nextGasRules = rules.filter(
+      (rule) => rule.flow_type === 'neutral'
+    )
+    const nextKitchenName =
+      masterData?.kitchens.find((kitchen) => kitchen.id === nextKitchenId)?.name ?? ''
+    const nextTransaction = makeTransaction(
+      1,
+      today,
+      nextRabRules.map((rule) => ({ account_id: rule.account_id })),
+      nextGasRules.map((rule) => ({
+        account_id: rule.account_id,
+        accounts: rule.accounts
+      })),
+      nextKitchenName,
+      masterData
+    )
+
+    setTransactions([nextTransaction])
+    setActiveTransactionId(1)
+  }, [kitchenId, activeTransactionId, effectiveTransactions, readOnlyPreview, today, masterData, getKitchenRulesFor])
+
+  useEffect(() => {
+    if ((!fixedKitchen && !fixedKitchenId) || !masterData || masterData.kitchens.length !== 1) return
+    const assignedKitchen = masterData.kitchens[0]
+    if (kitchenId !== assignedKitchen.id) handleKitchenChange(assignedKitchen.id)
+  }, [fixedKitchen, fixedKitchenId, masterData, kitchenId, handleKitchenChange]
+
 
   const activeTransaction =
     effectiveTransactions.find(
       (transaction) => transaction.id === activeTransactionId
     ) ?? effectiveTransactions[0]
+
+  function updateTransaction(
+    transactionId: number,
+    update: Partial<TransactionGroup>
+  ) {
+    setTransactions((current) =>
+      current.map((transaction) =>
+        transaction.id === transactionId
+          ? (() => {
+              const nextTransaction = { ...transaction, ...update }
+              if (!('arutala_by_date' in update) && ('gas' in update || 'operasional' in update || 'arutala_lain_lain' in update)) {
+                nextTransaction.arutala_by_date = {
+                  ...(transaction.arutala_by_date ?? {}),
+                  [nextTransaction.date]: {
+                    gas: nextTransaction.gas ?? [],
+                    lain_lain: (nextTransaction.operasional ?? []).filter((entry) => entry.useArutalaAccount)
+                  }
+                }
+              }
+              return nextTransaction
+            })()
+          : transaction
+      )
+    )
+  }
 
   useEffect(() => {
     if (!selectedKitchen || !activeTransaction) return
@@ -1620,31 +1746,6 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
       legacy_gaji: structure.legacy
     })
   }, [activeTransaction, selectedKitchen, masterData])
-
-  function updateTransaction(
-    transactionId: number,
-    update: Partial<TransactionGroup>
-  ) {
-    setTransactions((current) =>
-      current.map((transaction) =>
-        transaction.id === transactionId
-          ? (() => {
-              const nextTransaction = { ...transaction, ...update }
-              if (!('arutala_by_date' in update) && ('gas' in update || 'operasional' in update || 'arutala_lain_lain' in update)) {
-                nextTransaction.arutala_by_date = {
-                  ...(transaction.arutala_by_date ?? {}),
-                  [nextTransaction.date]: {
-                    gas: nextTransaction.gas ?? [],
-                    lain_lain: (nextTransaction.operasional ?? []).filter((entry) => entry.useArutalaAccount)
-                  }
-                }
-              }
-              return nextTransaction
-            })()
-          : transaction
-      )
-    )
-  }
 
   function updateRabEntry(
     transactionId: number,
@@ -1896,79 +1997,6 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
     })
   }
 
-  function getKitchenRulesFor(kitchen: string): MakerAccountRule[] {
-    if (!masterData) return []
-
-    const seen = new Set<string>()
-    return masterData.account_rules.filter((rule) => {
-      if (rule.kitchen_id !== kitchen) return false
-      if (!rule.accounts || !rule.supplier) return false
-
-      // One account can legitimately appear under more than one flow type.
-      // Deduplicate within Income/Neutral, not across both, or the Income RAB
-      // entry can disappear if the Neutral row is encountered first.
-      const ruleKey = rule.flow_type + ':' + rule.account_id
-      if (seen.has(ruleKey)) return false
-      seen.add(ruleKey)
-      return true
-    })
-  }
-
-  function handleKitchenChange(nextKitchenId: string) {
-    persistWorkspace({ kitchenId, activeTransactionId, transactions: effectiveTransactions }, readOnlyPreview)
-    setKitchenId(nextKitchenId)
-    setCopyMessage('')
-
-    if (!nextKitchenId) {
-      setTransactions([])
-      setActiveTransactionId(1)
-      return
-    }
-
-    const savedKitchen = readWorkspaceFromStorageKey(kitchenWorkspaceStorageKey(nextKitchenId))
-    const savedKitchenTransaction = savedKitchen?.transactions.find(
-      (transaction) => transaction.id === savedKitchen.activeTransactionId
-    ) ?? savedKitchen?.transactions[0]
-    if (savedKitchen && savedKitchenTransaction && savedKitchen.kitchenId === nextKitchenId) {
-      // Keep saved payment/item state, but always start the selected kitchen on today's date.
-      const restoredTransaction = normalizeTransaction(
-        { ...savedKitchenTransaction, date: today },
-        today
-      )
-      setTransactions([restoredTransaction])
-      setActiveTransactionId(restoredTransaction.id)
-      persistWorkspace({
-        kitchenId: nextKitchenId,
-        activeTransactionId: restoredTransaction.id,
-        transactions: [restoredTransaction]
-      }, readOnlyPreview)
-      return
-    }
-
-    const rules = getKitchenRulesFor(nextKitchenId)
-    const nextRabRules = sortRabRules(
-      rules.filter((rule) => rule.flow_type === 'income')
-    )
-    const nextGasRules = rules.filter(
-      (rule) => rule.flow_type === 'neutral'
-    )
-    const nextKitchenName =
-      masterData?.kitchens.find((kitchen) => kitchen.id === nextKitchenId)?.name ?? ''
-    const nextTransaction = makeTransaction(
-      1,
-      today,
-      nextRabRules.map((rule) => ({ account_id: rule.account_id })),
-      nextGasRules.map((rule) => ({
-        account_id: rule.account_id,
-        accounts: rule.accounts
-      })),
-      nextKitchenName,
-      masterData
-    )
-
-    setTransactions([nextTransaction])
-    setActiveTransactionId(1)
-  }
 
 
 
@@ -2365,25 +2393,33 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
     return mainLines
   }
 
-  const outputTransaction = useMemo(() => {
+  const outputTransaction = (() => {
     if (!activeTransaction || !historyChangeActive) return activeTransaction
     const base = historyChangeBase?.transaction as TransactionGroup | undefined
     if (!base) return activeTransaction
-    const next: TransactionGroup = {
+
+    const isEntryEnabled = (key: string) => historyEntryKeys.includes(key)
+    const isRowEnabled = (field: string, id: number) => {
+      const key = field + ':' + id
+      if (historyEntryKeys.includes(key)) return true
+      const baseRows = (base as unknown as Record<string, Array<{ id: number }> | undefined>)[field]
+      return !(baseRows ?? []).some(row => String(row.id) === String(id))
+    }
+
+    return {
       ...activeTransaction,
       rab: activeTransaction.rab.map(row => ({
         ...row,
-        amount: isHistoryRabEnabled(row.accountId) ? row.amount : '',
-        b3Amount: isHistoryRabB3Enabled(row.accountId) ? (row.b3Amount ?? '') : ''
+        amount: isEntryEnabled('rab:' + row.accountId) ? row.amount : '',
+        b3Amount: isEntryEnabled('rab_b3:' + row.accountId) ? (row.b3Amount ?? '') : ''
       })),
-      gas: (activeTransaction.gas ?? []).map(row => isHistoryRowEnabled('gas', row.id) ? row : { ...row, amount: '' }),
-      operasional: (activeTransaction.operasional ?? []).map(row => isHistoryRowEnabled('operasional', row.id) ? row : { ...row, amount: '' }),
-      pencairan_harian: (activeTransaction.pencairan_harian ?? []).map(row => isHistoryRowEnabled('pencairan_harian', row.id) ? row : { ...row, amount: '' }),
-      lain_lain: (activeTransaction.lain_lain ?? []).map(row => isHistoryRowEnabled('lain_lain', row.id) ? row : { ...row, amount: '' }),
-      arutala_lain_lain: (activeTransaction.arutala_lain_lain ?? []).map(row => isHistoryRowEnabled('arutala_lain_lain', row.id) ? row : { ...row, amount: '' }),
+      gas: (activeTransaction.gas ?? []).map(row => isRowEnabled('gas', row.id) ? row : { ...row, amount: '' }),
+      operasional: (activeTransaction.operasional ?? []).map(row => isRowEnabled('operasional', row.id) ? row : { ...row, amount: '' }),
+      pencairan_harian: (activeTransaction.pencairan_harian ?? []).map(row => isRowEnabled('pencairan_harian', row.id) ? row : { ...row, amount: '' }),
+      lain_lain: (activeTransaction.lain_lain ?? []).map(row => isRowEnabled('lain_lain', row.id) ? row : { ...row, amount: '' }),
+      arutala_lain_lain: (activeTransaction.arutala_lain_lain ?? []).map(row => isRowEnabled('arutala_lain_lain', row.id) ? row : { ...row, amount: '' }),
     }
-    return next
-  }, [activeTransaction, historyChangeActive, historyEntryKeys, historyChangeBase])
+  })()
   const output = outputTransaction
     ? getTransactionOutput(outputTransaction).join('\n')
     : ''
