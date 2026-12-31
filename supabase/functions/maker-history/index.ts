@@ -73,10 +73,19 @@ Deno.serve(async (request: Request) => {
     if (!makerUserId) {
       const { data: authData, error: authError } = await db.auth.getUser(token);
       if (authError || !authData.user) return json(request, { error: "Sesi tidak valid atau kedaluwarsa" }, 401);
+      const { data: centralProfile, error: centralProfileError } = await db.from("profiles")
+        .select("id,role").eq("id", authData.user.id).maybeSingle();
+      if (centralProfileError) return json(request, { error: "Profile service unavailable" }, 503);
+      if (!centralProfile || !["admin", "accountant"].includes(centralProfile.role)) {
+        return json(request, { error: "Akun SIM-SPPG tidak memiliki akses Maker" }, 403);
+      }
       const { data: linked, error: linkedError } = await db.from("maker_profiles")
-        .select("user_id").eq("auth_user_id", authData.user.id).maybeSingle();
+        .select("user_id,role,is_active").eq("auth_user_id", authData.user.id).maybeSingle();
       if (linkedError) return json(request, { error: "Profile service unavailable" }, 503);
-      makerUserId = linked?.user_id ?? null;
+      if (!linked?.is_active || linked.role !== centralProfile.role) {
+        return json(request, { error: "Peran akun SIM-SPPG dan Maker tidak cocok atau akun Maker tidak aktif" }, 403);
+      }
+      makerUserId = linked.user_id;
     }
     if (!makerUserId) return json(request, { error: "Identitas Maker tidak terhubung" }, 403);
     const { data: profile, error: profileError } = await db.from("maker_profiles")
