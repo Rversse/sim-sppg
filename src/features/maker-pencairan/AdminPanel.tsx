@@ -540,7 +540,7 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
                           ...accountKitchenOptions.map(kitchen => ({ value: kitchen.id, label: kitchen.name }))
                         ]}
                         size="sm"
-                        className="mp-admin-account-kitchen-select h-9 min-h-[36px] w-[170px] max-w-full"
+                        className="mp-admin-account-kitchen-select !h-9 !min-h-[36px] w-[170px] max-w-full"
                       />
                       <div className="space-y-3">
                       {filteredAccounts.map((account) => (
