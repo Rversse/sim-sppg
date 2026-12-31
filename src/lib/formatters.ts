@@ -4,28 +4,12 @@ const DATE_SHORT_FORMATTER = new Intl.DateTimeFormat('id-ID', {
   year: 'numeric'
 })
 
-const DATE_LONG_FORMATTER = new Intl.DateTimeFormat('id-ID', {
-  day: '2-digit',
-  month: 'long',
-  year: 'numeric'
-})
-
 const DATE_TIME_FORMATTER = new Intl.DateTimeFormat('id-ID', {
   day: '2-digit',
   month: 'short',
   year: 'numeric',
   hour: '2-digit',
   minute: '2-digit',
-  hourCycle: 'h23'
-})
-
-const DATE_TIME_SECONDS_FORMATTER = new Intl.DateTimeFormat('id-ID', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
   hourCycle: 'h23'
 })
 
@@ -66,10 +50,6 @@ export function formatDate(value: string | Date) {
   return DATE_SHORT_FORMATTER.format(parseDateValue(value))
 }
 
-export function formatDateLong(value: string | Date) {
-  return DATE_LONG_FORMATTER.format(parseDateValue(value))
-}
-
 function formatDateTimeParts(
   formatter: Intl.DateTimeFormat,
   value: string | Date
@@ -82,12 +62,6 @@ export function formatDateTime(value: string | Date) {
   const values = formatDateTimeParts(DATE_TIME_FORMATTER, value)
 
   return `${values.day} ${values.month} ${values.year}, ${values.hour}:${values.minute}`
-}
-
-export function formatDateTimeWithSeconds(value: string | Date) {
-  const values = formatDateTimeParts(DATE_TIME_SECONDS_FORMATTER, value)
-
-  return `${values.day} ${values.month} ${values.year}, ${values.hour}:${values.minute}:${values.second}`
 }
 
 export function formatCurrency(value: number) {
