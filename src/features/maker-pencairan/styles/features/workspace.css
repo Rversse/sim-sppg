@@ -1043,7 +1043,7 @@ aside.mp-card .text-lg{
 .mp-gas-size{ width: 100%; min-width: 90px; max-width: 120px; }
 
 
-:root .mp-app-shell main .mp-form-stack select.mp-gas-size{
+:root .mp-native-module main .mp-form-stack select.mp-gas-size{
   flex: 0 1 auto !important;
   width: 68px !important;
   min-width: 68px !important;
@@ -2123,7 +2123,7 @@ aside.mp-card .text-lg{
 
 
 /* Operational add menu: match the graphite workspace instead of navy. */
-:root .mp-app-shell .mp-operational-add-menu{
+:root .mp-native-module .mp-operational-add-menu{
   border: 1px solid var(--color-border) !important;
   border-radius: 10px !important;
   background: var(--color-surface) !important;
@@ -2134,7 +2134,7 @@ aside.mp-card .text-lg{
 
 
 
-:root .mp-app-shell .mp-operational-add-menu > button{
+:root .mp-native-module .mp-operational-add-menu > button{
   min-height: 38px;
   border: 1px solid var(--color-border) !important;
   border-radius: 7px !important;
@@ -2147,7 +2147,7 @@ aside.mp-card .text-lg{
 
 
 
-:root .mp-app-shell .mp-operational-add-menu > button:disabled{
+:root .mp-native-module .mp-operational-add-menu > button:disabled{
   background: var(--color-surface) !important;
   color: var(--color-text-muted) !important;
 }
@@ -2157,7 +2157,7 @@ aside.mp-card .text-lg{
 
 
 /* Summary completion labels: no more bright white pills. */
-:root .mp-app-shell aside.mp-card [title='Sudah diisi']{
+:root .mp-native-module aside.mp-card [title='Sudah diisi']{
   border: 1px solid var(--color-accent-border) !important;
   background: rgb(var(--color-accent-rgb) / 0.14) !important;
   color: var(--color-accent) !important;
@@ -2167,7 +2167,7 @@ aside.mp-card .text-lg{
 
 
 
-:root .mp-app-shell aside.mp-card [title='Belum diisi']{
+:root .mp-native-module aside.mp-card [title='Belum diisi']{
   border: 1px solid var(--color-danger-border) !important;
   background: rgb(var(--color-danger-rgb) / 0.14) !important;
   color: var(--color-danger) !important;
@@ -2177,7 +2177,7 @@ aside.mp-card .text-lg{
 
 
 
-:root .mp-app-shell aside.mp-card [title='Sudah diisi']::before, :root .mp-app-shell aside.mp-card [title='Belum diisi']::before{
+:root .mp-native-module aside.mp-card [title='Sudah diisi']::before, :root .mp-native-module aside.mp-card [title='Belum diisi']::before{
   box-shadow: none !important;
 }
 
@@ -2186,7 +2186,7 @@ aside.mp-card .text-lg{
 
 
 
-:root .mp-app-shell .mp-form-stack .mp-nominal-input, :root .mp-app-shell .mp-form-stack .mp-payment-nominal > input, :root .mp-app-shell .mp-form-stack .mp-rab-amount{
+:root .mp-native-module .mp-form-stack .mp-nominal-input, :root .mp-native-module .mp-form-stack .mp-payment-nominal > input, :root .mp-native-module .mp-form-stack .mp-rab-amount{
   border: 0 !important;
   border-bottom: 1px solid var(--color-border) !important;
   border-radius: 0 !important;
@@ -2204,7 +2204,7 @@ aside.mp-card .text-lg{
 
 
 /* One restrained tag treatment for GAS, Ops Harian, Arutala, Custom and Salary. */
-:root .mp-app-shell .mp-form-stack .mp-tag{
+:root .mp-native-module .mp-form-stack .mp-tag{
   border: 1px solid var(--mp-tag-border) !important;
   border-left: 2px solid var(--color-accent-border) !important;
   border-radius: 7px !important;
@@ -2219,7 +2219,7 @@ aside.mp-card .text-lg{
 
 
 
-:root .mp-app-shell .mp-form-stack .mp-tag--gas, :root .mp-app-shell .mp-form-stack .mp-tag--ops, :root .mp-app-shell .mp-form-stack .mp-tag--arutala, :root .mp-app-shell .mp-form-stack .mp-tag--salary{
+:root .mp-native-module .mp-form-stack .mp-tag--gas, :root .mp-native-module .mp-form-stack .mp-tag--ops, :root .mp-native-module .mp-form-stack .mp-tag--arutala, :root .mp-native-module .mp-form-stack .mp-tag--salary{
   border-color: var(--mp-tag-border) !important;
   border-left-color: var(--color-tag-accent-border) !important;
   background: var(--mp-tag-surface) !important;
@@ -2229,7 +2229,7 @@ aside.mp-card .text-lg{
 
 
 
-:root .mp-app-shell .mp-form-stack select.mp-tag--custom{
+:root .mp-native-module .mp-form-stack select.mp-tag--custom{
   border: 1px solid var(--mp-tag-border) !important;
   border-left: 2px solid var(--color-accent-border) !important;
   background-color: var(--mp-tag-surface) !important;
@@ -2245,7 +2245,7 @@ aside.mp-card .text-lg{
 
 
 
-:root .mp-app-shell .mp-form-stack select.mp-tag--custom option{
+:root .mp-native-module .mp-form-stack select.mp-tag--custom option{
   background: var(--color-surface) !important;
   color: var(--color-tag-text) !important;
 }
@@ -2255,7 +2255,7 @@ aside.mp-card .text-lg{
 
 
 /* The VA control is a simple toggle label, not a filled button/chip. */
-:root .mp-app-shell .mp-form-stack .mp-va-toggle{
+:root .mp-native-module .mp-form-stack .mp-va-toggle{
   border: 1px solid var(--color-border) !important;
   border-radius: 7px !important;
   background: transparent !important;
@@ -2266,7 +2266,7 @@ aside.mp-card .text-lg{
 
 
 
-:root .mp-app-shell .mp-form-stack .mp-va-toggle input[type='checkbox']{
+:root .mp-native-module .mp-form-stack .mp-va-toggle input[type='checkbox']{
   accent-color: var(--color-accent) !important;
   background: transparent !important;
 }
@@ -2277,7 +2277,7 @@ aside.mp-card .text-lg{
 
 /* Read-only mapped account values use the same lifted graphite surface.
    Disabled editable fields are slightly recessed and quieter, but stay legible. */
-:root .mp-app-shell .mp-form-stack .mp-static-field, :root .mp-app-shell .mp-form-stack .mp-ops-field:not(input):not(select):not(textarea), :root .mp-app-shell .mp-form-stack .mp-salary-field{
+:root .mp-native-module .mp-form-stack .mp-static-field, :root .mp-native-module .mp-form-stack .mp-ops-field:not(input):not(select):not(textarea), :root .mp-native-module .mp-form-stack .mp-salary-field{
   border: 1px solid var(--color-accent-border) !important;
   border-radius: 6px !important;
   background: var(--mp-field-surface) !important;
@@ -2293,7 +2293,7 @@ aside.mp-card .text-lg{
 
 /* Every editable data field has underline-only geometry. The custom type tag
    remains a tag-style select; ordinary text/select controls share this rule. */
-:root .mp-app-shell .mp-form-stack input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden']), :root .mp-app-shell .mp-form-stack select:not(.mp-tag--custom), :root .mp-app-shell .mp-form-stack textarea, :root .mp-app-shell .mp-form-stack .mp-ops-field:not(:is(div, span)){
+:root .mp-native-module .mp-form-stack input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden']), :root .mp-native-module .mp-form-stack select:not(.mp-tag--custom), :root .mp-native-module .mp-form-stack textarea, :root .mp-native-module .mp-form-stack .mp-ops-field:not(:is(div, span)){
   border: 0 !important;
   border-bottom: 1px solid var(--mp-field-border) !important;
   border-radius: 0 !important;
@@ -2312,7 +2312,7 @@ aside.mp-card .text-lg{
 
 /* Placeholder typography is global: Nominal, Catatan, Nama rekening,
    Nomor rekening, Jumlah, and other text fields all use the same treatment. */
-:root .mp-app-shell .mp-form-stack input::placeholder, :root .mp-app-shell .mp-form-stack textarea::placeholder, :root .mp-app-shell .mp-form-stack .mp-payment-detail::placeholder{
+:root .mp-native-module .mp-form-stack input::placeholder, :root .mp-native-module .mp-form-stack textarea::placeholder, :root .mp-native-module .mp-form-stack .mp-payment-detail::placeholder{
   color: var(--mp-field-placeholder) !important;
   -webkit-text-fill-color: var(--mp-field-placeholder) !important;
   font-family: var(--mp-font-sans) !important;
@@ -2326,7 +2326,7 @@ aside.mp-card .text-lg{
 
 
 
-:root .mp-app-shell .mp-form-stack select:not(.mp-tag--custom):has(option:checked[value='']){
+:root .mp-native-module .mp-form-stack select:not(.mp-tag--custom):has(option:checked[value='']){
   color: var(--mp-field-placeholder) !important;
   -webkit-text-fill-color: var(--mp-field-placeholder) !important;
   font-family: var(--mp-font-sans) !important;
@@ -2337,7 +2337,7 @@ aside.mp-card .text-lg{
 
 
 
-:root .mp-app-shell .mp-form-stack option{
+:root .mp-native-module .mp-form-stack option{
   background: var(--color-surface) !important;
   color: var(--color-text) !important;
 }
@@ -2349,7 +2349,7 @@ aside.mp-card .text-lg{
 
 
 /* Tags are compact labels: centered, content-sized, uniform border on all sides. */
-:root .mp-app-shell .mp-form-stack .mp-tag, :root .mp-app-shell .mp-form-stack .mp-tag--gas, :root .mp-app-shell .mp-form-stack .mp-tag--ops, :root .mp-app-shell .mp-form-stack .mp-tag--arutala, :root .mp-app-shell .mp-form-stack .mp-tag--salary, :root .mp-app-shell .mp-form-stack select.mp-tag--custom{
+:root .mp-native-module .mp-form-stack .mp-tag, :root .mp-native-module .mp-form-stack .mp-tag--gas, :root .mp-native-module .mp-form-stack .mp-tag--ops, :root .mp-native-module .mp-form-stack .mp-tag--arutala, :root .mp-native-module .mp-form-stack .mp-tag--salary, :root .mp-native-module .mp-form-stack select.mp-tag--custom{
   width: max-content !important;
   min-width: max-content !important;
   max-width: 100% !important;
@@ -2376,7 +2376,7 @@ aside.mp-card .text-lg{
 
 
 
-:root .mp-app-shell .mp-form-stack .mp-tag > span{
+:root .mp-native-module .mp-form-stack .mp-tag > span{
   display: block;
   width: 100%;
   text-align: center !important;
@@ -2385,7 +2385,7 @@ aside.mp-card .text-lg{
 
 
 
-:root .mp-app-shell .mp-form-stack select.mp-tag--custom{
+:root .mp-native-module .mp-form-stack select.mp-tag--custom{
   appearance: none !important;
   
 
@@ -2398,7 +2398,7 @@ aside.mp-card .text-lg{
 
 
 
-:root .mp-app-shell .mp-form-stack .mp-tag--gas, :root .mp-app-shell .mp-form-stack .mp-tag--ops, :root .mp-app-shell .mp-form-stack .mp-tag--arutala, :root .mp-app-shell .mp-form-stack .mp-tag--salary{
+:root .mp-native-module .mp-form-stack .mp-tag--gas, :root .mp-native-module .mp-form-stack .mp-tag--ops, :root .mp-native-module .mp-form-stack .mp-tag--arutala, :root .mp-native-module .mp-form-stack .mp-tag--salary{
   border-left-width: 1px !important;
   background: var(--color-tag-surface) !important;
   color: var(--color-tag-text) !important;
@@ -2409,7 +2409,7 @@ aside.mp-card .text-lg{
 
 
 /* Locked/mapped account fields are intentionally brighter than category tags. */
-:root .mp-app-shell .mp-form-stack .mp-static-field, :root .mp-app-shell .mp-form-stack .mp-ops-field:not(input):not(select):not(textarea), :root .mp-app-shell .mp-form-stack .mp-salary-field{
+:root .mp-native-module .mp-form-stack .mp-static-field, :root .mp-native-module .mp-form-stack .mp-ops-field:not(input):not(select):not(textarea), :root .mp-native-module .mp-form-stack .mp-salary-field{
   border: 1px solid var(--color-accent-border) !important;
   border-radius: 6px !important;
   background: rgb(var(--color-accent-rgb) / 0.14) !important;
@@ -4014,7 +4014,7 @@ main .mp-form-stack .mp-rab-row > .mp-revision-nominal, main .mp-form-stack .mp-
 }
 
 
-:root .mp-app-shell main .mp-form-stack label.mp-va-toggle{
+:root .mp-native-module main .mp-form-stack label.mp-va-toggle{
   display: inline-flex !important;
   flex: 0 0 auto !important;
   width: max-content !important;
@@ -4039,7 +4039,7 @@ main .mp-form-stack .mp-rab-row > .mp-revision-nominal, main .mp-form-stack .mp-
 }
 
 
-:root .mp-app-shell main .mp-form-stack label.mp-va-toggle input[type='checkbox']{
+:root .mp-native-module main .mp-form-stack label.mp-va-toggle input[type='checkbox']{
   width: 15px !important;
   height: 15px !important;
   min-height: 15px !important;
@@ -4053,7 +4053,7 @@ main .mp-form-stack .mp-rab-row > .mp-revision-nominal, main .mp-form-stack .mp-
   transition: box-shadow 140ms ease, filter 140ms ease !important;
 }
 
-:root .mp-app-shell main .mp-form-stack label.mp-va-toggle span{
+:root .mp-native-module main .mp-form-stack label.mp-va-toggle span{
   padding: 0 !important;
   margin: 0 !important;
   border: 0 !important;
@@ -4064,7 +4064,7 @@ main .mp-form-stack .mp-rab-row > .mp-revision-nominal, main .mp-form-stack .mp-
 }
 
 /* Final cascade locks for the legacy selectors that used to override fit sizing. */
-:root .mp-app-shell main .mp-form-stack select.mp-tag--custom{
+:root .mp-native-module main .mp-form-stack select.mp-tag--custom{
   flex: 0 0 auto !important;
   width: 82px !important;
   min-width: 82px !important;
@@ -4079,7 +4079,7 @@ main .mp-form-stack .mp-rab-row > .mp-revision-nominal, main .mp-form-stack .mp-
   background-size: 4px 4px !important;}
 
 
-:root .mp-app-shell main .mp-form-stack .mp-gas-flex-row > .mp-gas-note{
+:root .mp-native-module main .mp-form-stack .mp-gas-flex-row > .mp-gas-note{
   flex: 0 1 auto !important;
   width: max-content !important;
   min-width: 107px !important;
@@ -4089,7 +4089,7 @@ main .mp-form-stack .mp-rab-row > .mp-revision-nominal, main .mp-form-stack .mp-
 }
 
 
-:root .mp-app-shell main .mp-form-stack .mp-ops-flex-row > .mp-ops-note{
+:root .mp-native-module main .mp-form-stack .mp-ops-flex-row > .mp-ops-note{
   flex: 0 1 auto !important;
   width: max-content !important;
   min-width: 107px !important;
@@ -4104,7 +4104,7 @@ main .mp-form-stack .mp-rab-row > .mp-revision-nominal, main .mp-form-stack .mp-
 
 /* Mapped Ops Harian / Arutala note is a real editable value in the same
    filled field treatment as mapped salary account details. */
-:root .mp-app-shell main .mp-form-stack input.mp-ops-note--mapped{
+:root .mp-native-module main .mp-form-stack input.mp-ops-note--mapped{
   border: 1px solid var(--color-accent-border) !important;
   border-radius: 6px !important;
   background: rgb(var(--color-accent-rgb) / 0.14) !important;
@@ -4118,19 +4118,19 @@ main .mp-form-stack .mp-rab-row > .mp-revision-nominal, main .mp-form-stack .mp-
 
 
 /* Salary nominal follows the same right-edge alignment as the RAB ledger. */
-.mp-app-shell main .mp-form-stack .mp-salary-flex-row > .mp-payment-nominal:not(.mp-revision-nominal){
+.mp-native-module main .mp-form-stack .mp-salary-flex-row > .mp-payment-nominal:not(.mp-revision-nominal){
   justify-content: flex-end !important;
 }
 
 
 
 
-.mp-app-shell main .mp-form-stack .mp-salary-flex-row > .mp-payment-nominal > input{
+.mp-native-module main .mp-form-stack .mp-salary-flex-row > .mp-payment-nominal > input{
   text-align: right !important;
 }
 
 
-:root .mp-app-shell main .mp-form-stack .mp-rab-row > .mp-rab-nominal.mp-revision-nominal, :root .mp-app-shell main .mp-form-stack .mp-rab-row > .mp-rab-b3-nominal.mp-revision-nominal{
+:root .mp-native-module main .mp-form-stack .mp-rab-row > .mp-rab-nominal.mp-revision-nominal, :root .mp-native-module main .mp-form-stack .mp-rab-row > .mp-rab-b3-nominal.mp-revision-nominal{
   flex: 0 0 158px !important;
   width: 158px !important;
   min-width: 158px !important;
@@ -4138,7 +4138,7 @@ main .mp-form-stack .mp-rab-row > .mp-revision-nominal, main .mp-form-stack .mp-
 }
 
 
-:root .mp-app-shell main .mp-form-stack .mp-salary-flex-row > .mp-revision-nominal > input{
+:root .mp-native-module main .mp-form-stack .mp-salary-flex-row > .mp-revision-nominal > input{
   flex: 0 0 120px !important;
   width: 120px !important;
   min-width: 120px !important;
@@ -4147,7 +4147,7 @@ main .mp-form-stack .mp-rab-row > .mp-revision-nominal, main .mp-form-stack .mp-
 }
 
 
-:root .mp-app-shell main .mp-form-stack .mp-salary-flex-row > .mp-payment-nominal.mp-revision-nominal{
+:root .mp-native-module main .mp-form-stack .mp-salary-flex-row > .mp-payment-nominal.mp-revision-nominal{
   flex: 0 0 158px !important;
   width: 158px !important;
   min-width: 158px !important;
@@ -4415,17 +4415,17 @@ main .mp-form-stack .mp-salary-flex-row:has(.mp-revision-nominal){
 }
 
 
-:root .mp-app-shell main .mp-form-stack .mp-salary-flex-row > .mp-payment-nominal > input.mp-nominal-input{
+:root .mp-native-module main .mp-form-stack .mp-salary-flex-row > .mp-payment-nominal > input.mp-nominal-input{
   text-align: center !important;
 }
 
 
-:root .mp-app-shell main .mp-form-stack .mp-salary-flex-row > .mp-payment-nominal > input.mp-nominal-input::placeholder{
+:root .mp-native-module main .mp-form-stack .mp-salary-flex-row > .mp-payment-nominal > input.mp-nominal-input::placeholder{
   text-align: center !important;
 }
 
 /* Date and Dapur are the same control: one token, one surface, one interaction. */
-:root .mp-app-shell main .mp-date-control.mp-control-surface{
+:root .mp-native-module main .mp-date-control.mp-control-surface{
   min-height: 36px !important;
   border: 1px solid var(--color-accent-border) !important;
   border-radius: 8px !important;
@@ -4439,18 +4439,18 @@ main .mp-form-stack .mp-salary-flex-row:has(.mp-revision-nominal){
 }
 
 
-:root .mp-app-shell main .mp-date-control .mp-date-label{
+:root .mp-native-module main .mp-date-control .mp-date-label{
   color: var(--color-accent) !important;
   -webkit-text-fill-color: var(--color-accent) !important;
 }
 
 
-:root .mp-app-shell main .mp-date-control .mp-date-value{
+:root .mp-native-module main .mp-date-control .mp-date-value{
   color: var(--color-text) !important;
   -webkit-text-fill-color: var(--color-text) !important;
 }
 
-:root .mp-app-shell main .mp-date-control > input[type='date']{
+:root .mp-native-module main .mp-date-control > input[type='date']{
   border: 0 !important;
   background: transparent !important;
   background-color: transparent !important;
@@ -4487,241 +4487,159 @@ main .mp-form-stack .mp-salary-flex-row:has(.mp-revision-nominal){
 
 /* Form content typography: one 12px control scale across RAB, Ops, and
    Insentif/Gaji. Category tags intentionally retain their compact 10px scale. */
-:root .mp-app-shell main .mp-form-stack .mp-payment-detail:not(.mp-tag),
-:root .mp-app-shell main .mp-form-stack .mp-rab-details > div:first-child,
-:root .mp-app-shell main .mp-form-stack .mp-rab-choice,
-:root .mp-app-shell main .mp-form-stack .mp-rab-add {
+:root .mp-native-module main .mp-form-stack .mp-payment-detail:not(.mp-tag),
+:root .mp-native-module main .mp-form-stack .mp-rab-details > div:first-child,
+:root .mp-native-module main .mp-form-stack .mp-rab-choice,
+:root .mp-native-module main .mp-form-stack .mp-rab-add {
   font-family: var(--font-family-sans) !important;
   font-size: var(--type-control) !important;
   line-height: 1.25 !important;
 }
 
 
-/* Gaji Security uses the same compact category tag as the other payout rows.
-   The work-period picker is a separate field beside the tag, never nested in it. */
-:root .mp-app-shell main .mp-form-stack .mp-security-flex-row {
+/* Gaji Security uses the same compact row contract as other payouts.
+   The root is .mp-native-module (the actual Maker page wrapper). */
+.mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-flex-row {
   display: grid !important;
-  grid-template-columns: max-content minmax(168px, 196px) minmax(0, 1fr) 160px !important;
+  grid-template-columns: max-content minmax(180px, 220px) minmax(0, 1fr) 120px !important;
   grid-template-areas: "tag period account amount" !important;
   align-items: center !important;
   column-gap: 10px !important;
   row-gap: 8px !important;
+  width: 100% !important;
   min-width: 0 !important;
 }
 
-:root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-tag {
-  grid-area: tag;
-  justify-self: start;
+.mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-flex-row > .mp-security-tag {
+  grid-area: tag !important;
+  justify-self: start !important;
+  width: max-content !important;
   min-width: 0 !important;
   min-height: 36px !important;
   height: 36px !important;
-  padding-inline: 12px !important;
+  padding-inline: 10px !important;
   white-space: nowrap !important;
 }
 
-:root .mp-app-shell main .mp-form-stack .mp-security-period {
-  grid-area: period;
-  width: 100%;
-  min-width: 0;
-  max-width: 196px;
-}
-
-:root .mp-app-shell main .mp-form-stack .mp-security-period .mp-date-range {
-  width: 100%;
-}
-
-:root .mp-app-shell main .mp-form-stack .mp-security-period .mp-date-range-trigger {
+.mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-flex-row > .mp-security-period {
+  grid-area: period !important;
   width: 100% !important;
   min-width: 0 !important;
+  max-width: 220px !important;
+}
+
+.mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-period .mp-date-range,
+.mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-period .mp-date-range-trigger {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-period .mp-date-range-trigger {
   min-height: 40px !important;
   height: 40px !important;
   padding-inline: 10px !important;
-  border: 1px solid var(--color-border-strong) !important;
-  border-radius: var(--mp-radius-control) !important;
-  background: var(--color-field) !important;
-  box-shadow: none !important;
 }
 
-:root .mp-app-shell main .mp-form-stack .mp-security-account {
-  grid-area: account;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-width: 0;
-}
-
-:root .mp-app-shell main .mp-form-stack .mp-security-account > .mp-salary-field {
-  width: 100%;
-  min-width: 0;
-  max-width: none;
-}
-
-:root .mp-app-shell main .mp-form-stack .mp-security-nominal {
-  grid-area: amount;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  justify-self: end;
-  width: 160px;
-  min-width: 0;
-  max-width: 160px;
-}
-
-:root .mp-app-shell main .mp-form-stack .mp-security-nominal > input {
-  width: 160px !important;
-  min-width: 0 !important;
-  max-width: 160px !important;
-  flex: 1 1 auto !important;
-  text-align: center !important;
-}
-
-@media (max-width: 1023px) {
-  :root .mp-app-shell main .mp-form-stack .mp-security-flex-row {
-    grid-template-columns: max-content minmax(150px, 1fr) 120px !important;
-    grid-template-areas:
-      "tag period amount"
-      "account account account" !important;
-    column-gap: 10px !important;
-    row-gap: 10px !important;
-  }
-
-  :root .mp-app-shell main .mp-form-stack .mp-security-period {
-    max-width: none;
-  }
-
-  :root .mp-app-shell main .mp-form-stack .mp-security-nominal {
-    width: 120px;
-    max-width: 120px;
-  }
-
-  :root .mp-app-shell main .mp-form-stack .mp-security-nominal > input {
-    width: 120px !important;
-    max-width: 120px !important;
-  }
-}
-
-@media (max-width: 639px) {
-  :root .mp-app-shell main .mp-form-stack .mp-security-flex-row {
-    grid-template-columns: minmax(0, 1fr) minmax(145px, 1.15fr) !important;
-    grid-template-areas:
-      "tag period"
-      "account account"
-      "amount amount" !important;
-    column-gap: 8px !important;
-    row-gap: 9px !important;
-  }
-
-  :root .mp-app-shell main .mp-form-stack .mp-security-tag {
-    justify-self: stretch;
-    width: 100%;
-    padding-inline: 8px !important;
-  }
-
-  :root .mp-app-shell main .mp-form-stack .mp-security-account {
-    grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
-    gap: 6px;
-  }
-
-  :root .mp-app-shell main .mp-form-stack .mp-security-account > .mp-salary-field {
-    padding-inline: 6px !important;
-    font-size: var(--type-control) !important;
-  }
-
-  :root .mp-app-shell main .mp-form-stack .mp-security-nominal {
-    width: min(160px, 45vw);
-    max-width: min(160px, 45vw);
-    justify-self: end;
-  }
-
-  :root .mp-app-shell main .mp-form-stack .mp-security-nominal > input {
-    width: 100% !important;
-    max-width: 100% !important;
-    text-align: right !important;
-  }
-}
-
-
-/* Keep controls visually read-only in Admin's Accountant preview. */
-.mp-accountant-preview-readonly :is(button, input, select, textarea, [role="button"]) {
-  cursor: not-allowed !important;
-  opacity: 0.58 !important;
-  filter: saturate(0.55);
-}
-
-
-/* Final Gaji Security layout contract. Keep the category, period, account mapping
-   and nominal on one aligned desktop row; never let generic salary rules override it. */
-:root .mp-app-shell main .mp-form-stack .mp-security-flex-row {
-  display: grid !important;
-  grid-template-columns: max-content minmax(180px, 220px) minmax(0, 1fr) 150px !important;
-  grid-template-areas: "tag period account amount" !important;
-  align-items: center !important;
-  column-gap: 10px !important;
-  row-gap: 8px !important;
-  width: 100% !important;
-  min-width: 0 !important;
-}
-
-:root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-tag { grid-area: tag !important; }
-:root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-period {
-  grid-area: period !important;
-  width: 100% !important;
-  max-width: 220px !important;
-  min-width: 0 !important;
-}
-:root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-account {
+.mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-flex-row > .mp-security-account {
   grid-area: account !important;
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr) !important;
+  align-items: center !important;
   gap: 8px !important;
   width: 100% !important;
   min-width: 0 !important;
 }
-:root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-nominal {
-  grid-area: amount !important;
-  width: 150px !important;
-  max-width: 150px !important;
-  min-width: 0 !important;
-}
-:root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-nominal > input {
+
+.mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-account > .mp-salary-field {
   width: 100% !important;
   min-width: 0 !important;
-  max-width: 100% !important;
+  max-width: none !important;
+  overflow: hidden !important;
+}
+
+.mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-flex-row > .mp-security-nominal {
+  grid-area: amount !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  justify-self: end !important;
+  width: 120px !important;
+  min-width: 120px !important;
+  max-width: 120px !important;
+}
+
+.mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-flex-row > .mp-security-nominal > input {
+  flex: 0 0 120px !important;
+  width: 120px !important;
+  min-width: 120px !important;
+  max-width: 120px !important;
+  text-align: center !important;
+}
+
+.mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-flex-row > .mp-security-nominal.mp-revision-nominal {
+  width: 158px !important;
+  min-width: 158px !important;
+  max-width: 158px !important;
+}
+
+.mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-flex-row > .mp-security-nominal.mp-revision-nominal > input {
+  flex: 0 0 120px !important;
+  width: 120px !important;
+  min-width: 120px !important;
+  max-width: 120px !important;
 }
 
 @media (max-width: 1023px) {
-  :root .mp-app-shell main .mp-form-stack .mp-security-flex-row {
+  .mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-flex-row {
     grid-template-columns: max-content minmax(0, 1fr) 120px !important;
     grid-template-areas: "tag period amount" "account account account" !important;
+    column-gap: 8px !important;
+    row-gap: 10px !important;
   }
-  :root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-period { max-width: none !important; }
-  :root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-account {
+
+  .mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-flex-row > .mp-security-period {
+    max-width: none !important;
+  }
+
+  .mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-flex-row > .mp-security-account {
     grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr) !important;
-  }
-  :root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-nominal {
-    width: 120px !important;
-    max-width: 120px !important;
   }
 }
 
 @media (max-width: 639px) {
-  :root .mp-app-shell main .mp-form-stack .mp-security-flex-row {
+  .mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-flex-row {
     grid-template-columns: minmax(0, 1fr) minmax(145px, 1.15fr) !important;
     grid-template-areas: "tag period" "account account" "amount amount" !important;
+    column-gap: 8px !important;
+    row-gap: 9px !important;
   }
-  :root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-tag {
-    width: 100% !important;
+
+  .mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-flex-row > .mp-security-tag {
     justify-self: stretch !important;
+    width: 100% !important;
   }
-  :root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-account {
+
+  .mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-flex-row > .mp-security-account {
     grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr) !important;
     gap: 6px !important;
   }
-  :root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-nominal {
+
+  .mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-flex-row > .mp-security-account > .mp-salary-field {
+    padding-inline: 6px !important;
+    font-size: var(--type-control) !important;
+  }
+
+  .mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-flex-row > .mp-security-nominal {
     width: min(160px, 45vw) !important;
+    min-width: 0 !important;
     max-width: min(160px, 45vw) !important;
     justify-self: end !important;
+  }
+
+  .mp-native-module main.mp-maker-workspace .mp-form-stack .mp-security-flex-row > .mp-security-nominal > input {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
   }
 }
