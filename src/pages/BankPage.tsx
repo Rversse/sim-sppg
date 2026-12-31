@@ -604,7 +604,7 @@ export function BankPage() {
 
       void supabase.removeChannel(channel)
     }
-  }, [user?.id])
+  }, [])
 
   const totalSummary = useMemo(() => {
     if (overview?.totals) return overview.totals
