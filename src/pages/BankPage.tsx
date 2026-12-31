@@ -17,7 +17,6 @@ import {
   getAccountLabel,
   getBankHistoryPage,
   getBankOverview,
-  getGuestBankOverview,
   getPaymentHistory,
   getRecipientAccounts,
   getRecipientHistory,
@@ -358,13 +357,11 @@ function getPartnerName(transaction: BankTransaction, incoming: boolean) {
 function AccountTableRow({
   summary,
   accountType,
-  onOpenHistory,
-  isGuest
+  onOpenHistory
 }: {
   summary: BankAccountSummary
   accountType: 'holding' | 'priority' | 'others'
   onOpenHistory: () => void
-  isGuest: boolean
 }) {
   const account = summary.account
 
@@ -382,7 +379,7 @@ function AccountTableRow({
             <>
               <span className="bank-account-meta-separator">•</span>
               <span className="bank-account-meta-number">
-                {isGuest ? `••${account.account_number}` : account.account_number}
+                {account.account_number}
               </span>
             </>
           ) : null}
@@ -409,28 +406,24 @@ function AccountTableRow({
         <BankAmountCell value={summary.balance} />
       </td>
 
-      {!isGuest ? (
-        <td className="bank-action-cell">
-          <button
-            type="button"
-            className="bank-history-button"
-            onClick={onOpenHistory}
-            aria-label={`Lihat riwayat ${account.name}`}
-            title={`Lihat riwayat ${account.name}`}
-          >
-            <History aria-hidden="true" />
-            <span>Riwayat</span>
-          </button>
-        </td>
-      ) : null}
+      <td className="bank-action-cell">
+        <button
+          type="button"
+          className="bank-history-button"
+          onClick={onOpenHistory}
+          aria-label={`Lihat riwayat ${account.name}`}
+          title={`Lihat riwayat ${account.name}`}
+        >
+          <History aria-hidden="true" />
+          <span>Riwayat</span>
+        </button>
+      </td>
     </tr>
   )
 }
 
 export function BankPage() {
   const { user } = useAuth()
-  const isGuest = Boolean(user && (user.role as string) === 'guest')
-
   const [overview, setOverview] = useState<BankOverview | null>(null)
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
@@ -504,9 +497,7 @@ export function BankPage() {
       }
 
       try {
-        const data = isGuest
-          ? await getGuestBankOverview()
-          : await getBankOverview()
+        const data = await getBankOverview()
 
         if (cancelled) {
           return
@@ -553,17 +544,6 @@ export function BankPage() {
     }
     window.addEventListener('focus', scheduleOverviewRefresh)
     document.addEventListener('visibilitychange', handleVisibilityChange)
-
-    if (isGuest) {
-      return () => {
-        cancelled = true
-        window.removeEventListener('focus', scheduleOverviewRefresh)
-        document.removeEventListener('visibilitychange', handleVisibilityChange)
-        if (refreshTimer !== null) {
-          window.clearTimeout(refreshTimer)
-        }
-      }
-    }
 
     let channelDisposed = false
     let hasConnected = false
@@ -624,7 +604,7 @@ export function BankPage() {
 
       void supabase.removeChannel(channel)
     }
-  }, [isGuest])
+  }, [])
 
   const totalSummary = useMemo(() => {
     if (overview?.totals) return overview.totals
@@ -1202,7 +1182,7 @@ export function BankPage() {
               <div className="bank-panel-header">
                 <div className="bank-panel-heading">
                   <h2>Rekening</h2>
-                  <p>{isGuest ? 'Ringkasan nominal rekening penampung dan prioritas.' : 'Klik Riwayat untuk melihat detail per rekening.'}</p>
+                  <p>Klik Riwayat untuk melihat detail per rekening.</p>
                 </div>
 
                 <div className="bank-account-tools">
@@ -1257,13 +1237,7 @@ export function BankPage() {
               {overview?.summaries.length ? (
                 (() => {
                   const query = accountSearch.trim().toLowerCase()
-                  const availableSummaries = isGuest
-                    ? overview.summaries.filter(
-                        (summary) =>
-                          summary.account.is_holding_destination ||
-                          isPriorityAccount(summary.account, PRIORITY_OWNERS)
-                      )
-                    : overview.summaries
+                  const availableSummaries = overview.summaries
                   const filteredSummaries = query
                     ? availableSummaries.filter((summary) => {
                         const account = summary.account
@@ -1293,7 +1267,7 @@ export function BankPage() {
                         <tr
                           className={`bank-account-group-row bank-account-group-row--${accountType}`}
                         >
-                          <th colSpan={isGuest ? 6 : 7}>
+                          <th colSpan={7}>
                             <div className="bank-account-group-title">
                               <span>{title}</span>
                               <small>{items.length} rekening</small>
@@ -1309,7 +1283,6 @@ export function BankPage() {
                             onOpenHistory={() =>
                               openHistory(summary.account.id)
                             }
-                            isGuest={isGuest}
                           />
                         ))}
                       </>
@@ -1334,7 +1307,7 @@ export function BankPage() {
                           <col className="bank-account-col--number" />
                           <col className="bank-account-col--number" />
                           <col className="bank-account-col--number" />
-                          {!isGuest ? <col className="bank-account-col--action" /> : null}
+                          <col className="bank-account-col--action" />
                         </colgroup>
 
                         <thead>
@@ -1345,7 +1318,7 @@ export function BankPage() {
                             <th scope="col">Transfer masuk</th>
                             <th scope="col">Transfer keluar</th>
                             <th scope="col">Saldo akhir</th>
-                            {!isGuest ? <th scope="col">Aksi</th> : null}
+                            <th scope="col">Aksi</th>
                           </tr>
                         </thead>
 
@@ -1360,13 +1333,11 @@ export function BankPage() {
                             groups.priority,
                             'priority'
                           )}
-                          {!isGuest
-                            ? renderGroupRows(
-                                'Rekening Lainnya',
-                                groups.others,
-                                'others'
-                              )
-                            : null}
+                          {renderGroupRows(
+                            'Rekening Lainnya',
+                            groups.others,
+                            'others'
+                          )}
                         </tbody>
                       </table>
                     </div>
@@ -1841,7 +1812,7 @@ export function BankPage() {
         </div>
       ) : null}
 
-      {!isGuest && historySummary && historyAccountId ? (
+      {historySummary && historyAccountId ? (
         <div
           className="bank-modal-backdrop"
           role="presentation"

@@ -106,3 +106,9 @@ test('Operator and Koperasi cannot access Maker-Pencairan', () => {
   assert.equal(canAccess('operator', 'real-import.view'), false)
   assert.equal(canAccess('koperasi', 'real-import.view'), true)
 })
+
+test('Guest is not an active application role and has no bank permissions', () => {
+  assert.equal(canAccess('guest', 'bank.view'), false)
+  assert.equal(canAccess('guest', 'bank.transaction.create'), false)
+  assert.equal(canAccess('guest', 'bank.export'), false)
+})
