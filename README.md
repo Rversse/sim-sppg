@@ -44,7 +44,7 @@ Repository ini bersifat publik untuk transparansi dan pengelolaan kode. Aplikasi
 
 ## Kondisi aplikasi saat ini
 
-**Dokumentasi diperbarui: 31 Desember 2026**  
+**Dokumentasi diperbarui: 1 Januari 2027**  
 Informasi di bawah merangkum implementasi yang terlihat pada branch `main`; ketersediaan fitur tetap mengikuti konfigurasi backend dan hak akses akun.
 
 - Dashboard operasional dengan ringkasan, filter periode, dan filter dapur.
@@ -57,7 +57,7 @@ Informasi di bawah merangkum implementasi yang terlihat pada branch `main`; kete
 - Login terpisah berdasarkan role, termasuk pemilihan dapur untuk akun Akuntan.
 - Pembatasan sesi dan mekanisme pemulihan login sesuai implementasi autentikasi.
 
-**Role aplikasi yang aktif:** Admin, Operator, Koperasi, dan Akuntan. Role Viewer tidak lagi didukung oleh frontend aplikasi. Istilah Guest yang mungkin masih ditemukan pada migration atau snapshot database merupakan jejak historis kebijakan backend, bukan role aktif pada login/navigasi aplikasi.
+**Role aplikasi aktif:** Admin, Operator, Koperasi, dan Akuntan. Otorisasi ditentukan oleh permission aplikasi serta kebijakan backend Supabase.
 
 ## Modul aplikasi
 
