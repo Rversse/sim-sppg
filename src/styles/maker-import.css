@@ -203,6 +203,10 @@
   grid-template-columns: minmax(0, 1.2fr) minmax(220px, .8fr);
   gap: 12px;
 }
+.maker-import-batch-grid .single-date-picker {
+  width: 100%;
+  min-width: 0;
+}
 .maker-import-batch-grid label,
 .maker-import-fields label,
 .maker-import-fields--manual label,
@@ -211,7 +215,6 @@
   gap: 4px;
   min-width: 0;
 }
-.maker-import-batch-grid .single-date-picker,
 .maker-import-batch-grid label > span,
 .maker-import-fields label > span,
 .maker-import-fields--manual label > span,
