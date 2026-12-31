@@ -663,9 +663,6 @@
   border-color: var(--theme-border);
 }
 
-.supplier-account-readonly-meta strong 
-
-.supplier-account-modal.is-readonly .supplier-account-card 
 
 @media (max-width: 480px) {
   .supplier-table {
