@@ -79,10 +79,57 @@ Deno.serve(async (request) => {
       return response(request, { access_token: signedIn.session.access_token, refresh_token: signedIn.session.refresh_token })
     }
 
+    let adminMakerUserId: string | null = null
+    if (profile.role === "admin") {
+      const { data: adminMakerProfile, error: adminMakerProfileError } = await admin.from("maker_profiles")
+        .select("user_id").eq("auth_user_id", profile.id).eq("role", "admin").eq("is_active", true).maybeSingle()
+      if (adminMakerProfileError || !adminMakerProfile) {
+        return response(request, { error: "Akun Admin tidak dapat diverifikasi" }, 503)
+      }
+      adminMakerUserId = adminMakerProfile.user_id
+      const { data: adminCredential, error: adminCredentialError } = await admin.from("maker_credentials")
+        .select("failed_attempts,locked_until").eq("maker_user_id", adminMakerUserId)
+        .eq("credential_type", "admin_password").maybeSingle()
+      if (adminCredentialError || !adminCredential) {
+        return response(request, { error: "Proteksi login Admin sementara tidak tersedia" }, 503)
+      }
+      const lockedUntil = adminCredential.locked_until ? Date.parse(adminCredential.locked_until) : 0
+      if (lockedUntil > Date.now()) {
+        return response(request, {
+          error: "Login Admin dikunci sementara setelah 5 kali percobaan gagal. Coba lagi setelah 15 menit.",
+          code: "ADMIN_LOGIN_LOCKED",
+          retry_after_seconds: Math.ceil((lockedUntil - Date.now()) / 1000),
+        }, 423)
+      }
+    }
+
     const { data: authUser, error: userError } = await admin.auth.admin.getUserById(profile.id)
     if (userError || !authUser.user?.email) return response(request, { error: "Username atau password salah" }, 401)
     const { data: signedIn, error: loginError } = await auth.auth.signInWithPassword({ email: authUser.user.email, password })
-    if (loginError || !signedIn.session) return response(request, { error: "Username atau password salah" }, 401)
+    if (loginError || !signedIn.session) {
+      if (adminMakerUserId && (loginError?.status === 400 || loginError?.status === 401)) {
+        const { data: lockResult, error: lockError } = await admin.rpc("maker_register_admin_login_failure").maybeSingle()
+        if (lockError || !lockResult) {
+          return response(request, { error: "Proteksi login Admin sementara tidak tersedia" }, 503)
+        }
+        if (lockResult.is_locked) {
+          return response(request, {
+            error: "Login Admin dikunci sementara setelah 5 kali percobaan gagal. Coba lagi setelah 15 menit.",
+            code: "ADMIN_LOGIN_LOCKED",
+            retry_after_seconds: 15 * 60,
+          }, 423)
+        }
+        return response(request, {
+          error: "Username atau password salah",
+          attempts_remaining: Math.max(0, 5 - Number(lockResult.attempts ?? 0)),
+        }, 401)
+      }
+      return response(request, { error: "Username atau password salah" }, loginError?.status === 429 ? 429 : 401)
+    }
+    if (adminMakerUserId) {
+      const { error: clearAdminError } = await admin.rpc("maker_clear_admin_login_failures")
+      if (clearAdminError) return response(request, { error: "Proteksi login Admin sementara tidak tersedia" }, 503)
+    }
 
     // Recover safely from a partial first-login bridge (profile created but
     // maker_profiles link not yet written).
