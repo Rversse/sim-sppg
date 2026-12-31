@@ -1,4 +1,5 @@
 import { CustomSelect } from '@/components/ui/custom-select'
+import { SingleDatePicker } from '@/components/ui/date-picker'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ImportConfirmationDialog } from '@/components/ui/import-confirmation-dialog'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -1535,10 +1536,15 @@ export function MakerImportPage() {
                   ))}
                 </CustomSelect>
               </label>
-              <label>
-                <span>Tanggal transaksi</span>
-                <input type="date" value={transactionDate} readOnly disabled={saving} />
-              </label>
+              <SingleDatePicker
+                label="Tanggal transaksi"
+                labelPlacement="above"
+                value={transactionDate}
+                onChange={() => undefined}
+                readOnly
+                disabled={saving}
+                className="w-full"
+              />
             </div>
             {sourceIdentityMismatch ? <div className="maker-import-message is-error"><AlertTriangle aria-hidden="true" /> Header sumber ({sourceKitchenName}, {sourceDate}) tidak sama dengan dapur/tanggal terpilih. Batch tidak dapat disimpan; reset dan tempel output yang benar.</div> : null}
             <div className="maker-import-summary">
@@ -1766,25 +1772,13 @@ export function MakerImportPage() {
               {refs.kitchens.map((kitchen) => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
             </CustomSelect>
           </label>
-          <label>
-            <span>Tanggal transaksi</span>
-            <input
-              type="date"
-              value={auditTransactionDate}
-              onChange={(event) => setAuditTransactionDate(event.target.value)}
-              onClick={(event) => {
-                const dateInput = event.currentTarget
-                if (typeof dateInput.showPicker === 'function') {
-                  try {
-                    dateInput.showPicker()
-                  } catch {
-                    dateInput.focus()
-                  }
-                }
-              }}
-              aria-label="Tanggal transaksi riwayat Audit"
-            />
-          </label>
+          <SingleDatePicker
+            label="Tanggal transaksi"
+            labelPlacement="above"
+            value={auditTransactionDate}
+            onChange={setAuditTransactionDate}
+            className="w-full"
+          />
         </div>
         {auditError ? <div className="maker-import-message is-error"><AlertTriangle aria-hidden="true" /> {auditError}</div> : null}
         {!auditKitchenId || !auditTransactionDate ? (

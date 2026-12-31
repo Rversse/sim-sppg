@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import SkeletonRows from './SkeletonRows'
+import { CustomSelect } from '@/components/ui/custom-select'
 import { DateRangePicker, type DateRangeValue } from './DateRangePicker'
 import { supabase } from './lib/supabase'
 
@@ -381,9 +382,14 @@ export default function HistoryPanel({ token, role, kitchenId, kitchenName, kitc
             {!detail && showKitchenSelector && kitchens.length > 0 && onKitchenChange ? (
               <label className="block w-[200px] min-w-0">
                 <span className="sr-only">Pilih dapur</span>
-                <select value={kitchenId} onChange={event => onKitchenChange(event.target.value)} aria-label="Pilih dapur riwayat pencairan" className="mp-global-filter-control w-full">
-                  {kitchens.map(kitchen => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
-                </select>
+                <CustomSelect
+                  value={kitchenId}
+                  onChange={event => onKitchenChange(event.target.value)}
+                  aria-label="Pilih dapur riwayat pencairan"
+                  options={kitchens.map(kitchen => ({ value: kitchen.id, label: kitchen.name }))}
+                  size="sm"
+                  className="!h-10 !min-h-[40px] w-full"
+                />
               </label>
             ) : (
               <strong className="truncate text-sm font-semibold text-slate-100">{kitchenName}</strong>

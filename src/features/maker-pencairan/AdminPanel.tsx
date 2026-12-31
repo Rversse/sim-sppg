@@ -1,6 +1,8 @@
 import './styles/features/admin.css'
 import { useCallback, useEffect, useState } from 'react'
 import SkeletonRows from './SkeletonRows'
+import { CustomSelect } from '@/components/ui/custom-select'
+import { SingleDatePicker } from '@/components/ui/date-picker'
 import { supabase } from './lib/supabase'
 
 type Kitchen = { id: string; name: string; is_active: boolean; sim_sppg_accountant_name?: string | null }
@@ -378,8 +380,8 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
             <div className="min-w-0">
               <p className="text-[10px] text-slate-400">{formatDailyDate(dailyStatusDate)} · {dailyStatus.filter(item => item.submitted).length}/{dailyStatus.length} Pencairan · {monitoringStatus.filter(item => item.kpm_submitted).length}/{dailyStatus.length} KPM</p>
             </div>
-            <div className="flex items-center gap-2">
-              <input type="date" aria-label="Tanggal monitoring" value={dailyStatusDate} onChange={event => setDailyStatusDate(event.target.value)} className="h-9 rounded-lg border border-slate-700 bg-slate-900 px-2 text-xs text-white" />
+            <div className="flex items-end gap-2">
+              <SingleDatePicker label="Tanggal monitoring" labelPlacement="above" value={dailyStatusDate} onChange={setDailyStatusDate} className="w-[190px] max-w-full" />
               <button type="button" onClick={() => void loadDailyStatus()} disabled={dailyStatusLoading} aria-label="Muat ulang status input" title="Muat ulang status" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-800/70 text-sm text-slate-200 disabled:opacity-40">↻</button>
             </div>
           </div>
@@ -410,8 +412,8 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
       )}
       {activeTab === 'ops-compare' && (
         <div className="rounded-xl border border-slate-700/75 bg-slate-950/45 p-3">
-          <div className="flex items-center justify-end gap-2">
-              <input type="date" aria-label="Tanggal perbandingan OPS" value={dailyStatusDate} onChange={event => setDailyStatusDate(event.target.value)} className="h-9 rounded-lg border border-slate-700 bg-slate-900 px-2 text-xs text-white" />
+          <div className="flex items-end justify-end gap-2">
+              <SingleDatePicker label="Tanggal perbandingan OPS" labelPlacement="above" value={dailyStatusDate} onChange={setDailyStatusDate} className="w-[190px] max-w-full" />
               <button type="button" onClick={() => void loadDailyStatus()} disabled={dailyStatusLoading} aria-label="Muat ulang perbandingan OPS" title="Muat ulang" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-800/70 text-sm text-slate-200 disabled:opacity-40">↻</button>
             </div>
           {dailyStatusError ? (
@@ -455,11 +457,10 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
                     <p className="mt-3 rounded-lg border border-slate-700 bg-slate-950/60 p-3 text-sm text-slate-400">Semua dapur aktif sudah memiliki akun Akuntan.</p>
                   ) : (
                     <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(150px,0.7fr)_minmax(180px,0.9fr)_minmax(180px,0.9fr)_minmax(230px,1.2fr)_auto_auto] xl:items-end">
-                      <label className="block text-xs font-medium text-slate-300">Dapur
-                        <select value={kitchenId} onChange={(e) => setKitchenId(e.target.value)} className="mt-1.5 h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white">
-                          {data.available_kitchens.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
-                        </select>
-                      </label>
+                      <div className="grid min-w-0 gap-1.5 text-xs font-medium text-slate-300">
+                        <span>Dapur</span>
+                        <CustomSelect value={kitchenId} onChange={event => setKitchenId(event.target.value)} aria-label="Dapur akun baru" placeholder="Pilih dapur" options={data.available_kitchens.map(kitchen => ({ value: kitchen.id, label: kitchen.name }))} className="w-full" />
+                      </div>
                       <label className="block text-xs font-medium text-slate-300">Sumber Nama Akuntan
                         <select value={initialAccountantNameSource} onChange={(e) => setInitialAccountantNameSource(e.target.value as 'sim_sppg' | 'manual')} className="mt-1.5 h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white">
                           <option value="sim_sppg">Data Rekening SIM-SPPG</option>
@@ -530,12 +531,17 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
                         <div className="mb-3"><h4 className="text-sm font-semibold text-amber-100">Reset Semua Password Akuntan</h4></div>
                         <button type="button" disabled={Boolean(busy) || !data.accountants.some(account => account.is_active)} onClick={() => void resetAllAccountantPasswords()} className="rounded-lg border border-amber-600/70 bg-amber-900/30 px-4 py-2.5 text-xs font-semibold text-amber-100 disabled:opacity-40">{busy === "bulk-reset" ? "Memproses..." : "Reset Semua"}</button>
                       </div>
-                      <label className="block w-[170px] max-w-full text-xs font-medium text-slate-300">
-                        <select value={accountKitchenSelection} onChange={event => setAccountKitchenSelection(event.target.value)} aria-label="Filter akun berdasarkan dapur" className="mp-global-filter-control mp-admin-account-kitchen-select mt-1.5 w-[170px] max-w-full">
-                          <option value="all">Semua Dapur ({data.accountants.length})</option>
-                          {accountKitchenOptions.map(kitchen => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
-                        </select>
-                      </label>
+                      <CustomSelect
+                        value={accountKitchenSelection}
+                        onChange={event => setAccountKitchenSelection(event.target.value)}
+                        aria-label="Filter akun berdasarkan dapur"
+                        options={[
+                          { value: 'all', label: 'Semua Dapur (' + data.accountants.length + ')' },
+                          ...accountKitchenOptions.map(kitchen => ({ value: kitchen.id, label: kitchen.name }))
+                        ]}
+                        size="sm"
+                        className="mp-admin-account-kitchen-select !h-9 !min-h-[36px] w-[170px] max-w-full"
+                      />
                       <div className="space-y-3">
                       {filteredAccounts.map((account) => (
                         <article key={account.user_id} className="rounded-xl border border-slate-700/80 bg-slate-950/55 p-3 sm:p-4">

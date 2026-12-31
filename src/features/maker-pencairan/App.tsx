@@ -7,6 +7,7 @@ import {
   type MakerOperationalRule
 } from './services/master-data'
 import { supabase } from './lib/supabase'
+import { CustomSelect } from '@/components/ui/custom-select'
 const HistoryPanel = lazy(() => import('./HistoryPanel'))
 const KpmHistoryPanel = lazy(() => import('./KpmHistoryPanel'))
 const OpsRealModal = lazy(async () => {
@@ -3230,9 +3231,14 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
                   {role === 'admin' ? (
                     <label className="block w-[200px] min-w-0">
                       <span className="sr-only">Pilih dapur</span>
-                      <select value={historyKitchenId} onChange={event => setHistoryKitchenSelection(event.target.value)} aria-label="Pilih dapur riwayat Ops Real" className="mp-global-filter-control w-full">
-                        {(masterData?.kitchens ?? []).map(kitchen => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
-                      </select>
+                      <CustomSelect
+                        value={historyKitchenId}
+                        onChange={event => setHistoryKitchenSelection(event.target.value)}
+                        aria-label="Pilih dapur riwayat Ops Real"
+                        placeholder="Pilih dapur"
+                        options={(masterData?.kitchens ?? []).map(kitchen => ({ value: kitchen.id, label: kitchen.name }))}
+                        className="w-full"
+                      />
                     </label>
                   ) : <strong className="truncate text-sm font-semibold text-slate-100">{historySelectedKitchen.name}</strong>}
                 </div>
@@ -3276,11 +3282,17 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
             <div className="mp-maker-controls mt-3 mb-2 w-full min-w-0">
               <div className="mp-maker-toolbar flex w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto pb-1">
                 {!fixedKitchen && (
-                  <div className="w-[125.66px] shrink-0">
-                    <select id="workspace-kitchen" aria-label="Pilih dapur" value={kitchenId} onChange={(event) => handleKitchenChange(event.target.value)} className="mp-kitchen-select mp-control-surface h-9 w-full px-2.5 text-xs font-semibold text-white">
-                      <option value="">Pilih dapur</option>
-                      {masterData?.kitchens.map((kitchen) => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
-                    </select>
+                  <div className="w-[190px] max-w-[min(190px,55vw)] shrink-0">
+                    <CustomSelect
+                      id="workspace-kitchen"
+                      aria-label="Pilih dapur"
+                      value={kitchenId}
+                      onChange={(event) => handleKitchenChange(event.target.value)}
+                      placeholder="Pilih dapur"
+                      options={(masterData?.kitchens ?? []).map(kitchen => ({ value: kitchen.id, label: kitchen.name }))}
+                      size="sm"
+                      className="mp-control-surface !h-9 !min-h-[36px] w-full px-2.5 text-xs font-semibold text-white"
+                    />
                   </div>
                 )}
                 {kitchenId && activeTransaction && role === 'admin' && (
