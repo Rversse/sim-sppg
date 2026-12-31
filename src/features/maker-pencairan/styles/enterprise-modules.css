@@ -1075,7 +1075,7 @@ body::before, body::after {
   box-sizing: border-box;
   min-width: 0;
 }
-:root .mp-native-module .mp-date-range.mp-date-width-170 {
+:root .mp-native-module .single-date-picker.mp-date-width-170 {
   width: 170px !important;
   min-width: 170px !important;
   max-width: 170px !important;
@@ -1337,12 +1337,12 @@ body::before, body::after {
   place-items: center !important;
 }
 
-/* Maker kitchen selector and Import action share one vertical center line. */
+/* Maker kitchen dropdown and Import action share one vertical center line. */
 :root .mp-maker-controls .mp-maker-toolbar {
   align-items: center !important;
   gap: 10px !important;
 }
-:root .mp-maker-controls .mp-maker-toolbar > div:first-child select {
+:root .mp-maker-controls .mp-maker-toolbar > div:first-child .custom-select__trigger {
   height: 36px !important;
   min-height: 36px !important;
 }
@@ -1351,53 +1351,21 @@ body::before, body::after {
   min-height: 36px !important;
 }
 
-/* OPS Real: date, amount and expanding note share one row on desktop. */
+/* OPS Real keeps date, kitchen and total controls on a shared grid.
+   The three controls use one 12px gutter at every viewport size. */
 :root .mp-ops-real-dialog .mp-ops-real-form-row {
   align-items: center !important;
+  column-gap: 12px !important;
+  row-gap: 12px !important;
 }
-:root .mp-ops-real-dialog .mp-ops-real-note-control {
-  min-height: 40px !important;
-  height: 40px;
-  line-height: 1.45 !important;
-  resize: none !important;
-  overflow: hidden !important;
-  overflow-wrap: anywhere !important;
-  white-space: pre-wrap !important;
-  border: 1px solid #3a414b !important;
-  border-radius: 7px !important;
-  background: #171b20 !important;
-  color: #f1f3f5 !important;
-}
-@media (max-width: 760px) {
+@media (min-width: 520px) and (max-width: 799px) {
   :root .mp-ops-real-dialog .mp-ops-real-form-row {
-    grid-template-columns: minmax(0, 170px) minmax(120px, 1fr) 36px !important;
-    gap: 8px !important;
-  }
-  :root .mp-ops-real-dialog .mp-ops-real-note-control {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    width: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
   }
 }
-@media (max-width: 420px) {
+@media (max-width: 519px) {
   :root .mp-ops-real-dialog .mp-ops-real-form-row {
-    grid-template-columns: minmax(0, 1fr) 36px !important;
-  }
-  :root .mp-ops-real-dialog .mp-ops-real-form-row > .mp-date-range {
-    grid-column: 1 / -1;
-  }
-  :root .mp-ops-real-dialog .mp-ops-real-form-row > .mp-ops-real-note-control {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 420px) {
-  :root .mp-ops-real-dialog .mp-ops-real-form-row > button {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  :root .mp-ops-real-dialog .mp-ops-real-form-row > .mp-ops-real-note-control {
-    grid-row: 3;
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 }
 :root .mp-ops-real-dialog button[data-button-kind="primary"] {
@@ -2129,11 +2097,6 @@ html body #root .mp-native-module .mp-ops-real-dialog .mp-ops-real-note-control:
   background-color: #1a1e24 !important;
   box-shadow: none !important;
   transition: none !important;
-}
-
-/* Admin Panel > Daftar Akun: fixed compact width; override the earlier percentage rule. */
-html body #root .mp-native-module .mp-admin-panel label:has(> select[aria-label="Dapur untuk melihat akun"]) > select[aria-label="Dapur untuk melihat akun"] {
-  width: 120px !important;
 }
 
 /* Operational row close: neutral white by default; red glyph only on hover. */
