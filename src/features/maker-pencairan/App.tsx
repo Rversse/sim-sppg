@@ -3235,6 +3235,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
                         value={historyKitchenId}
                         onChange={event => setHistoryKitchenSelection(event.target.value)}
                         aria-label="Pilih dapur riwayat Ops Real"
+                        placeholder="Pilih dapur"
                         options={(masterData?.kitchens ?? []).map(kitchen => ({ value: kitchen.id, label: kitchen.name }))}
                         className="w-full"
                       />
