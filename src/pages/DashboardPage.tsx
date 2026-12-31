@@ -2355,9 +2355,9 @@ export function DashboardPage() {
             <div className="dashboard-transaction-form-grid">
               <div className="dashboard-transaction-form-column-left">
               <div className="dashboard-transaction-form-date">
-                <span>Tanggal</span>
                 <SingleDatePicker
                   label="Tanggal"
+                  labelPlacement="above"
                   value={formDate}
                   onChange={setFormDate}
                   disabled={saving}
