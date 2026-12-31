@@ -26,6 +26,7 @@
 }
 
 .reports-tabs button {
+  position: relative;
   min-width: 132px;
   min-height: 38px;
   padding: 0 12px;
@@ -54,6 +55,17 @@
   border-color: var(--app-primary);
   background: var(--app-primary);
   color: var(--app-primary-foreground);
+}
+
+.reports-tabs button.active::before {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--theme-primary);
+  content: '';
 }
 
 /* =========================================================
