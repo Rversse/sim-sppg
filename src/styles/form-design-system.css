@@ -46,23 +46,14 @@ input[type=file]::file-selector-button { min-height:34px; margin:3px 10px 3px 0;
 :where(input[type=checkbox],input[type=radio]) { width:16px; height:16px; min-width:16px; min-height:16px; accent-color:var(--form-focus); vertical-align:middle; cursor:pointer; }
 :where(input[type=checkbox],input[type=radio]):disabled { cursor:not-allowed; opacity:.6; }
 
-/* Custom dropdown: same control geometry, readable menu and bounded viewport. */
-.animated-select { min-width:0; max-width:100%; }
-.animated-select__trigger { box-sizing:border-box; min-height:var(--form-height); min-width:0; max-width:100%; border:1px solid var(--form-border); border-radius:var(--form-radius); background:var(--form-bg); color:var(--form-text); box-shadow:0 1px 2px rgb(0 0 0 / .035); transition:border-color var(--form-speed),box-shadow var(--form-speed); }
-.animated-select__trigger:hover:not(:disabled),.animated-select.is-open .animated-select__trigger { border-color:var(--form-focus); }
-.animated-select__trigger:focus-visible { outline:0; border-color:var(--form-focus); box-shadow:var(--form-ring); }
-.animated-select__menu { box-sizing:border-box; max-width:min(360px,calc(100vw - 24px)); max-height:min(320px,calc(100dvh - 120px)); overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; border:1px solid var(--form-border); border-radius:12px; background:var(--form-bg); box-shadow:0 14px 38px rgb(0 0 0 / .16),0 2px 8px rgb(0 0 0 / .06); z-index:80; }
-.animated-select__option { min-height:40px; padding:var(--form-control-padding-y) var(--form-control-padding-x); color:var(--form-text); text-align:left; overflow-wrap:anywhere; }
-.animated-select__option.is-active,.animated-select__option:hover:not(:disabled) { background:color-mix(in srgb,var(--form-focus) 9%,var(--form-bg)); }
-.animated-select__option.is-selected { color:var(--form-focus); font-weight:600; }
-
+/* Shared CustomSelect controls use the component stylesheet. */
 /* Date pickers and field wrappers shrink instead of clipping at zoom. */
 .single-date-picker,.date-range-picker { min-width:0; max-width:100%; }
 .single-date-picker__trigger { box-sizing:border-box; min-height:var(--form-height); min-width:0; max-width:100%; border-radius:var(--form-radius); }
 .single-date-picker__popover,.date-range-popover { box-sizing:border-box; width:min(320px,calc(100vw - 24px)); max-width:calc(100vw - 24px); max-height:min(560px,calc(100dvh - 24px)); overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; border:1px solid var(--form-border); border-radius:14px; box-shadow:0 16px 44px rgb(0 0 0 / .17),0 2px 8px rgb(0 0 0 / .06); }
 .single-date-picker__month-year select { min-width:0; max-width:100%; }
 :where(.form-field,.form-group,.field-group,.bank-form-grid>label,.kitchen-field,.supplier-field,.vehicle-field,.dashboard-transaction-form-grid>label,.maker-import-fields>label,.real-import-row-fields>label) { min-width:0; max-width:100%; overflow-wrap:anywhere; }
-:where(.form-field,.form-group,.field-group,.bank-form-grid>label,.kitchen-field,.supplier-field,.vehicle-field,.dashboard-transaction-form-grid>label,.maker-import-fields>label,.real-import-row-fields>label)>:where(input,select,textarea,.animated-select,.single-date-picker) { width:100%; min-width:0; max-width:100%; }
+:where(.form-field,.form-group,.field-group,.bank-form-grid>label,.kitchen-field,.supplier-field,.vehicle-field,.dashboard-transaction-form-grid>label,.maker-import-fields>label,.real-import-row-fields>label)>:where(input,select,textarea,.custom-select__trigger,.single-date-picker) { width:100%; min-width:0; max-width:100%; }
 :where(.app-main,.app-content,.dashboard-page,.bank-page,.reports-page,.kitchen-page,.supplier-page,.vehicle-page,.maker-import-page,.real-import-page,.disbursement-accounts-page) { min-width:0; max-width:100%; }
 
 @media(max-width:900px) {
@@ -74,18 +65,18 @@ input[type=file]::file-selector-button { min-height:34px; margin:3px 10px 3px 0;
   :where(.bank-form-grid,.dashboard-transaction-form-grid,.disbursement-add-form-fields,.disbursement-mapping-fields,.kitchen-form-grid,.supplier-form-grid,.vehicle-form-grid) { grid-template-columns:minmax(0,1fr); }
   :where(.bank-form-grid>label,.dashboard-transaction-form-grid>label,.kitchen-field,.supplier-field,.vehicle-field) { grid-column:1/-1; }
   .single-date-picker__popover,.date-range-popover { width:min(320px,calc(100vw - 16px)); max-width:calc(100vw - 16px); max-height:calc(100dvh - 16px); }
-  .animated-select__menu { max-width:calc(100vw - 16px); max-height:min(280px,calc(100dvh - 90px)); }
+  .custom-select__popup { max-width:calc(100vw - 16px); max-height:min(280px,calc(100dvh - 90px)); }
 }
 @media(max-width:380px) {
   :root { --form-height:44px; }
   :where(input,select,textarea,button) { max-width:100%; }
-  .single-date-picker__popover,.date-range-popover,.animated-select__menu { max-width:calc(100vw - 12px); }
+  .single-date-picker__popover,.date-range-popover,.custom-select__popup { max-width:calc(100vw - 12px); }
 }
 @media(max-width:960px) and (max-height:520px) {
-  .single-date-picker__popover,.date-range-popover,.animated-select__menu { max-height:calc(100dvh - 16px); }
+  .single-date-picker__popover,.date-range-popover,.custom-select__popup { max-height:calc(100dvh - 16px); }
 }
 @media(prefers-reduced-motion:reduce) {
-  :where(input,select,textarea,button,.animated-select__trigger) { scroll-behavior:auto; transition-duration:.01ms!important; }
+  :where(input,select,textarea,button,.custom-select__trigger) { scroll-behavior:auto; transition-duration:.01ms!important; }
 }
 
 /* Dashboard transaction form: four compact fields left; amount and notes right. */
