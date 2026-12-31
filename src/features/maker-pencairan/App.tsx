@@ -1673,61 +1673,6 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
       (transaction) => transaction.id === activeTransactionId
     ) ?? effectiveTransactions[0]
 
-  useEffect(() => {
-    if (!selectedKitchen || !activeTransaction) return
-
-    const entry = activeTransaction.pencairan_harian.find((item) =>
-      item.kinds.includes('Sewa SPPG')
-    )
-    if (!entry) return
-
-    const rental = getSppgRental(selectedKitchen.name, masterData)
-    if (!rental) return
-
-    if (
-      entry.bank === rental.bank &&
-      entry.accountNumber === rental.accountNumber &&
-      entry.ownerName === rental.ownerName
-    ) {
-      return
-    }
-
-    updateTransaction(activeTransaction.id, {
-      pencairan_harian: activeTransaction.pencairan_harian.map((item) =>
-        item.id === entry.id
-          ? {
-              ...item,
-              bank: rental.bank,
-              accountNumber: rental.accountNumber,
-              ownerName: rental.ownerName
-            }
-          : item
-      )
-    })
-  }, [activeTransaction, selectedKitchen, masterData])
-
-  useEffect(() => {
-    if (!selectedKitchen || !activeTransaction) return
-
-    const structure = getPayrollStructure(
-      activeTransaction.pencairan_harian,
-      selectedKitchen.name,
-      masterData,
-      activeTransaction.legacy_gaji ?? []
-    )
-    if (
-      JSON.stringify(structure.payments) === JSON.stringify(activeTransaction.pencairan_harian) &&
-      JSON.stringify(structure.legacy) === JSON.stringify(activeTransaction.legacy_gaji ?? [])
-    ) {
-      return
-    }
-
-    updateTransaction(activeTransaction.id, {
-      pencairan_harian: structure.payments,
-      legacy_gaji: structure.legacy
-    })
-  }, [activeTransaction, selectedKitchen, masterData])
-
   function updateTransaction(
     transactionId: number,
     update: Partial<TransactionGroup>
@@ -1752,6 +1697,67 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
       )
     )
   }
+
+  useEffect(() => {
+    if (!selectedKitchen || !activeTransaction) return
+
+    const entry = activeTransaction.pencairan_harian.find((item) =>
+      item.kinds.includes('Sewa SPPG')
+    )
+    if (!entry) return
+
+    const rental = getSppgRental(selectedKitchen.name, masterData)
+    if (!rental) return
+
+    if (
+      entry.bank === rental.bank &&
+      entry.accountNumber === rental.accountNumber &&
+      entry.ownerName === rental.ownerName
+    ) {
+      return
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      updateTransaction(activeTransaction.id, {
+        pencairan_harian: activeTransaction.pencairan_harian.map((item) =>
+          item.id === entry.id
+            ? {
+                ...item,
+                bank: rental.bank,
+                accountNumber: rental.accountNumber,
+                ownerName: rental.ownerName
+              }
+            : item
+        )
+      })
+    }, 0)
+    return () => window.clearTimeout(timeoutId)
+  }, [activeTransaction, selectedKitchen, masterData])
+
+  useEffect(() => {
+    if (!selectedKitchen || !activeTransaction) return
+
+    const structure = getPayrollStructure(
+      activeTransaction.pencairan_harian,
+      selectedKitchen.name,
+      masterData,
+      activeTransaction.legacy_gaji ?? []
+    )
+    if (
+      JSON.stringify(structure.payments) === JSON.stringify(activeTransaction.pencairan_harian) &&
+      JSON.stringify(structure.legacy) === JSON.stringify(activeTransaction.legacy_gaji ?? [])
+    ) {
+      return
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      updateTransaction(activeTransaction.id, {
+        pencairan_harian: structure.payments,
+        legacy_gaji: structure.legacy
+      })
+    }, 0)
+    return () => window.clearTimeout(timeoutId)
+  }, [activeTransaction, selectedKitchen, masterData])
 
   function updateRabEntry(
     transactionId: number,
