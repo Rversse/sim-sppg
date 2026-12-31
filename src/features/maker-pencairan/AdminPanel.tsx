@@ -459,7 +459,7 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
                     <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(150px,0.7fr)_minmax(180px,0.9fr)_minmax(180px,0.9fr)_minmax(230px,1.2fr)_auto_auto] xl:items-end">
                       <div className="grid min-w-0 gap-1.5 text-xs font-medium text-slate-300">
                         <span>Dapur</span>
-                        <CustomSelect value={kitchenId} onChange={event => setKitchenId(event.target.value)} aria-label="Dapur akun baru" options={data.available_kitchens.map(kitchen => ({ value: kitchen.id, label: kitchen.name }))} className="w-full" />
+                        <CustomSelect value={kitchenId} onChange={event => setKitchenId(event.target.value)} aria-label="Dapur akun baru" placeholder="Pilih dapur" options={data.available_kitchens.map(kitchen => ({ value: kitchen.id, label: kitchen.name }))} className="w-full" />
                       </div>
                       <label className="block text-xs font-medium text-slate-300">Sumber Nama Akuntan
                         <select value={initialAccountantNameSource} onChange={(e) => setInitialAccountantNameSource(e.target.value as 'sim_sppg' | 'manual')} className="mt-1.5 h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white">
