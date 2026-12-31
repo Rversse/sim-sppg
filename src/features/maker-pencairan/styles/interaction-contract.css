@@ -6,12 +6,12 @@
 
 /* Payout fields share one underline treatment in RAB, Ops Harian, and payroll.
    Read-only/locked values use the same appearance without changing editability. */
-:root .mp-app-shell main .mp-form-stack input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden']):not([type='date']),
-:root .mp-app-shell main .mp-form-stack select:not(.mp-tag--custom),
-:root .mp-app-shell main .mp-form-stack textarea,
-:root .mp-app-shell main .mp-form-stack .mp-static-field,
-:root .mp-app-shell main .mp-form-stack .mp-salary-field,
-:root .mp-app-shell main .mp-form-stack .mp-ops-field:not(input):not(select):not(textarea) {
+:root .mp-native-module main .mp-form-stack input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden']):not([type='date']),
+:root .mp-native-module main .mp-form-stack select:not(.mp-tag--custom),
+:root .mp-native-module main .mp-form-stack textarea,
+:root .mp-native-module main .mp-form-stack .mp-static-field,
+:root .mp-native-module main .mp-form-stack .mp-salary-field,
+:root .mp-native-module main .mp-form-stack .mp-ops-field:not(input):not(select):not(textarea) {
   border: 0 !important;
   border-bottom: 1px solid var(--color-field-border) !important;
   border-radius: 0 !important;
@@ -25,8 +25,8 @@
 }
 
 /* A locked field remains locked, but its visual treatment does not change. */
-:root .mp-app-shell main .mp-form-stack :is(input, select, textarea):disabled,
-:root .mp-app-shell main .mp-form-stack :is(input, textarea)[readonly] {
+:root .mp-native-module main .mp-form-stack :is(input, select, textarea):disabled,
+:root .mp-native-module main .mp-form-stack :is(input, textarea)[readonly] {
   border-bottom-color: var(--color-field-border) !important;
   background: transparent !important;
   background-color: transparent !important;
@@ -37,12 +37,12 @@
 }
 
 /* Focus uses the shared blue accent to identify the active field. */
-:root :is(.mp-app-shell, .mp-auth-screen, .mp-admin-panel, .mp-history-dialog, .mp-date-range-popover) :is(
+:root :is(.mp-native-module, .mp-auth-screen, .mp-admin-panel, .mp-history-dialog, .mp-date-range-popover) :is(
   input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden']):not([type='date']),
   select:not(.mp-tag--custom),
   textarea
 ):focus,
-:root :is(.mp-app-shell, .mp-auth-screen, .mp-admin-panel, .mp-history-dialog, .mp-date-range-popover) :is(
+:root :is(.mp-native-module, .mp-auth-screen, .mp-admin-panel, .mp-history-dialog, .mp-date-range-popover) :is(
   input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden']):not([type='date']),
   select:not(.mp-tag--custom),
   textarea
@@ -57,7 +57,7 @@
 }
 
 /* Category tags and tag dropdowns stay muted in every pointer/keyboard state. */
-:root .mp-app-shell main .mp-form-stack :is(
+:root .mp-native-module main .mp-form-stack :is(
   .mp-tag,
   .mp-ops-kind,
   select.mp-tag--custom
@@ -77,7 +77,7 @@
   text-shadow: none !important;
 }
 
-:root .mp-app-shell main .mp-form-stack select.mp-tag--custom {
+:root .mp-native-module main .mp-form-stack select.mp-tag--custom {
   border-left: 1px solid var(--color-tag-border) !important;
   padding-right: 26px !important;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23938f95' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
@@ -88,12 +88,12 @@
   -webkit-appearance: none !important;
 }
 
-:root .mp-app-shell main .mp-form-stack .mp-va-toggle {
+:root .mp-native-module main .mp-form-stack .mp-va-toggle {
   color: var(--color-text-muted) !important;
   -webkit-text-fill-color: var(--color-text-muted) !important;
 }
 
-:root .mp-app-shell main .mp-form-stack .mp-va-toggle input[type='checkbox'] {
+:root .mp-native-module main .mp-form-stack .mp-va-toggle input[type='checkbox'] {
   accent-color: var(--color-accent) !important;
 }
 
@@ -165,7 +165,7 @@
 }
 
 /* Row close controls are a plain X: no border or fill, red X on hover. */
-:root .mp-app-shell button.mp-row-remove,
+:root .mp-native-module button.mp-row-remove,
 :root .mp-history-dialog button[aria-label='Tutup riwayat'] {
   border: 0 !important;
   background: transparent !important;
@@ -176,7 +176,7 @@
   outline-offset: 2px;
 }
 
-:root .mp-app-shell button.mp-row-remove:hover:not(:disabled),
+:root .mp-native-module button.mp-row-remove:hover:not(:disabled),
 :root .mp-history-dialog button[aria-label='Tutup riwayat']:hover:not(:disabled) {
   border: 0 !important;
   background: transparent !important;
@@ -187,32 +187,32 @@
 }
 
 /* RAB additional-balance toggles share the same on/off fill language. */
-:root .mp-app-shell main .mp-form-stack .mp-history-additional-toggle {
+:root .mp-native-module main .mp-form-stack .mp-history-additional-toggle {
   border-color: var(--color-border-strong) !important;
   background: var(--color-surface) !important;
   color: var(--color-text) !important;
   -webkit-text-fill-color: var(--color-text) !important;
 }
 
-:root .mp-app-shell main .mp-form-stack .mp-history-additional-toggle[aria-pressed='true'] {
+:root .mp-native-module main .mp-form-stack .mp-history-additional-toggle[aria-pressed='true'] {
   background: var(--color-button-selected-bg) !important;
 }
 
-:root .mp-app-shell main .mp-form-stack .mp-history-additional-switch {
+:root .mp-native-module main .mp-form-stack .mp-history-additional-switch {
   border-color: var(--color-border-strong) !important;
   background: var(--color-surface-subtle) !important;
 }
 
-:root .mp-app-shell main .mp-form-stack .mp-history-additional-switch > span {
+:root .mp-native-module main .mp-form-stack .mp-history-additional-switch > span {
   background: var(--color-text-muted) !important;
 }
 
-:root .mp-app-shell main .mp-form-stack .mp-history-additional-toggle[aria-pressed='true'] .mp-history-additional-switch {
+:root .mp-native-module main .mp-form-stack .mp-history-additional-toggle[aria-pressed='true'] .mp-history-additional-switch {
   border-color: var(--color-accent-border) !important;
   background: var(--color-accent-soft) !important;
 }
 
-:root .mp-app-shell main .mp-form-stack .mp-history-additional-toggle[aria-pressed='true'] .mp-history-additional-switch > span {
+:root .mp-native-module main .mp-form-stack .mp-history-additional-toggle[aria-pressed='true'] .mp-history-additional-switch > span {
   background: var(--color-accent) !important;
 }
 
@@ -269,7 +269,7 @@
 
 /* CUSTOM input wrappers keep each tiny validation dot attached to its own field
    without changing the payout row's grid column count. */
-:root .mp-app-shell main .mp-form-stack .mp-custom-field-wrap {
+:root .mp-native-module main .mp-form-stack .mp-custom-field-wrap {
   display: inline-flex;
   min-width: 0;
   max-width: 100%;
@@ -277,24 +277,24 @@
   gap: 4px;
 }
 
-:root .mp-app-shell main .mp-form-stack .mp-custom-field-wrap > .mp-custom-field-control {
+:root .mp-native-module main .mp-form-stack .mp-custom-field-wrap > .mp-custom-field-control {
   min-width: 0;
   max-width: 100%;
   flex: 1 1 auto;
   box-sizing: border-box;
 }
 
-:root .mp-app-shell main .mp-form-stack .mp-custom-field-wrap.mp-ops-note {
+:root .mp-native-module main .mp-form-stack .mp-custom-field-wrap.mp-ops-note {
   width: max-content;
   min-width: 107px;
   max-width: min(420px, 45vw);
 }
 
-:root .mp-app-shell main .mp-form-stack .mp-custom-field-wrap.mp-ops-note > .mp-custom-field-control {
+:root .mp-native-module main .mp-form-stack .mp-custom-field-wrap.mp-ops-note > .mp-custom-field-control {
   width: 100%;
 }
 
-:root .mp-app-shell main .mp-form-stack .mp-custom-field-dot {
+:root .mp-native-module main .mp-form-stack .mp-custom-field-dot {
   display: inline-block;
   width: 5px;
   height: 5px;
@@ -304,11 +304,11 @@
   pointer-events: none;
 }
 
-:root .mp-app-shell main .mp-form-stack .mp-custom-field-dot.is-complete {
+:root .mp-native-module main .mp-form-stack .mp-custom-field-dot.is-complete {
   background: var(--color-validation-success);
 }
 
-:root .mp-app-shell main .mp-form-stack .mp-custom-field-dot.is-missing {
+:root .mp-native-module main .mp-form-stack .mp-custom-field-dot.is-missing {
   background: var(--color-danger);
 }
 
