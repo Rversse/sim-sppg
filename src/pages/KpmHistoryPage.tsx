@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ChevronDown, RefreshCw } from 'lucide-react'
 
 import { DateRangePicker, type DateRangeValue } from '@/components/ui/date-range-picker'
-import { AnimatedSelect } from '@/components/ui/animated-select'
+import { CustomSelect } from '@/components/ui/custom-select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { supabase } from '@/lib/supabase'
 import { subscribeToRealtimeTables } from '@/lib/realtime-sync'
@@ -191,11 +191,11 @@ export function KpmHistoryPage() {
               placeholder="Pilih rentang tanggal"
             />
           </div>
-          <AnimatedSelect
+          <CustomSelect
             label="Dapur"
             value={kitchenId}
             options={kitchenOptions}
-            onChange={setKitchenId}
+            onChange={(event) => setKitchenId(event.target.value)}
             placeholder="Semua dapur"
             className="kpm-history-kitchen-select"
           />
