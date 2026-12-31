@@ -1980,7 +1980,8 @@ export function DashboardPage() {
           </div>
   
           <div className={`dashboard-filter-grid${filters.flowType === 'operational_disbursement' ? ' is-operational' : ''}`}>
-            <div className="dashboard-date-range-field">
+            <div className="dashboard-filter-field dashboard-date-range-field">
+              <span>Periode</span>
               <DateRangePicker
                 value={{
                   startDate: filters.startDate,
@@ -1989,37 +1990,43 @@ export function DashboardPage() {
                 onChange={handleDateRangeChange}
               />
             </div>
-  
-            <CustomSelect
-              label="Dapur"
-              value={filters.kitchenId}
-              options={kitchenFilterOptions}
-              placeholder="Semua dapur"
-              onChange={(event) => handleKitchen(event.target.value)}
-            />
-  
-            <CustomSelect
-              label="Jenis transaksi"
-              value={filters.flowType}
-              options={flowFilterOptions}
-              placeholder="Semua transaksi"
-              onChange={(event) => void handleFlow(event.target.value as DashboardFlow | '')}
-            />
-  
-            {filters.flowType !== 'operational_disbursement' ? (
-              <CustomSelect
-                label={supplierFilterLabel}
-                value={supplierFilterValue}
-                options={supplierFilterOptions}
-                placeholder={supplierPlaceholder}
-                disabled={supplierDisabled}
-                onChange={(event) => updateFilter('supplierFilter', event.target.value)}
-              />
-            ) : null}
-  
 
-  
+            <div className="dashboard-filter-field">
+              <span>Dapur</span>
+              <CustomSelect
+                aria-label="Dapur"
+                value={filters.kitchenId}
+                options={kitchenFilterOptions}
+                placeholder="Semua dapur"
+                onChange={(event) => handleKitchen(event.target.value)}
+              />
             </div>
+
+            <div className="dashboard-filter-field">
+              <span>Jenis transaksi</span>
+              <CustomSelect
+                aria-label="Jenis transaksi"
+                value={filters.flowType}
+                options={flowFilterOptions}
+                placeholder="Semua transaksi"
+                onChange={(event) => void handleFlow(event.target.value as DashboardFlow | '')}
+              />
+            </div>
+
+            {filters.flowType !== 'operational_disbursement' ? (
+              <div className="dashboard-filter-field">
+                <span>{supplierFilterLabel}</span>
+                <CustomSelect
+                  aria-label={supplierFilterLabel}
+                  value={supplierFilterValue}
+                  options={supplierFilterOptions}
+                  placeholder={supplierPlaceholder}
+                  disabled={supplierDisabled}
+                  onChange={(event) => updateFilter('supplierFilter', event.target.value)}
+                />
+              </div>
+            ) : null}
+          </div>
         </section>
           
   <section className="dashboard-panel dashboard-history-panel dashboard-main-panel">
