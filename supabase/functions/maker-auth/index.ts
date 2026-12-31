@@ -227,8 +227,8 @@ Deno.serve(async (request: Request) => {
       const { data: kitchenLock, error: kitchenLockError } = await db.from("maker_kitchen_login_locks")
         .select("failed_attempts,locked_at").eq("kitchen_id", kitchenId).maybeSingle();
       if (kitchenLockError) return json(request, { error: "Login protection service unavailable" }, 503);
-      if (kitchenLock?.locked_at) return json(request, {
-        error: "Akses login dapur ini dikunci setelah 5 kali percobaan gagal. Silakan hubungi Admin untuk membuka blokir.",
+      if (kitchenLock?.locked_at && Date.parse(kitchenLock.locked_at) + 15 * 60 * 1000 > Date.now()) return json(request, {
+        error: "Akses login dapur ini dikunci 15 menit setelah 5 kali percobaan gagal.",
         code: "KITCHEN_LOGIN_LOCKED",
       }, 423);
       const { data: kitchen, error: kitchenError } = await db.from("kitchens")
@@ -241,7 +241,7 @@ Deno.serve(async (request: Request) => {
         const lockResult = lockResultRaw as { is_locked: boolean; attempts: number } | null;
         if (rateError || !lockResult) return json(request, { error: "Login protection service unavailable" }, 503);
         if (lockResult.is_locked) return json(request, {
-          error: "Akses login dapur ini dikunci setelah 5 kali percobaan gagal. Silakan hubungi Admin untuk membuka blokir.",
+          error: "Akses login dapur ini dikunci 15 menit setelah 5 kali percobaan gagal.",
           code: "KITCHEN_LOGIN_LOCKED",
         }, 423);
         return json(request, { error: "Username atau password salah", attempts_remaining: Math.max(0, 5 - lockResult.attempts) }, 401);
@@ -313,8 +313,8 @@ Deno.serve(async (request: Request) => {
           const { data: kitchenLock, error: kitchenLockError } = await db.from("maker_kitchen_login_locks")
             .select("failed_attempts,locked_at").eq("kitchen_id", kitchenId).maybeSingle();
           if (kitchenLockError) return json(request, { error: "Login protection service unavailable" }, 503);
-          if (kitchenLock?.locked_at) return json(request, {
-            error: "Akses login dapur ini dikunci setelah 5 kali percobaan gagal. Silakan hubungi Admin untuk membuka blokir.",
+          if (kitchenLock?.locked_at && Date.parse(kitchenLock.locked_at) + 15 * 60 * 1000 > Date.now()) return json(request, {
+            error: "Akses login dapur ini dikunci 15 menit setelah 5 kali percobaan gagal.",
             code: "KITCHEN_LOGIN_LOCKED",
           }, 423);
         }
@@ -353,7 +353,7 @@ Deno.serve(async (request: Request) => {
           const lockResult = lockResultRaw as { is_locked: boolean; attempts: number } | null;
           if (rateError || !lockResult) return json(request, { error: "Login protection service unavailable" }, 503);
           if (lockResult.is_locked) return json(request, {
-            error: "Akses login dapur ini dikunci setelah 5 kali percobaan gagal. Silakan hubungi Admin untuk membuka blokir.",
+            error: "Akses login dapur ini dikunci 15 menit setelah 5 kali percobaan gagal.",
             code: "KITCHEN_LOGIN_LOCKED",
           }, 423);
           return json(request, { error: "Password salah", attempts_remaining: Math.max(0, 5 - lockResult.attempts) }, 401);
