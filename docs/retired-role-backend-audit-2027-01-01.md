@@ -1,4 +1,4 @@
-# Audit role pensiun dan sisa izin backend — 1 Januari 2027
+# Audit role pensiun dan hasil pencabutan backend — 1 Januari 2027
 
 ## Ruang lingkup
 
@@ -41,14 +41,14 @@ Tidak ada profil Viewer atau Guest yang perlu dimigrasikan atau dihapus.
 Tidak ada baris profil, akun Auth, token, transaksi, saldo, atau data Maker
 yang diubah oleh audit ini.
 
-## Sisa izin backend yang masih perlu dicabut
+## Baseline temuan sebelum penerapan Batch 2
 
-Walaupun tidak ada profil role lama, constraint produksi
-`profiles_role_check` masih menerima nilai
-`admin`, `operator`, `viewer`, `guest`, `koperasi`, dan `accountant`.
-Nilai Viewer dan Guest perlu dikeluarkan melalui migration baru.
+Pada pemeriksaan baseline sebelum Batch 2, constraint produksi
+`profiles_role_check` masih menerima Viewer dan Guest. Migration Batch 2
+kemudian menggantinya sehingga constraint aktif hanya menerima empat role
+aplikasi.
 
-Viewer juga masih tercantum pada lima policy SELECT aktif:
+Pada pemeriksaan baseline sebelum Batch 2, Viewer masih tercantum pada lima policy SELECT aktif. Kelima policy kemudian diperbarui melalui migration Batch 2:
 
 | Tabel | Policy |
 |---|---|
@@ -58,15 +58,15 @@ Viewer juga masih tercantum pada lima policy SELECT aktif:
 | `public.sim_sppg_kpm_version` | `sim_sppg_kpm_version_read` |
 | `public.transactions` | `transactions select` |
 
-Fungsi `private.sim_sppg_kpm_daily` juga masih menerima
-`admin`, `operator`, dan `viewer`. Guard tersebut harus dibatasi menjadi
-Admin dan Operator, selaras dengan permission Riwayat KPM di aplikasi.
+Pada baseline, fungsi `private.sim_sppg_kpm_daily` masih menerima Viewer.
+Guard sekarang hanya menerima Admin dan Operator, selaras dengan permission
+Riwayat KPM di aplikasi.
 
 Tidak ditemukan policy aktif atau fungsi aktif lain yang memakai Guest, dan
 tidak ditemukan tabel, view, atau kolom bernama berdasarkan Viewer/Guest.
 Fungsi overview Guest lama tidak lagi terdaftar sebagai fungsi aktif database.
 
-### Aturan yang wajib dipertahankan pada migrasi berikutnya
+### Aturan akses yang dipertahankan pada migration Batch 2
 
 - `accounts`, `bank_transactions`, `income_suppliers`, dan
   `sim_sppg_kpm_version`: pertahankan aturan Admin/Operator yang berlaku;
@@ -78,46 +78,39 @@ Fungsi overview Guest lama tidak lagi terdaftar sebagai fungsi aktif database.
 - Constraint akhir hanya boleh menerima empat role aplikasi aktif.
 - Guard RPC Riwayat KPM hanya boleh menerima Admin dan Operator.
 
-## Riwayat migrasi
+## Penerapan Batch 2
 
-File SQL lama yang dahulu membuat atau mengubah akses Viewer/Guest adalah
-bagian dari sejarah perubahan database. Jangan menghapus atau menulis ulang
-migration tersebut. Pencabutan harus dilakukan melalui migration baru setelah
-riwayat versi lokal dan produksi direkonsiliasi.
+Migration `supabase/migrations/20261231234648_retire_legacy_profile_roles.sql`
+berhasil diterapkan di produksi dengan version
+`20261231234648_retire_legacy_profile_roles`.
 
-Audit ini tidak menjalankan DDL, tidak menerapkan migration, dan tidak
-mengubah konfigurasi produksi. Pencabutan policy, constraint, dan guard RPC
-menjadi pekerjaan Batch 2 setelah rekonsiliasi migration selesai.
+- Constraint aktif hanya menerima `admin`, `operator`, `koperasi`, dan
+  `accountant`.
+- Lima policy SELECT tidak lagi mengizinkan Viewer.
+- Predicate Koperasi pada `transactions select` tetap mensyaratkan
+  `created_by = auth.uid()`, batch milik pengguna yang sama, dan
+  `source_type` `koperasi` atau `koperasi_ops_real`.
+- Policy khusus Akuntan pada `accounts` dan `income_suppliers` tetap ada.
+- RPC `private.sim_sppg_kpm_daily` hanya mengizinkan Admin/Operator dan
+  mempertahankan signature, filter tanggal/hari kerja, filter dapur, kondisi
+  `is_cleared = false`, serta ACL `authenticated` tanpa akses `PUBLIC`/anon.
+
+Post-deployment query memastikan jumlah baris Viewer/Guest pada
+`profiles`, `maker_profiles`, `maker_import_audit_revisions`,
+`ops_real_audit`, dan marker role transaksi adalah nol. Tidak ada baris data
+yang dihapus atau diubah oleh migration ini.
+
+File SQL historis yang dahulu membuat atau mengubah akses Viewer/Guest tetap
+dipertahankan sebagai rekam jejak. Migration Batch 2 adalah perubahan baru,
+bukan penghapusan atau penulisan ulang migration lama.
 
 ## Kesimpulan
 
-Frontend sudah menggunakan empat role aktif dan tidak lagi memiliki fitur
-Viewer/Guest. Pekerjaan yang masih terbuka bukan menghapus data pengguna,
-melainkan mencabut izin residu pada constraint, lima policy RLS, dan satu
-guard RPC tanpa mengubah hak Admin, Operator, Koperasi, maupun Akuntan.
+Frontend dan database sekarang sama-sama hanya mendukung empat role aplikasi:
+Admin, Operator, Koperasi, dan Akuntan. Sisa izin Viewer/Guest telah dicabut
+dari constraint, lima policy RLS, dan guard RPC. Tidak ada data pengguna atau
+transaksi yang dihapus. File migration historis tetap dipertahankan.
 
-
-## Implementasi Batch 2 — migration disiapkan, belum diterapkan
-
-Migration:
-`supabase/migrations/20261231233623_retire_legacy_profile_roles.sql`
-
-Perubahan yang disiapkan:
-
-- Constraint `profiles_role_check` hanya menerima empat role aktif.
-- Empat policy baca bersama dibatasi ke Admin dan Operator.
-- Policy `transactions select` mempertahankan akses Koperasi hanya untuk batch
-  milik pengguna sendiri dengan sumber `koperasi` atau `koperasi_ops_real`.
-- RPC `private.sim_sppg_kpm_daily` hanya mengizinkan Admin dan Operator.
-- ACL RPC tetap ditujukan kepada `authenticated`; akses `PUBLIC` dan `anon`
-  tetap dicabut.
-- Policy terpisah untuk Akuntan dan Koperasi tidak dihapus atau diubah.
-
-Regression test statis ditambahkan pada
-`tests/retired-role-backend-migration.test.mjs` untuk memeriksa constraint,
+Regression test statis pada
+`tests/retired-role-backend-migration.test.mjs` tetap memeriksa constraint,
 policy, predicate Koperasi, guard RPC, filter data KPM, dan ACL.
-
-**Status deployment:** migration belum dijalankan pada database produksi.
-Rekonsiliasi histori migration masih harus dituntaskan sebelum
-`supabase db push` digunakan. Tidak ada profil, credential, transaksi,
-saldo, riwayat Maker, ataupun data audit yang dihapus.
