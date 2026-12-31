@@ -2353,55 +2353,10 @@
   margin: 0;
 }
 
-/* Keep each dashboard column independent: transaction history starts
-   immediately below Filter, while kitchen status stays below Summary. */
-.dashboard-layout-grid {
-  grid-template-areas: none;
-}
-
-.dashboard-layout-column 
-
-.dashboard-layout-grid .dashboard-summary-panel,
-.dashboard-layout-grid .dashboard-filter-card,
-.dashboard-layout-grid .dashboard-status-panel,
-.dashboard-layout-grid .dashboard-history-panel {
-  grid-area: auto;
-  align-self: start;
-  width: 100%;
-  min-width: 0;
-}
-
-.dashboard-layout-grid .dashboard-history-panel 
-
-.dashboard-layout-grid .dashboard-history {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  padding: 12px 8px 8px;
-}
-
+/* Dashboard history cards keep a compact, predictable rhythm. */
 .dashboard-layout-grid .dashboard-history-row {
   gap: 10px;
   padding: 12px 10px 10px;
-}
-
-@media (max-width: 1100px) {
-  .dashboard-layout-grid 
-
-  .dashboard-layout-column 
-
-  .dashboard-layout-grid > .dashboard-layout-left > .dashboard-summary-panel {
-    order: 3;
-  }
-
-  .dashboard-layout-grid > .dashboard-layout-left > .dashboard-status-panel {
-    order: 4;
-  }
-
-  .dashboard-layout-grid > .dashboard-layout-right > .dashboard-filter-card 
-
-  .dashboard-layout-grid > .dashboard-layout-right > .dashboard-history-panel {
-    order: 2;
-  }
 }
 
 @media (max-width: 560px) {
@@ -2410,6 +2365,7 @@
   }
 }
 
+/* Keep the status and history panels aligned without stretching their content. */
 /* Align the bottom edges of Status Pencairan and Riwayat Transaksi.
    Each column keeps its own top-panel height; the lower panel in the
    shorter column expands to match the taller column's overall height. */
