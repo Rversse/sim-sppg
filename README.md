@@ -9,6 +9,23 @@
   <h1>SIM-SPPG</h1>
   <p><strong>Sistem Informasi Manajemen Satuan Pelayanan Pemenuhan Gizi</strong></p>
   <p>Kelola operasional dapur, transaksi, pencairan, impor, dan pelaporan dalam satu workspace.</p>
+
+  <p>
+    <a href="https://rversse.github.io/sim-sppg/"><strong>BUKA APLIKASI ↗</strong></a>
+    &nbsp;·&nbsp;
+    <a href="#panduan-menjalankan">Panduan Lokal</a>
+    &nbsp;·&nbsp;
+    <a href="#modul-aplikasi">Modul</a>
+  </p>
+
+  <p>
+    <a href="https://github.com/Rversse/sim-sppg/actions/workflows/check.yml"><img alt="CI" src="https://github.com/Rversse/sim-sppg/actions/workflows/check.yml/badge.svg?branch=main" /></a>
+    <a href="https://github.com/Rversse/sim-sppg/actions/workflows/deploy.yml"><img alt="GitHub Pages" src="https://github.com/Rversse/sim-sppg/actions/workflows/deploy.yml/badge.svg?branch=main" /></a>
+    <img alt="React 19" src="https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB" />
+    <img alt="TypeScript 6" src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white" />
+    <img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white" />
+    <img alt="Supabase" src="https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?logo=supabase&logoColor=white" />
+  </p>
 </div>
 
 ---
@@ -18,6 +35,12 @@
 **SIM-SPPG** adalah aplikasi operasional untuk membantu pengelolaan Satuan Pelayanan Pemenuhan Gizi (SPPG). Aplikasi menyatukan data dapur, rekening, transaksi bank, transaksi operasional, impor Maker, pencairan, supplier, kendaraan, perhitungan insentif, serta laporan.
 
 Repository ini bersifat publik untuk transparansi dan pengelolaan kode. Aplikasi menggunakan layanan Supabase yang dikonfigurasi untuk autentikasi, database, fungsi backend, dan sinkronisasi. Repository tidak menyediakan akun, PIN, password, token, maupun kredensial akses.
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Status-Aktif%20Dikembangkan-16a34a?style=flat-square" alt="Status aktif dikembangkan" />
+  <img src="https://img.shields.io/badge/Frontend-GitHub%20Pages-222222?style=flat-square&logo=github" alt="Frontend GitHub Pages" />
+  <img src="https://img.shields.io/badge/Backend-Supabase-3fcf8e?style=flat-square&logo=supabase" alt="Backend Supabase" />
+</p>
 
 ## Kondisi aplikasi saat ini
 
@@ -35,6 +58,62 @@ Informasi di bawah merangkum implementasi yang terlihat pada branch `main`; kete
 - Pembatasan sesi dan mekanisme pemulihan login sesuai implementasi autentikasi.
 
 **Role aplikasi aktif:** Admin, Operator, Koperasi, dan Akuntan. Otorisasi ditentukan oleh permission aplikasi serta kebijakan backend Supabase.
+
+## Modul aplikasi
+
+| Area | Modul | Fungsi utama |
+| --- | --- | --- |
+| **Ringkasan** | Dashboard | Ringkasan transaksi dan realisasi, status operasional, aktivitas, serta filter periode/dapur. |
+| **Master Data** | Data Dapur | Identitas, PIC, yayasan, alamat, penerima operasional, dan status dapur. |
+|  | Data Rekening | Rekening, saldo awal, rekening tujuan, dan mapping rekening per dapur. |
+|  | Data Supplier | Profil supplier, kontak, alamat, kategori produk, dan rekening terkait. |
+|  | Data Kendaraan | Identitas kendaraan, nomor polisi, masa berlaku dokumen, dan notifikasi. |
+| **Transaksi** | Transaksi Bank | Mutasi rekening, transfer masuk/keluar, biaya admin, koreksi, riwayat, dan ekspor Excel. |
+|  | Input RAB / Real | Pencatatan transaksi sesuai hak akses. |
+|  | Belanja Harian Real | Input nominal harian oleh Koperasi, riwayat milik akun, dan koreksi sesuai aturan aplikasi. |
+|  | Import Maker | Parsing, pencocokan rekening, validasi, pemeriksaan duplikat, konfirmasi batch, dan audit sumber. |
+| **Pencairan** | Maker-Pencairan | Workspace pencairan, Operasional Real, Riwayat, dan Admin Panel sesuai permission. |
+| **Laporan** | Laporan Operasional | Rekap transaksi dan operasional berdasarkan periode, termasuk ekspor dan cetak. |
+|  | Laporan KPM | Riwayat dan ringkasan KPM sesuai akses yang diberikan. |
+|  | Simulasi Insentif | Perhitungan alokasi insentif per dapur berdasarkan konfigurasi persentase. |
+
+### Alur dan aturan penting
+
+#### Import Maker
+
+Data Maker diproses menjadi draft transaksi yang dapat diperiksa sebelum disimpan. Alur mencakup identifikasi tanggal dan dapur, parsing kategori transaksi, pencocokan penerima/bank/rekening, validasi nominal, keputusan untuk baris tertentu, pemeriksaan duplikat, dan penyimpanan jejak audit batch.
+
+**Pemisahan GAS dan OPS HARIAN:** kategori dan catatan transaksi mengikuti identitas sumber serta aturan mapping yang berlaku. Catatan kosong tidak boleh otomatis diubah menjadi teks kategori lain. Secara khusus, catatan OPS HARIAN Arutala harus tetap mempertahankan isi sumber; transaksi OPS tidak boleh tercampur sebagai GAS hanya karena catatannya kosong.
+
+#### Belanja Harian Real
+
+Role Koperasi diarahkan ke menu **Belanja Harian Real**. Pengguna dapat memasukkan nominal sesuai dapur dan tanggal, melihat transaksi milik akunnya, serta melakukan koreksi atau penghapusan sesuai kebijakan backend.
+
+#### Modul Pencairan
+
+Modul Pencairan tersedia di dalam navigasi utama, bukan sebagai embedded website. Akses menu mengikuti permission. Akuntan mendapatkan ruang kerja pencairan sesuai dapur yang dipilih; menu Admin Panel dibatasi untuk Admin.
+
+#### Perhitungan insentif
+
+Modul menghitung alokasi berdasarkan persentase yang dikonfigurasi per dapur dan periode. Perubahan formula, persentase, sumber RAB, atau aturan pembulatan harus ditinjau sebagai perubahan bisnis dan dilengkapi pengujian.
+
+#### Pemisahan pencatatan
+
+SIM-SPPG memiliki dua domain data yang tidak boleh disamakan:
+
+- **Transaksi Bank** mencatat saldo dan mutasi rekening, termasuk transfer serta biaya admin.
+- **Transaksi operasional** mencatat RAB, GAS, OPS, pencairan operasional, dan kategori program lainnya.
+
+Saldo rekening bukan sinonim total realisasi belanja atau pencairan pada dashboard.
+
+### Aplikasi pendamping
+
+Untuk pengguna yang memiliki akses terkait, aplikasi pendamping berikut tetap merupakan layanan terpisah:
+
+- [Maker-Pencairan](https://rversse.github.io/maker-pencairan/)
+- [Pencairan-Gen](https://rversse.github.io/catatan-pencairan-gen/)
+
+Keduanya bukan bundle atau route yang di-host dari repository SIM-SPPG ini. Tautan aplikasi pendamping tidak menggantikan pemeriksaan permission di aplikasi utama.
 
 ## Hak akses
 
