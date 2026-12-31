@@ -125,32 +125,44 @@
   margin-top: 12px;
 }
 
-.dashboard-date-range-field {
-  position: relative;
+.dashboard-filter-field {
   display: grid;
   min-width: 0;
   width: 100%;
+  align-content: start;
+  gap: 5px;
+}
+
+.dashboard-filter-field > span {
+  color: var(--theme-text-secondary);
+  font-size: var(--ui-text-xs);
+  font-weight: var(--ui-weight-medium);
+  line-height: 1.2;
+}
+
+.dashboard-date-range-field {
+  position: relative;
   align-self: stretch;
 }
 
 .dashboard-date-range-field .date-range-picker {
   width: 100%;
   max-width: none;
-  height: 56px;
+  height: 42px;
 }
 
 .dashboard-date-range-field .date-range-trigger {
   position: relative;
-  min-height: 56px;
-  height: 56px;
-  align-items: flex-end;
-  padding: 20px 36px 8px 40px;
+  min-height: 42px;
+  height: 42px;
+  align-items: center;
+  padding: 0 36px 0 40px;
   border-color: var(--theme-border-strong);
   border-radius: 10px;
   background: var(--theme-surface-soft);
   color: var(--theme-text-primary);
   box-shadow: none;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: var(--ui-weight-strong);
 }
 
@@ -159,31 +171,6 @@
   background: var(--theme-surface-raised);
   box-shadow: var(--theme-shadow-card);
 }
-
-.dashboard-date-range-field .date-range-trigger::before {
-  position: absolute;
-  top: 7px;
-  left: 13px;
-  max-width: calc(100% - 42px);
-  overflow: hidden;
-  color: var(--theme-text-muted);
-  content: 'Periode';
-  font-size: var(--ui-text-xs);
-  font-weight: var(--ui-weight-medium);
-  letter-spacing: 0;
-  line-height: 1;
-  text-overflow: ellipsis;
-  text-transform: none;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.dashboard-date-range-field:focus-within .date-range-trigger::before,
-.dashboard-date-range-field .date-range-trigger:hover:not(:disabled)::before {
-  color: var(--theme-primary-hover);
-}
-
-.dashboard-date-range-field .date-range-trigger:hover:not(:disabled) 
 
 .dashboard-date-range-field .date-range-trigger:focus-visible {
   border-color: var(--theme-primary);
@@ -202,14 +189,14 @@
 .dashboard-date-range-field .date-range-trigger > svg {
   width: 16px;
   height: 16px;
-  align-self: flex-end;
-  margin-bottom: 1px;
+  align-self: center;
+  margin: 0;
   color: var(--theme-primary-hover);
 }
 
 .dashboard-date-range-field .date-range-trigger-caret {
-  align-self: flex-end;
-  margin-bottom: 2px;
+  align-self: center;
+  margin: 0;
 }
 
 .dashboard-reset {
@@ -238,30 +225,26 @@
    FILTER CONTROLS — SHARED CUSTOM SELECT
    ========================================================= */
 
-.dashboard-filter-grid > .custom-select__trigger {
+.dashboard-filter-grid > .dashboard-filter-field {
   min-width: 0;
   align-self: stretch;
 }
 
-.dashboard-filter-grid > .custom-select__trigger .custom-select__trigger {
-  min-height: 56px;
-  height: 56px;
-  padding: 20px 28px var(--app-control-padding-y, 6px) var(--app-control-padding-x, 8px);
+.dashboard-filter-grid > .dashboard-filter-field .custom-select__trigger {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  height: 42px;
+  padding: 0 12px;
+  font-size: 13px;
 }
 
-.dashboard-filter-grid > .custom-select__trigger .custom-select__label {
-  top: 7px;
-  left: 13px;
-  font-size: var(--ui-text-xs);
-}
-
-.dashboard-filter-grid > .custom-select__trigger .custom-select__value {
-  font-size: 14px;
+.dashboard-filter-grid > .dashboard-filter-field .custom-select__value {
+  font-size: 13px;
   font-weight: var(--ui-weight-strong);
 }
 
-.dashboard-filter-grid > .custom-select__trigger .custom-select__icon {
-  right: 13px;
+.dashboard-filter-grid > .dashboard-filter-field .custom-select__icon {
   width: 17px;
   height: 17px;
 }
@@ -1654,12 +1637,12 @@
 
   .dashboard-date-range-field .date-range-picker,
   .dashboard-date-range-field .date-range-trigger,
-  .custom-select__trigger {
-    min-height: 52px;
-    height: 52px;
+  .dashboard-filter-field .custom-select__trigger {
+    min-height: 42px;
+    height: 42px;
   }
 
-  .dashboard-filter-grid > .custom-select__trigger .custom-select__value,
+  .dashboard-filter-grid > .dashboard-filter-field .custom-select__trigger .custom-select__value,
   .dashboard-date-range-field .date-range-trigger {
     font-size: 13px;
   }
