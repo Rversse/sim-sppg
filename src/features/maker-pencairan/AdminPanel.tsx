@@ -98,6 +98,14 @@ function EyeIcon({ visible }: { visible: boolean }) {
 
 export default function AdminPanel({ token, onPreviewAccount }: { token: string; onPreviewAccount?: (account: { user_id: string; display_name: string; kitchen: Kitchen }) => void }) {
   const [activeTab, setActiveTab] = useState<'status' | 'accounts' | 'ops-compare'>('status')
+  const [currentTime, setCurrentTime] = useState(0)
+
+  useEffect(() => {
+    const updateCurrentTime = () => setCurrentTime(Date.now())
+    updateCurrentTime()
+    const timer = window.setInterval(updateCurrentTime, 15_000)
+    return () => window.clearInterval(timer)
+  }, [])
   const [data, setData] = useState<AdminList>({ accountants: [], available_kitchens: [] })
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -555,8 +563,8 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
                               <span className={account.is_active ? 'rounded-full border border-emerald-700/60 bg-emerald-950/40 px-2.5 py-1 text-[10px] text-emerald-300' : 'rounded-full border border-rose-700/60 bg-rose-950/40 px-2.5 py-1 text-[10px] text-rose-300'}>{account.is_active ? 'Aktif' : 'Nonaktif'}</span>
                               <span className={account.auth_linked ? 'rounded-full border border-emerald-700/60 bg-emerald-950/40 px-2.5 py-1 text-[10px] text-emerald-300' : 'rounded-full border border-amber-700/60 bg-amber-950/30 px-2.5 py-1 text-[10px] text-amber-200'}>{account.auth_linked ? 'Login SIM-SPPG aktif' : 'Perlu migrasi login'}</span>
                               {account.must_change_credential && <span className="rounded-full border border-amber-700/60 bg-amber-950/30 px-2.5 py-1 text-[10px] text-amber-200">Ganti password</span>}
-                              {account.login_lock?.locked_at && Date.parse(account.login_lock.locked_at) + 15 * 60 * 1000 > Date.now() && <span className="rounded-full border border-rose-700/70 bg-rose-950/40 px-2.5 py-1 text-[10px] font-semibold text-rose-200">Login dikunci sementara · 5/5</span>}
-                              {account.login_lock?.locked_at && Date.parse(account.login_lock.locked_at) + 15 * 60 * 1000 <= Date.now() && <span className="rounded-full border border-slate-600 bg-slate-800/50 px-2.5 py-1 text-[10px] text-slate-300">Masa blokir selesai</span>}
+                              {account.login_lock?.locked_at && Date.parse(account.login_lock.locked_at) + 15 * 60 * 1000 > currentTime && <span className="rounded-full border border-rose-700/70 bg-rose-950/40 px-2.5 py-1 text-[10px] font-semibold text-rose-200">Login dikunci sementara · 5/5</span>}
+                              {account.login_lock?.locked_at && Date.parse(account.login_lock.locked_at) + 15 * 60 * 1000 <= currentTime && <span className="rounded-full border border-slate-600 bg-slate-800/50 px-2.5 py-1 text-[10px] text-slate-300">Masa blokir selesai</span>}
                               {!account.login_lock?.locked_at && Boolean(account.login_lock?.failed_attempts) && <span className="rounded-full border border-amber-700/60 bg-amber-950/30 px-2.5 py-1 text-[10px] text-amber-200">Percobaan gagal · {account.login_lock?.failed_attempts}/5</span>}
                             </div>
                           </div>
@@ -583,7 +591,7 @@ export default function AdminPanel({ token, onPreviewAccount }: { token: string;
                             </button>
                             {onPreviewAccount && account.is_active && account.kitchen && <button type="button" disabled={Boolean(busy)} onClick={() => onPreviewAccount({ user_id: account.user_id, display_name: account.display_name, kitchen: account.kitchen! })} className="h-10 shrink-0 whitespace-nowrap rounded-lg border border-cyan-700/70 px-3 text-xs font-semibold text-cyan-200 disabled:opacity-40">Preview Akuntan</button>}
                             <button type="button" disabled={Boolean(busy)} onClick={() => void resetPassword(account)} className="h-10 shrink-0 rounded-lg border border-amber-700/70 px-3 text-xs font-semibold text-amber-200 disabled:opacity-40">{busy === account.user_id ? 'Reset...' : 'Reset'}</button>
-                            {account.login_lock?.locked_at && Date.parse(account.login_lock.locked_at) + 15 * 60 * 1000 > Date.now() && <button type="button" disabled={Boolean(busy)} onClick={() => void unlockKitchenLogin(account)} className="h-10 shrink-0 whitespace-nowrap rounded-lg border border-rose-700/70 px-3 text-xs font-semibold text-rose-200 disabled:opacity-40">Buka blokir</button>}
+                            {account.login_lock?.locked_at && Date.parse(account.login_lock.locked_at) + 15 * 60 * 1000 > currentTime && <button type="button" disabled={Boolean(busy)} onClick={() => void unlockKitchenLogin(account)} className="h-10 shrink-0 whitespace-nowrap rounded-lg border border-rose-700/70 px-3 text-xs font-semibold text-rose-200 disabled:opacity-40">Buka blokir</button>}
                             <button type="button" disabled={Boolean(busy)} onClick={() => void setAccountStatus(account, !account.is_active)} className="h-10 shrink-0 whitespace-nowrap rounded-lg border border-slate-600 px-3 text-xs font-semibold text-slate-200 disabled:opacity-40">{account.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
                           </div>
                         </article>
