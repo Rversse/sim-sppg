@@ -529,7 +529,7 @@
 
 
 
-:root .mp-auth-screen button[data-button-kind='primary'], :root .mp-app-shell button.mp-auth-submit, :root .mp-auth-screen button.mp-auth-submit, :root .mp-admin-panel button.mp-auth-submit, :root .mp-history-dialog button.mp-auth-submit{
+:root .mp-auth-screen button[data-button-kind='primary'], :root .mp-native-module button.mp-auth-submit, :root .mp-auth-screen button.mp-auth-submit, :root .mp-admin-panel button.mp-auth-submit, :root .mp-history-dialog button.mp-auth-submit{
   border-color: var(--color-accent) !important;
   background: var(--color-accent) !important;
   color: var(--color-on-accent) !important;
