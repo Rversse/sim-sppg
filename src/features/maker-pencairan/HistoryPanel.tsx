@@ -388,7 +388,7 @@ export default function HistoryPanel({ token, role, kitchenId, kitchenName, kitc
                   aria-label="Pilih dapur riwayat pencairan"
                   options={kitchens.map(kitchen => ({ value: kitchen.id, label: kitchen.name }))}
                   size="sm"
-                  className="h-10 min-h-[40px] w-full"
+                  className="!h-10 !min-h-[40px] w-full"
                 />
               </label>
             ) : (
