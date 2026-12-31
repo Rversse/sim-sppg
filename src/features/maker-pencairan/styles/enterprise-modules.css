@@ -1077,32 +1077,12 @@ body::before, body::after {
   right: 10px !important;
   font-size: 10px !important;
 }
-:root .mp-native-module .mp-date-field:focus-within,
 :root .mp-native-module .mp-date-range-trigger:focus-visible {
   border-color: #30bced !important;
   outline: 2px solid rgb(48 188 237 / 18%) !important;
   outline-offset: 1px !important;
 }
-:root .mp-native-module .mp-date-field-input {
-  min-height: 0 !important;
-  height: 100% !important;
-  border: 0 !important;
-  padding: 0 !important;
-  opacity: 0 !important;
-  background: transparent !important;
-  cursor: pointer !important;
-}
-:root .mp-native-module input[type="date"]:not(.mp-date-field-input) {
-  min-height: 40px !important;
-  border: 1px solid #3a414b !important;
-  border-radius: 7px !important;
-  background: #1a1e24 !important;
-  color: #f1f3f5 !important;
-  color-scheme: dark;
-  box-shadow: none !important;
-}
-:root .mp-native-module .mp-date-range-trigger:hover,
-:root .mp-native-module .mp-date-field:hover {
+:root .mp-native-module .mp-date-range-trigger:hover {
   border-color: #526170 !important;
 }
 
