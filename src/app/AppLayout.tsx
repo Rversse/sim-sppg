@@ -161,8 +161,6 @@ function getRoleLabel(role: string | undefined) {
       return 'Admin'
     case 'operator':
       return 'Operator'
-    case 'viewer':
-      return 'Viewer'
     case 'koperasi':
       return 'Koperasi'
     case 'accountant':
