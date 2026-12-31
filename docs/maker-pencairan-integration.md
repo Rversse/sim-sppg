@@ -55,6 +55,31 @@ second database.
 - The native page checks the existing Maker credential-reset flag and provides
   the password-change flow within SIM-SPPG.
 
-Do not drop Maker history tables, assignments, credential records, or Edge
-Functions until all legacy account migration and compatibility paths have been
-explicitly retired and verified.
+## Edge Function lifecycle
+
+The frontend currently obtains Maker master data only through
+`maker-master-data-secure`. That endpoint validates the SIM-SPPG opaque session
+token and applies role/kitchen scoping before returning master data.
+
+Two older public endpoints are retired and their source must remain aligned with
+the deployed HTTP 410 responses:
+
+- `maker-master-data` returns HTTP 410 with
+  `Endpoint retired. Use authenticated Maker application access.`
+- `maker-bootstrap-admin` returns HTTP 410 with
+  `Bootstrap endpoint retired.`; the one-time Maker Admin bootstrap has completed.
+
+Do not restore the former unauthenticated `maker-master-data` implementation,
+invoke either retired endpoint from the frontend, or redeploy an older copy.
+The retired shims are retained deliberately so old URLs fail closed rather than
+re-exposing master data or repeating a one-time bootstrap. This repository sync
+does not deploy or modify the live Edge Functions.
+
+The active Maker endpoints used by the native module, including
+`maker-auth`, `maker-history`, `maker-admin-accounts`, and
+`maker-master-data-secure`, are separate from those retired shims and must
+remain intact.
+
+Do not drop Maker history tables, assignments, credential records, or active
+Edge Functions until all legacy account migration and compatibility paths have
+been explicitly retired and verified.
