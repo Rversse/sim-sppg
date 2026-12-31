@@ -557,13 +557,7 @@ canvas {
     overscroll-behavior: contain;
   }
 
-  .animated-select__menu {
-    width: min(100%, 360px);
-    max-width: calc(100vw - 24px);
-    max-height: min(280px, calc(100dvh - 140px));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
+
 
   .app-toast-region {
     width: min(420px, calc(100vw - 24px));
@@ -724,8 +718,7 @@ canvas {
 
   .kitchen-input,
   .supplier-input,
-  .vehicle-input,
-  .vehicle-toolbar > .animated-select {
+  .vehicle-input {
     width: 100%;
     min-width: 0;
     max-width: 100%;
