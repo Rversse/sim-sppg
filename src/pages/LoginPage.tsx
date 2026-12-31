@@ -22,28 +22,33 @@ export function LoginPage() {
   const [role, setRole] = useState<LoginRole | ''>('')
   const [kitchens, setKitchens] = useState<KitchenOption[]>([])
   const [kitchenId, setKitchenId] = useState('')
-  const [loadingKitchens, setLoadingKitchens] = useState(false)
+  const [loadingKitchens, setLoadingKitchens] = useState(true)
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [isLoggingIn, setIsLoggingIn] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
+  // Prefetch kitchens on page mount so the list is ready when Akuntan is selected.
   useEffect(() => {
-    if (role !== 'accountant' || kitchens.length || loadingKitchens) return
     let active = true
+    setLoadingKitchens(true)
     void supabase.functions.invoke('maker-auth', { body: { action: 'list_kitchens' } })
       .then(({ data, error }) => {
         if (error || data?.error) throw new Error(data?.error ?? error?.message ?? 'Daftar dapur gagal dimuat.')
         if (!active) return
         const items = (data?.kitchens ?? []) as KitchenOption[]
         setKitchens(items)
-        setKitchenId(items[0]?.id ?? '')
+        setKitchenId((current) => current || items[0]?.id || '')
         if (!items.length) setErrorMessage('Belum ada akun dapur Akuntan yang aktif.')
       })
-      .catch((cause) => { if (active) setErrorMessage(cause instanceof Error ? cause.message : 'Daftar dapur gagal dimuat.') })
-      .finally(() => { if (active) setLoadingKitchens(false) })
+      .catch((cause) => {
+        if (active) setErrorMessage(cause instanceof Error ? cause.message : 'Daftar dapur gagal dimuat.')
+      })
+      .finally(() => {
+        if (active) setLoadingKitchens(false)
+      })
     return () => { active = false }
-  }, [role, kitchens.length, loadingKitchens])
+  }, [])
 
   if (isLoading) return <main className="login-page"><section className="login-loading login-session-skeleton" aria-live="polite" aria-busy="true" aria-label="Memuat sesi"><div className="login-skeleton-card"><Skeleton className="login-skeleton-mark" /><Skeleton className="login-skeleton-title" /><Skeleton className="login-skeleton-subtitle" /><Skeleton className="login-skeleton-input" /><Skeleton className="login-skeleton-submit" /></div></section></main>
   if (user) return <Navigate to={user.role === 'accountant' ? '/maker-pencairan' : user.role === 'viewer' ? '/bank' : user.role === 'koperasi' ? '/real-import' : '/dashboard'} replace />
