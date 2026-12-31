@@ -332,7 +332,7 @@ export function SingleDatePicker({
               ref={popoverRef}
               className="single-date-picker__popover"
               role="dialog"
-              aria-label={`Pilih ${label.toLowerCase()}`}
+              aria-label={label ? `Pilih ${label.toLocaleLowerCase('id-ID')}` : ariaLabel ?? 'Pilih tanggal'}
               style={{
                 top: -9999,
                 left: -9999,
