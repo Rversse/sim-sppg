@@ -249,3 +249,30 @@
 :root .login-page .login-fields-grid .custom-select__trigger.login-pin-input[data-popup-open] .custom-select__icon {
   transform: translateY(-50%) rotate(180deg);
 }
+
+/* Compatibility sizing for the existing vehicle toolbar and field layouts. */
+.vehicle-toolbar > .animated-select,
+.vehicle-field > .animated-select {
+  min-width: 0;
+}
+.vehicle-toolbar > .animated-select .custom-select__trigger,
+.vehicle-field > .animated-select .custom-select__trigger {
+  min-height: 56px;
+  height: 56px;
+  border-radius: 10px;
+  background: var(--theme-surface-soft);
+  font-size: 14px;
+}
+.vehicle-toolbar > .animated-select .custom-select__label,
+.vehicle-field > .animated-select .custom-select__label {
+  font-size: var(--ui-text-xs);
+}
+.vehicle-toolbar > .animated-select .custom-select__value,
+.vehicle-field > .animated-select .custom-select__value {
+  font-size: 14px;
+  font-weight: var(--ui-weight-strong);
+}
+.vehicle-toolbar > .animated-select .custom-select__icon,
+.vehicle-field > .animated-select .custom-select__icon {
+  right: 13px;
+}
