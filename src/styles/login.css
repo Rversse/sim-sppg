@@ -607,3 +607,43 @@ select.login-pin-input::-ms-expand {
   }
 }
 
+
+
+/* Keep accountant kitchen and password controls on the same baseline and height. */
+:root .login-page .login-fields-grid--accountant {
+  align-items: start;
+}
+
+:root .login-page .login-fields-grid--accountant .login-field-item {
+  align-content: start;
+  align-self: start;
+  grid-template-rows: 15px 48px;
+  gap: 8px;
+}
+
+:root .login-page .login-fields-grid--accountant .login-field-item > label {
+  display: block;
+  height: 15px;
+  min-height: 15px;
+  margin: 0;
+  line-height: 15px;
+}
+
+:root .login-page .login-fields-grid--accountant .custom-select__trigger.login-pin-input,
+:root .login-page .login-fields-grid--accountant .login-password-control,
+:root .login-page .login-fields-grid--accountant .login-password-control input.login-pin-input {
+  box-sizing: border-box;
+  height: 48px;
+  min-height: 48px;
+  max-height: 48px;
+}
+
+:root .login-page .login-fields-grid--accountant .login-password-control input.login-pin-input {
+  display: block;
+  line-height: 48px;
+}
+
+:root .login-page .login-fields-grid--accountant .custom-select__trigger.login-pin-input {
+  display: inline-flex;
+  align-items: center;
+}
