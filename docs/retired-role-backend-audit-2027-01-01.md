@@ -95,3 +95,29 @@ Frontend sudah menggunakan empat role aktif dan tidak lagi memiliki fitur
 Viewer/Guest. Pekerjaan yang masih terbuka bukan menghapus data pengguna,
 melainkan mencabut izin residu pada constraint, lima policy RLS, dan satu
 guard RPC tanpa mengubah hak Admin, Operator, Koperasi, maupun Akuntan.
+
+
+## Implementasi Batch 2 — migration disiapkan, belum diterapkan
+
+Migration:
+`supabase/migrations/20261231233623_retire_legacy_profile_roles.sql`
+
+Perubahan yang disiapkan:
+
+- Constraint `profiles_role_check` hanya menerima empat role aktif.
+- Empat policy baca bersama dibatasi ke Admin dan Operator.
+- Policy `transactions select` mempertahankan akses Koperasi hanya untuk batch
+  milik pengguna sendiri dengan sumber `koperasi` atau `koperasi_ops_real`.
+- RPC `private.sim_sppg_kpm_daily` hanya mengizinkan Admin dan Operator.
+- ACL RPC tetap ditujukan kepada `authenticated`; akses `PUBLIC` dan `anon`
+  tetap dicabut.
+- Policy terpisah untuk Akuntan dan Koperasi tidak dihapus atau diubah.
+
+Regression test statis ditambahkan pada
+`tests/retired-role-backend-migration.test.mjs` untuk memeriksa constraint,
+policy, predicate Koperasi, guard RPC, filter data KPM, dan ACL.
+
+**Status deployment:** migration belum dijalankan pada database produksi.
+Rekonsiliasi histori migration masih harus dituntaskan sebelum
+`supabase db push` digunakan. Tidak ada profil, credential, transaksi,
+saldo, riwayat Maker, ataupun data audit yang dihapus.
