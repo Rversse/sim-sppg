@@ -1,3 +1,4 @@
+import { CustomSelect } from '@/components/ui/custom-select'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ImportConfirmationDialog } from '@/components/ui/import-confirmation-dialog'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -1527,12 +1528,12 @@ export function MakerImportPage() {
             <div className="maker-import-batch-grid">
               <label>
                 <span>Dapur</span>
-                <select value={kitchenId} onChange={(event) => handleKitchenChange(event.target.value)} disabled={saving || (activeKitchen !== undefined && normalizeMakerText(activeKitchen.name) === normalizeMakerText(sourceKitchenName))}>
+                <CustomSelect aria-label="Dapur sumber" value={kitchenId} onChange={(event) => handleKitchenChange(event.target.value)} disabled={saving || (activeKitchen !== undefined && normalizeMakerText(activeKitchen.name) === normalizeMakerText(sourceKitchenName))}>
                   <option value="">Pilih dapur sesuai database</option>
                   {availableKitchens.map((kitchen) => (
                     <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>
                   ))}
-                </select>
+                </CustomSelect>
               </label>
               <label>
                 <span>Tanggal transaksi</span>
@@ -1645,18 +1646,18 @@ export function MakerImportPage() {
                       <span>Jenis transaksi: <strong>{flow === 'ops_real' ? 'OPS - Real' : flow === 'neutral_ops_harian' || (flow === 'neutral_lain_lain' && normalizeMakerText(row.recipientName) === 'koperasi arutala' && normalizeMakerBank(row.bank) === 'BNI' && normalizeMakerAccountNumber(row.accountNumber) === '1985322260') ? 'OPS HARIAN - Netral' : row.kind === 'lain_lain' ? (flow === 'neutral_lain_lain' ? 'Lain-lain - Netral' : 'OPS - Pencairan') : row.kind === 'combined_payroll' ? 'Payroll gabungan' : flow === 'income' ? 'RAB - Pencairan' : flow === 'gas' ? 'GAS' : flow === 'ops_disbursement' ? 'OPS - Pencairan' : 'Pencairan Operasional — ' + operationalTypeLabel(row.operationalType || defaultOperationalType(row.kind))}</strong></span>
                       {flow === 'income' || flow === 'neutral_lain_lain' || flow === 'neutral_ops_harian' ? (
                         <label className="maker-import-account-select">
-                          <select value={row.accountId} onChange={(event) => chooseAccount(row, event.target.value)} disabled={saving || rowLocked || !kitchenId}>
+                          <CustomSelect aria-label="Rekening mapping" value={row.accountId} onChange={(event) => chooseAccount(row, event.target.value)} disabled={saving || rowLocked || !kitchenId}>
                             <option value="">Pilih rekening yang dimapping</option>
                             {rowAccounts.map((account) => <option key={account.id} value={account.id}>{getAccountOptionLabel(account)}</option>)}
-                          </select>
+                          </CustomSelect>
                         </label>
                       ) : null}
                       {flow === 'operational_disbursement' && !usesAutomaticRecipientMapping(row) ? (
                         <label className="maker-import-account-select">
-                          <select value={row.operationalRuleId} onChange={(event) => chooseOperationalRule(row, event.target.value)} disabled={saving || rowLocked || !kitchenId || rowOperationalRules.length === 0 || disposition.status === 'excluded'}>
+                          <CustomSelect aria-label="Aturan operasional" value={row.operationalRuleId} onChange={(event) => chooseOperationalRule(row, event.target.value)} disabled={saving || rowLocked || !kitchenId || rowOperationalRules.length === 0 || disposition.status === 'excluded'}>
                             <option value="">Pilih mapping untuk dapur ini</option>
                             {rowOperationalRules.map((rule) => <option key={rule.id} value={rule.id}>{rule.owner_name} — {rule.bank} / {rule.account_number}</option>)}
-                          </select>
+                          </CustomSelect>
                         </label>
                       ) : null}
                     </div>
@@ -1760,10 +1761,10 @@ export function MakerImportPage() {
         <div className="maker-import-audit-filters">
           <label>
             <span>Dapur</span>
-            <select value={auditKitchenId} onChange={(event) => setAuditKitchenId(event.target.value)}>
+            <CustomSelect aria-label="Dapur audit" value={auditKitchenId} onChange={(event) => setAuditKitchenId(event.target.value)}>
               <option value="">Pilih dapur</option>
               {refs.kitchens.map((kitchen) => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
-            </select>
+            </CustomSelect>
           </label>
           <label>
             <span>Tanggal transaksi</span>

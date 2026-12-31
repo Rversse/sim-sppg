@@ -13,7 +13,6 @@
 @import './styles/login.css';
 @import './styles/auth-notifications.css';
 @import './styles/toast.css';
-@import './styles/animated-select.css';
 @import './styles/maker-import.css';
 @import './styles/native-select.css';
 @import './styles/theme.css';
@@ -23,3 +22,4 @@
 @import './styles/form-design-system.css';
 @import './styles/shell.css';
 @import './styles/global-interactions.css';
+@import './styles/custom-select.css';

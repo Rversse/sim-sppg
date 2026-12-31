@@ -1,3 +1,4 @@
+import { CustomSelect } from '@/components/ui/custom-select'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Building2,
@@ -842,7 +843,7 @@ export function SupplierPage() {
                   <div className="supplier-form-grid">
                     <div className="supplier-field">
                       <label htmlFor="supplier-account-bank">Bank</label>
-                      <select
+                      <CustomSelect aria-label="Bank"
                         id="supplier-account-bank"
                         value={accountForm.bank}
                         onChange={(event) =>
@@ -857,7 +858,7 @@ export function SupplierPage() {
                         <option>Mandiri</option>
                         <option>BCA</option>
                         <option>BSI</option>
-                      </select>
+                      </CustomSelect>
                     </div>
 
                     <div className="supplier-field">

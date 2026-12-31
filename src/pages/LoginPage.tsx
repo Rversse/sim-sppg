@@ -1,3 +1,4 @@
+import { CustomSelect } from '@/components/ui/custom-select'
 import { useEffect, useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import appBrandIcon from '../../fav.svg'
@@ -122,11 +123,11 @@ export function LoginPage() {
           <div className={'login-fields-grid' + (role === 'accountant' ? ' login-fields-grid--accountant' : ' login-fields-grid--single')}>
             {role === 'accountant' && <div className="login-field-item">
               <label htmlFor="login-kitchen">Dapur</label>
-              <select id="login-kitchen" value={kitchenId} disabled={loadingKitchens || isLoggingIn || !kitchens.length} onChange={(event) => { setKitchenId(event.target.value); setErrorMessage('') }} className="login-pin-input">
+              <CustomSelect aria-label="Dapur" id="login-kitchen" value={kitchenId} disabled={loadingKitchens || isLoggingIn || !kitchens.length} onChange={(event) => { setKitchenId(event.target.value); setErrorMessage('') }} className="login-pin-input">
                 {loadingKitchens && <option value="">Memuat dapur...</option>}
                 {!loadingKitchens && !kitchens.length && <option value="">Tidak ada dapur aktif</option>}
                 {kitchens.map((kitchen) => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
-              </select>
+              </CustomSelect>
             </div>}
             <div className="login-field-item login-password-field">
               <label htmlFor="password">Password</label>

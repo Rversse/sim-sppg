@@ -1,3 +1,4 @@
+import { CustomSelect } from '@/components/ui/custom-select'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { Skeleton } from '@/components/ui/skeleton'
@@ -522,7 +523,7 @@ export function KitchenPage() {
 
                 <div className="kitchen-field">
                   <label htmlFor="kitchen-status">Status</label>
-                  <select
+                  <CustomSelect aria-label="Status dapur"
                     id="kitchen-status"
                     value={String(form.is_active)}
                     onChange={(event) =>
@@ -534,7 +535,7 @@ export function KitchenPage() {
                   >
                     <option value="true">Aktif</option>
                     <option value="false">Nonaktif</option>
-                  </select>
+                  </CustomSelect>
                 </div>
 
                 <div className="kitchen-modal-actions">
