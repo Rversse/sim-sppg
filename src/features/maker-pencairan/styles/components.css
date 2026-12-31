@@ -9,19 +9,6 @@
 
 
 
-:root .mp-app-header{
-  color: var(--color-text) !important;
-  background: var(--color-surface-raised) !important;
-  border-color: var(--color-border) !important;
-  box-shadow: 0 1px 3px var(--color-shadow) !important;
-
-  box-shadow: 0 8px 24px var(--color-shadow) !important;
-}
-
-
-
-
-
 :root .mp-card{
   color: var(--color-text);
   border-color: var(--color-border-strong) !important;
@@ -280,18 +267,6 @@
 
 
 
-
-/* Replace legacy feature-specific Sage/navy surfaces with semantic component tokens. */
-:root .mp-app-header, :root .mp-native-module .mp-app-header{
-  background: var(--color-surface) !important;
-  border-color: var(--color-border) !important;
-  color: var(--color-text) !important;
-}
-
-
-
-
-
 :root .mp-native-module .mp-form-stack .mp-history-previous-amount{
   color: var(--color-text-muted) !important;
 }
@@ -304,23 +279,6 @@
   border-color: var(--color-border-strong) !important;
   background: var(--color-surface-raised) !important;
   color: var(--color-text-muted) !important;
-}
-
-
-
-
-
-:root .mp-native-module .mp-form-stack .mp-history-additional-switch{
-  border-color: var(--color-border-strong) !important;
-  background: var(--color-surface-subtle) !important;
-}
-
-
-
-
-
-:root .mp-native-module .mp-form-stack .mp-history-additional-switch > span{
-  background: var(--color-text-muted) !important;
 }
 
 
@@ -348,16 +306,4 @@ button[data-button-kind='primary']::after{
   transform: skewX(-18deg);
   transition: left 600ms ease;
   pointer-events: none;
-}
-
-
-
-.mp-app-header button{
-  transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast), opacity var(--transition-fast);
-}
-
-
-
-.mp-app-header button:disabled{
-  cursor: not-allowed;
 }

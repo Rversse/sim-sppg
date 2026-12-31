@@ -12,10 +12,6 @@ import '@/features/maker-pencairan/styles/features/workspace.css'
 import '@/features/maker-pencairan/styles/interaction-contract.css'
 import '@/features/maker-pencairan/styles/typography.css'
 import '@/features/maker-pencairan/styles/enterprise-modules.css'
-import '@/features/maker-pencairan/styles/features/history.css'
-import '@/features/maker-pencairan/styles/features/admin.css'
-import '@/features/maker-pencairan/styles/features/date-range-picker.css'
-import '@/features/maker-pencairan/styles/skeleton.css'
 
 const AdminPanel = lazy(() => import('@/features/maker-pencairan/AdminPanel'))
 

@@ -431,10 +431,6 @@
   gap: 4px;
 }
 
-.kitchen-field.kitchen-full {
-  grid-column: 1 / -1;
-}
-
 .kitchen-field label {
   color: var(--theme-text-secondary);
   font-size: var(--ui-text-xs);
@@ -513,10 +509,6 @@
 
   .kitchen-form-grid {
     grid-template-columns: 1fr;
-  }
-
-  .kitchen-field.kitchen-full {
-    grid-column: auto;
   }
 
   .kitchen-modal-actions {

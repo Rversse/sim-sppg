@@ -479,25 +479,6 @@ aside.mp-card .text-lg{
 
 
 
-.mp-ops-kind{
-  border: 0 !important;
-  border-radius: 7px !important;
-  background: rgb(var(--color-accent-rgb) / 0.09) !important;
-  color: var(--color-accent) !important;
-  box-shadow: inset 2px 0 0 rgb(var(--color-accent-rgb) / 0.72) !important;
-  letter-spacing: .01em;
-}
-
-
-
-
-.mp-card .mp-ops-row .mp-ops-kind{
-  border-bottom: 0 !important;
-}
-
-
-
-
 @media (max-width: 639px) {
 
 
@@ -1094,15 +1075,6 @@ aside.mp-card .text-lg{
   justify-self: center;
   flex: 0 0 54px !important;
   white-space: nowrap;
-}
-
-
-
-
-.mp-ops-flex-row .mp-ops-type-select{
-  min-width: 82px;
-  max-width: 170px;
-  justify-self: start;
 }
 
 
@@ -1837,36 +1809,6 @@ aside.mp-card .text-lg{
   background: rgb(var(--color-page-rgb) / 0.38) !important;
   color: var(--color-text-muted) !important;
   white-space: nowrap;
-}
-
-
-
-
-.mp-history-additional-switch{
-  position: relative;
-  display: inline-flex;
-  width: 23px;
-  height: 14px;
-  flex: 0 0 23px;
-  align-items: center;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  padding: 2px;
-  background: var(--color-surface);
-  transition: background-color 150ms ease, border-color 150ms ease;
-}
-
-
-
-
-.mp-history-additional-switch > span{
-  display: block;
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--color-surface-raised);
-  transform: translateX(0);
-  transition: transform 150ms ease, background-color 150ms ease;
 }
 
 
@@ -2663,20 +2605,6 @@ aside.mp-card .text-lg{
   align-items: center;
   margin: 0 !important;
   line-height: 1.35 !important;
-}
-
-
-
-
-:root main .mp-output-count{
-  width: 20px !important;
-  height: 20px !important;
-  border: 1px solid var(--color-accent-border) !important;
-  border-radius: 50% !important;
-  background: rgb(var(--color-accent-rgb) / 0.14) !important;
-  color: var(--color-accent) !important;
-  -webkit-text-fill-color: var(--color-accent) !important;
-  box-shadow: none !important;
 }
 
 
@@ -4422,42 +4350,6 @@ main .mp-form-stack .mp-salary-flex-row:has(.mp-revision-nominal){
 
 :root .mp-native-module main .mp-form-stack .mp-salary-flex-row > .mp-payment-nominal > input.mp-nominal-input::placeholder{
   text-align: center !important;
-}
-
-/* Date and Dapur are the same control: one token, one surface, one interaction. */
-:root .mp-native-module main .mp-date-control.mp-control-surface{
-  min-height: 36px !important;
-  border: 1px solid var(--color-accent-border) !important;
-  border-radius: 8px !important;
-  background: var(--color-surface) !important;
-  background-color: var(--color-surface) !important;
-  color: var(--color-text) !important;
-  -webkit-text-fill-color: var(--color-text) !important;
-
-  box-shadow: none !important;
-  outline: none;
-}
-
-
-:root .mp-native-module main .mp-date-control .mp-date-label{
-  color: var(--color-accent) !important;
-  -webkit-text-fill-color: var(--color-accent) !important;
-}
-
-
-:root .mp-native-module main .mp-date-control .mp-date-value{
-  color: var(--color-text) !important;
-  -webkit-text-fill-color: var(--color-text) !important;
-}
-
-:root .mp-native-module main .mp-date-control > input[type='date']{
-  border: 0 !important;
-  background: transparent !important;
-  background-color: transparent !important;
-  color: transparent !important;
-  -webkit-text-fill-color: transparent !important;
-  box-shadow: none !important;
-
 }
 
 

@@ -56,17 +56,11 @@
   box-shadow: 0 2px 0 var(--color-focus-ring) !important;
 }
 
-/* Category tags and tag dropdowns stay muted in every pointer/keyboard state. */
 :root .mp-native-module main .mp-form-stack :is(
-  .mp-tag,
-  .mp-ops-kind,
+  .mp-tag, 
   select.mp-tag--custom
-),
-:root .mp-history-dialog :is(
-  .mp-history-event-tag,
-  .mp-history-event-badge,
-  .mp-history-event-type
-) {
+), :root .mp-history-dialog :is(
+  .mp-history-event-tag) {
   border: 1px solid var(--color-tag-border) !important;
   border-radius: var(--radius-control) !important;
   background: var(--color-tag-surface) !important;
@@ -97,13 +91,11 @@
   accent-color: var(--color-accent) !important;
 }
 
-/* Every actionable button gets a real border, including buttons without Tailwind's .border utility.
-   Row-delete and dialog-close X controls are intentional borderless exceptions. */
-:root button:not(.mp-command-brand-icon-only):not(.mp-row-remove):not(.mp-tag):not([aria-label='Tutup riwayat']) {
+:root button:not(.mp-row-remove):not(.mp-tag):not([aria-label='Tutup riwayat']) {
   border: 1px solid var(--color-border-strong) !important;
 }
 
-:root button:not(.mp-command-brand-icon-only):not(.mp-row-remove):not(.mp-tag):not([data-button-kind='primary']):not(.mp-import-primary):not(.mp-history-danger-button):not([aria-pressed='true']):not([data-selected='true']) {
+:root button:not(.mp-row-remove):not(.mp-tag):not([data-button-kind='primary']):not(.mp-import-primary):not(.mp-history-danger-button):not([aria-pressed='true']):not([data-selected='true']) {
   border-color: var(--color-border-strong) !important;
   background: var(--color-surface) !important;
   background-image: none !important;
@@ -138,9 +130,7 @@
   box-shadow: none !important;
 }
 
-/* One hover treatment for all enabled buttons, including calendar and modal actions.
-   Tags/dropdowns are not buttons and intentionally receive no hover treatment. */
-:root button:not(.mp-command-brand-icon-only):not(.mp-row-remove):not(.mp-tag):not(.mp-history-danger-button):hover:not(:disabled) {
+:root button:not(.mp-row-remove):not(.mp-tag):not(.mp-history-danger-button):hover:not(:disabled) {
   border-color: var(--color-button-hover-border) !important;
   background: var(--color-button-hover-bg) !important;
   background-image: none !important;
@@ -198,24 +188,6 @@
   background: var(--color-button-selected-bg) !important;
 }
 
-:root .mp-native-module main .mp-form-stack .mp-history-additional-switch {
-  border-color: var(--color-border-strong) !important;
-  background: var(--color-surface-subtle) !important;
-}
-
-:root .mp-native-module main .mp-form-stack .mp-history-additional-switch > span {
-  background: var(--color-text-muted) !important;
-}
-
-:root .mp-native-module main .mp-form-stack .mp-history-additional-toggle[aria-pressed='true'] .mp-history-additional-switch {
-  border-color: var(--color-accent-border) !important;
-  background: var(--color-accent-soft) !important;
-}
-
-:root .mp-native-module main .mp-form-stack .mp-history-additional-toggle[aria-pressed='true'] .mp-history-additional-switch > span {
-  background: var(--color-accent) !important;
-}
-
 /* Respect reduced-motion preferences across every application surface. */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -253,8 +225,6 @@
   cursor: not-allowed !important;
 }
 
-:root .mp-date-control:has(input[type='date']:not(:disabled)),
-:root .mp-history-date:has(input[type='date']:not(:disabled)),
 :root .mp-va-toggle:has(input[type='checkbox']:not(:disabled)) {
   cursor: pointer !important;
 }

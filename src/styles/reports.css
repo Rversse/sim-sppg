@@ -269,21 +269,6 @@
   text-transform: none;
 }
 
-.reports-table-operational th:first-child,
-.reports-table-operational td:first-child {
-  width: 45%;
-}
-
-.reports-table-operational th:nth-child(2),
-.reports-table-operational td:nth-child(2) {
-  width: 30%;
-}
-
-.reports-table-operational th:nth-child(3),
-.reports-table-operational td:nth-child(3) {
-  width: 25%;
-}
-
 .reports-table-overall-operational {
   table-layout: fixed;
 }
