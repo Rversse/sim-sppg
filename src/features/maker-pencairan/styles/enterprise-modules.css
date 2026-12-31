@@ -2097,7 +2097,9 @@ html body #root .mp-native-module .mp-ops-real-dialog .mp-ops-real-note-control:
 /* The only enhanced field focus ring belongs to editable fields on the
    Pencairan workspace (.mp-form-stack). OPS Real is a separate page. */
 
-/* Remaining native kitchen-size selects use the shared dark field treatment. */
+/* Maker workspace and Admin Panel native kitchen filters keep the shared
+   dark field treatment. OPS Real's modal now uses CustomSelect. */
+html body #root .mp-native-module main select.mp-kitchen-select,
 html body #root .mp-native-module main select.mp-global-filter-control,
 html body #root .mp-native-module main select.mp-gas-size,
 html body #root .mp-native-module main .mp-custom-field-wrap.mp-ops-bank > select.mp-custom-field-control {
@@ -2116,6 +2118,7 @@ html body #root .mp-native-module main .mp-custom-field-wrap.mp-ops-bank > selec
   -webkit-text-fill-color: #f1f3f5 !important;
   box-shadow: none !important;
 }
+html body #root .mp-native-module main select.mp-kitchen-select option,
 html body #root .mp-native-module main select.mp-global-filter-control option,
 html body #root .mp-native-module main select.mp-gas-size option,
 html body #root .mp-native-module main .mp-custom-field-wrap.mp-ops-bank > select.mp-custom-field-control option {

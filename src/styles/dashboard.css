@@ -2353,21 +2353,6 @@
   margin: 0;
 }
 
-/* Dashboard history cards keep a compact, predictable rhythm. */
-.dashboard-layout-grid .dashboard-history-row {
-  gap: 10px;
-  padding: 12px 10px 10px;
-}
-
-@media (max-width: 560px) {
-  .dashboard-layout-grid .dashboard-history {
-    grid-template-columns: 1fr;
-  }
-}
-
-
-
-
 /* Compact summary heading and show the active Dashboard date filter. */
 .dashboard-summary-panel {
   padding-block: 14px;
