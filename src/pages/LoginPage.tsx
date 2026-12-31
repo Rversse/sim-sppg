@@ -32,7 +32,6 @@ export function LoginPage() {
   // Prefetch kitchens on page mount so the list is ready when Akuntan is selected.
   useEffect(() => {
     let active = true
-    setLoadingKitchens(true)
     void supabase.functions.invoke('maker-auth', { body: { action: 'list_kitchens' } })
       .then(({ data, error }) => {
         if (error || data?.error) throw new Error(data?.error ?? error?.message ?? 'Daftar dapur gagal dimuat.')
