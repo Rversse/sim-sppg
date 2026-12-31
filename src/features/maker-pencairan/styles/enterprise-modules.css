@@ -953,7 +953,7 @@ body::before, body::after {
   outline-offset: 2px !important;
 }
 :root button:not(:disabled) { transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease !important; }
-:root .mp-app-shell :is(input, select, textarea) { color-scheme: dark; }
+:root .mp-native-module :is(input, select, textarea) { color-scheme: dark; }
 @media (max-width: 900px) {
   :root .mp-command-sidebar { width: 180px; min-width: 180px; }
 }
@@ -1057,7 +1057,7 @@ body::before, body::after {
 
 
 /* Unified date controls across every authenticated module. */
-:root .mp-app-shell .mp-date-range-trigger {
+:root .mp-native-module .mp-date-range-trigger {
   box-sizing: border-box;
   width: 100%;
   height: 40px !important;
@@ -1071,28 +1071,28 @@ body::before, body::after {
   font-size: 11px !important;
   line-height: 1 !important;
 }
-:root .mp-app-shell .mp-date-range {
+:root .mp-native-module .mp-date-range {
   box-sizing: border-box;
   min-width: 0;
 }
-:root .mp-app-shell .mp-date-range.mp-date-width-170 {
+:root .mp-native-module .mp-date-range.mp-date-width-170 {
   width: 170px !important;
   min-width: 170px !important;
   max-width: 170px !important;
   flex: 0 0 170px;
 }
-:root .mp-app-shell .mp-date-range.mp-date-width-200 {
+:root .mp-native-module .mp-date-range.mp-date-width-200 {
   width: 200px !important;
   min-width: 200px !important;
   max-width: 200px !important;
   flex: 0 0 200px;
 }
-:root .mp-app-shell .mp-date-range-trigger > svg {
+:root .mp-native-module .mp-date-range-trigger > svg {
   left: 10px !important;
   width: 15px !important;
   height: 15px !important;
 }
-:root .mp-app-shell .mp-date-range-trigger > span:first-of-type {
+:root .mp-native-module .mp-date-range-trigger > span:first-of-type {
   min-width: 0;
   padding: 0 20px 0 24px !important;
   font-size: 11px !important;
@@ -1100,17 +1100,17 @@ body::before, body::after {
   letter-spacing: 0 !important;
   text-align: center !important;
 }
-:root .mp-app-shell .mp-date-range-trigger > span:last-of-type {
+:root .mp-native-module .mp-date-range-trigger > span:last-of-type {
   right: 10px !important;
   font-size: 10px !important;
 }
-:root .mp-app-shell .mp-date-field:focus-within,
-:root .mp-app-shell .mp-date-range-trigger:focus-visible {
+:root .mp-native-module .mp-date-field:focus-within,
+:root .mp-native-module .mp-date-range-trigger:focus-visible {
   border-color: #30bced !important;
   outline: 2px solid rgb(48 188 237 / 18%) !important;
   outline-offset: 1px !important;
 }
-:root .mp-app-shell .mp-date-field-input {
+:root .mp-native-module .mp-date-field-input {
   min-height: 0 !important;
   height: 100% !important;
   border: 0 !important;
@@ -1119,7 +1119,7 @@ body::before, body::after {
   background: transparent !important;
   cursor: pointer !important;
 }
-:root .mp-app-shell input[type="date"]:not(.mp-date-field-input) {
+:root .mp-native-module input[type="date"]:not(.mp-date-field-input) {
   min-height: 40px !important;
   border: 1px solid #3a414b !important;
   border-radius: 7px !important;
@@ -1128,8 +1128,8 @@ body::before, body::after {
   color-scheme: dark;
   box-shadow: none !important;
 }
-:root .mp-app-shell .mp-date-range-trigger:hover,
-:root .mp-app-shell .mp-date-field:hover {
+:root .mp-native-module .mp-date-range-trigger:hover,
+:root .mp-native-module .mp-date-field:hover {
   border-color: #526170 !important;
 }
 
@@ -1255,28 +1255,28 @@ body::before, body::after {
 
 /* Explicit selected and keyboard-focus states for primary navigation and history tabs.
    Keep selected state visible after pointer clicks; focus ring remains keyboard-driven. */
-:root .mp-app-shell .mp-command-sidebar .mp-command-nav > button[data-active="true"],
-:root .mp-app-shell .mp-command-sidebar .mp-command-nav > button[aria-current="page"] {
+:root .mp-native-module .mp-command-sidebar .mp-command-nav > button[data-active="true"],
+:root .mp-native-module .mp-command-sidebar .mp-command-nav > button[aria-current="page"] {
   border: 1px solid rgb(48 188 237 / 88%) !important;
   background: linear-gradient(105deg, rgb(48 188 237 / 17%), rgb(48 188 237 / 6%)) !important;
   color: #e8f9ff !important;
   box-shadow: inset 3px 0 0 #30bced, 0 0 0 1px rgb(48 188 237 / 18%), 0 0 15px rgb(48 188 237 / 13%) !important;
 }
-:root .mp-app-shell .mp-command-sidebar .mp-command-nav > button[data-active="true"]::after,
-:root .mp-app-shell .mp-command-sidebar .mp-command-nav > button[aria-current="page"]::after,
-:root .mp-app-shell .mp-history-section-tabs > .mp-history-section-tab[aria-selected="true"]::after {
+:root .mp-native-module .mp-command-sidebar .mp-command-nav > button[data-active="true"]::after,
+:root .mp-native-module .mp-command-sidebar .mp-command-nav > button[aria-current="page"]::after,
+:root .mp-native-module .mp-history-section-tabs > .mp-history-section-tab[aria-selected="true"]::after {
   opacity: 1;
   animation: mp-button-border-rotation 2.2s linear infinite;
 }
-:root .mp-app-shell .mp-history-section-tabs > .mp-history-section-tab[aria-selected="true"],
-:root .mp-app-shell .mp-history-section-tabs > .mp-history-section-tab[data-active="true"] {
+:root .mp-native-module .mp-history-section-tabs > .mp-history-section-tab[aria-selected="true"],
+:root .mp-native-module .mp-history-section-tabs > .mp-history-section-tab[data-active="true"] {
   border: 1px solid rgb(48 188 237 / 88%) !important;
   background: linear-gradient(105deg, rgb(48 188 237 / 17%), rgb(48 188 237 / 6%)) !important;
   color: #e8f9ff !important;
   box-shadow: inset 0 -2px 0 #30bced, 0 0 0 1px rgb(48 188 237 / 18%), 0 0 13px rgb(48 188 237 / 12%) !important;
 }
-:root .mp-app-shell .mp-command-sidebar .mp-command-nav > button:focus-visible,
-:root .mp-app-shell .mp-history-section-tabs > .mp-history-section-tab:focus-visible {
+:root .mp-native-module .mp-command-sidebar .mp-command-nav > button:focus-visible,
+:root .mp-native-module .mp-history-section-tabs > .mp-history-section-tab:focus-visible {
   outline: 2px solid #30bced !important;
   outline-offset: 3px !important;
   box-shadow: 0 0 0 4px rgb(48 188 237 / 18%), 0 0 16px rgb(48 188 237 / 24%) !important;
@@ -1639,11 +1639,11 @@ body::before, body::after {
 
 
 /* Global exclusion: the icon-only brand is not an interactive bordered button. */
-:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only,
-:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only:hover,
-:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only:active,
-:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only:focus,
-:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only:focus-visible {
+:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only,
+:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only:hover,
+:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only:active,
+:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only:focus,
+:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only:focus-visible {
   appearance: none !important;
   -webkit-appearance: none !important;
   border: 0 !important;
@@ -1655,12 +1655,12 @@ body::before, body::after {
   filter: none !important;
   transform: none !important;
 }
-:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only::before,
-:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only::after,
-:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only:hover::before,
-:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only:hover::after,
-:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only:focus-visible::before,
-:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only:focus-visible::after {
+:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only::before,
+:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only::after,
+:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only:hover::before,
+:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only:hover::after,
+:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only:focus-visible::before,
+:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only:focus-visible::after {
   content: none !important;
   display: none !important;
   border: 0 !important;
@@ -1668,7 +1668,7 @@ body::before, body::after {
   background: none !important;
   box-shadow: none !important;
 }
-:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only > .mp-command-brand-mark {
+:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only > .mp-command-brand-mark {
   border: 0 !important;
   outline: 0 !important;
   border-radius: 0 !important;
@@ -1681,32 +1681,32 @@ body::before, body::after {
    Presentation only: no transaction data, state, handlers, or output behavior changes. */
 
 /* Flat cards: retain clear boundaries without decorative glow layers. */
-:root .mp-app-shell .mp-card,
-:root .mp-app-shell .mp-maker-workspace .mp-card {
+:root .mp-native-module .mp-card,
+:root .mp-native-module .mp-maker-workspace .mp-card {
   border-color: var(--color-border) !important;
   background: var(--color-surface) !important;
   background-image: none !important;
   box-shadow: none !important;
 }
 
-:root .mp-app-shell .mp-card::before,
-:root .mp-app-shell .mp-card::after {
+:root .mp-native-module .mp-card::before,
+:root .mp-native-module .mp-card::after {
   display: none !important;
 }
 
 /* Ledger rows: keep dividers for RAB and Insentif/Gaji, not OPS Harian. */
-:root .mp-app-shell .mp-maker-workspace :is(.mp-rab-row, .mp-ops-row, .mp-payment-row) {
+:root .mp-native-module .mp-maker-workspace :is(.mp-rab-row, .mp-ops-row, .mp-payment-row) {
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
 }
 
-:root .mp-app-shell .mp-maker-workspace :is(.mp-rab-row, .mp-payment-row) {
+:root .mp-native-module .mp-maker-workspace :is(.mp-rab-row, .mp-payment-row) {
   border-bottom: 1px solid var(--color-divider) !important;
 }
 
-:root .mp-app-shell .mp-maker-workspace :is(.mp-rab-row, .mp-payment-row):last-child {
+:root .mp-native-module .mp-maker-workspace :is(.mp-rab-row, .mp-payment-row):last-child {
   border-bottom-color: transparent !important;
 }
 
@@ -1741,8 +1741,8 @@ body::before, body::after {
 
 /* Final consolidated pass — eight requested UI corrections. */
 /* 4. Insentif/Gaji rows have no divider lines. */
-:root .mp-app-shell .mp-form-stack .mp-payment-row,
-:root .mp-app-shell .mp-form-stack .mp-payment-row:hover {
+:root .mp-native-module .mp-form-stack .mp-payment-row,
+:root .mp-native-module .mp-form-stack .mp-payment-row:hover {
   border: 0 !important;
   border-top: 0 !important;
   border-bottom: 0 !important;
@@ -1750,8 +1750,8 @@ body::before, body::after {
 }
 
 /* 5. Flat RAB, OPS Harian, and Insentif/Gaji cards — no glow, rim, or gradient. */
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack > .mp-card,
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack > .mp-card.mp-card--rgb-rim {
+:root .mp-native-module .mp-maker-workspace .mp-form-stack > .mp-card,
+:root .mp-native-module .mp-maker-workspace .mp-form-stack > .mp-card.mp-card--rgb-rim {
   border: 1px solid var(--color-border) !important;
   background: var(--color-surface) !important;
   background-color: var(--color-surface) !important;
@@ -1759,10 +1759,10 @@ body::before, body::after {
   box-shadow: none !important;
   filter: none !important;
 }
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack > .mp-card::before,
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack > .mp-card::after,
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack > .mp-card.mp-card--rgb-rim::before,
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack > .mp-card.mp-card--rgb-rim::after {
+:root .mp-native-module .mp-maker-workspace .mp-form-stack > .mp-card::before,
+:root .mp-native-module .mp-maker-workspace .mp-form-stack > .mp-card::after,
+:root .mp-native-module .mp-maker-workspace .mp-form-stack > .mp-card.mp-card--rgb-rim::before,
+:root .mp-native-module .mp-maker-workspace .mp-form-stack > .mp-card.mp-card--rgb-rim::after {
   content: none !important;
   display: none !important;
   opacity: 0 !important;
@@ -1770,8 +1770,8 @@ body::before, body::after {
 }
 
 /* 6. Admin kitchen selectors do not inherit the blue focus treatment. */
-:root .mp-app-shell .mp-admin-panel .mp-global-filter-control:focus,
-:root .mp-app-shell .mp-admin-panel .mp-global-filter-control:focus-visible {
+:root .mp-native-module .mp-admin-panel .mp-global-filter-control:focus,
+:root .mp-native-module .mp-admin-panel .mp-global-filter-control:focus-visible {
   border-color: var(--color-border-strong) !important;
   outline: none !important;
   outline-offset: 0 !important;
@@ -1779,24 +1779,24 @@ body::before, body::after {
 }
 
 /* 7. Hover is a physical press-in only. Animated accent border is reserved for keyboard focus. */
-:root .mp-app-shell .mp-command-sidebar button:not(.mp-command-brand-icon-only):hover:not(:disabled),
-:root .mp-app-shell .mp-command-topbar button:hover:not(:disabled),
-:root .mp-app-shell .mp-maker-workspace button:hover:not(:disabled),
-:root .mp-app-shell .mp-enterprise-history button:hover:not(:disabled),
-:root .mp-app-shell .mp-admin-panel button:hover:not(:disabled),
-:root .mp-app-shell .mp-auth-screen button:hover:not(:disabled) {
+:root .mp-native-module .mp-command-sidebar button:not(.mp-command-brand-icon-only):hover:not(:disabled),
+:root .mp-native-module .mp-command-topbar button:hover:not(:disabled),
+:root .mp-native-module .mp-maker-workspace button:hover:not(:disabled),
+:root .mp-native-module .mp-enterprise-history button:hover:not(:disabled),
+:root .mp-native-module .mp-admin-panel button:hover:not(:disabled),
+:root .mp-native-module .mp-auth-screen button:hover:not(:disabled) {
   transform: translateY(1px) scale(.99) !important;
   border-color: inherit !important;
   background-color: inherit !important;
   box-shadow: none !important;
   filter: none !important;
 }
-:root .mp-app-shell .mp-command-sidebar button:not(.mp-command-brand-icon-only):active:not(:disabled),
-:root .mp-app-shell .mp-command-topbar button:active:not(:disabled),
-:root .mp-app-shell .mp-maker-workspace button:active:not(:disabled),
-:root .mp-app-shell .mp-enterprise-history button:active:not(:disabled),
-:root .mp-app-shell .mp-admin-panel button:active:not(:disabled),
-:root .mp-app-shell .mp-auth-screen button:active:not(:disabled) {
+:root .mp-native-module .mp-command-sidebar button:not(.mp-command-brand-icon-only):active:not(:disabled),
+:root .mp-native-module .mp-command-topbar button:active:not(:disabled),
+:root .mp-native-module .mp-maker-workspace button:active:not(:disabled),
+:root .mp-native-module .mp-enterprise-history button:active:not(:disabled),
+:root .mp-native-module .mp-admin-panel button:active:not(:disabled),
+:root .mp-native-module .mp-auth-screen button:active:not(:disabled) {
   transform: translateY(1px) scale(.975) !important;
 }
 
@@ -1839,7 +1839,7 @@ body::before, body::after {
   box-shadow: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  :root .mp-app-shell .mp-form-stack :is(.mp-rab-row, .mp-ops-row, .mp-payment-row),
+  :root .mp-native-module .mp-form-stack :is(.mp-rab-row, .mp-ops-row, .mp-payment-row),
   :root .mp-command-sidebar button,
   :root .mp-command-topbar button,
   :root .mp-maker-workspace button,
@@ -1856,8 +1856,8 @@ body::before, body::after {
    - Focus must not introduce blue borders, rings, fills, or text-weight changes.
    - All enabled buttons share the OPS Real Save hover color.
    - Keep keyboard button focus behavior otherwise unchanged. */
-:root .mp-app-shell :is(input, select, textarea):focus,
-:root .mp-app-shell :is(input, select, textarea):focus-visible {
+:root .mp-native-module :is(input, select, textarea):focus,
+:root .mp-native-module :is(input, select, textarea):focus-visible {
   border-color: var(--color-border-strong) !important;
   outline: none !important;
   outline-offset: 0 !important;
@@ -1868,43 +1868,43 @@ body::before, body::after {
   -webkit-text-fill-color: var(--color-text) !important;
   filter: none !important;
 }
-:root .mp-app-shell .mp-ops-real-form-row > div:focus-within,
-:root .mp-app-shell .mp-admin-panel .mp-global-filter-control:focus,
-:root .mp-app-shell .mp-admin-panel .mp-global-filter-control:focus-visible {
+:root .mp-native-module .mp-ops-real-form-row > div:focus-within,
+:root .mp-native-module .mp-admin-panel .mp-global-filter-control:focus,
+:root .mp-native-module .mp-admin-panel .mp-global-filter-control:focus-visible {
   border-color: var(--color-border-strong) !important;
   outline: none !important;
   outline-offset: 0 !important;
   box-shadow: none !important;
 }
-:root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus {
+:root .mp-native-module .mp-ops-real-dialog .mp-ops-real-note-control:focus {
   border-color: var(--color-border-strong) !important;
   outline: none !important;
   box-shadow: none !important;
 }
 
 /* Final correction: neutral focus must win over earlier component-level blue/teal rules. */
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack input:focus,
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack input:focus-visible,
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack select:focus,
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack select:focus-visible,
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack textarea:focus,
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack textarea:focus-visible,
-:root .mp-app-shell .mp-admin-panel input:focus,
-:root .mp-app-shell .mp-admin-panel input:focus-visible,
-:root .mp-app-shell .mp-admin-panel select:focus,
-:root .mp-app-shell .mp-admin-panel select:focus-visible,
-:root .mp-app-shell .mp-admin-panel textarea:focus,
-:root .mp-app-shell .mp-admin-panel textarea:focus-visible,
-:root .mp-app-shell .mp-ops-real-dialog input:focus,
-:root .mp-app-shell .mp-ops-real-dialog input:focus-visible,
-:root .mp-app-shell .mp-ops-real-dialog textarea:focus,
-:root .mp-app-shell .mp-ops-real-dialog textarea:focus-visible,
-:root .mp-app-shell .mp-enterprise-history input:focus,
-:root .mp-app-shell .mp-enterprise-history input:focus-visible,
-:root .mp-app-shell .mp-enterprise-history select:focus,
-:root .mp-app-shell .mp-enterprise-history select:focus-visible,
-:root .mp-app-shell .mp-enterprise-history textarea:focus,
-:root .mp-app-shell .mp-enterprise-history textarea:focus-visible {
+:root .mp-native-module .mp-maker-workspace .mp-form-stack input:focus,
+:root .mp-native-module .mp-maker-workspace .mp-form-stack input:focus-visible,
+:root .mp-native-module .mp-maker-workspace .mp-form-stack select:focus,
+:root .mp-native-module .mp-maker-workspace .mp-form-stack select:focus-visible,
+:root .mp-native-module .mp-maker-workspace .mp-form-stack textarea:focus,
+:root .mp-native-module .mp-maker-workspace .mp-form-stack textarea:focus-visible,
+:root .mp-native-module .mp-admin-panel input:focus,
+:root .mp-native-module .mp-admin-panel input:focus-visible,
+:root .mp-native-module .mp-admin-panel select:focus,
+:root .mp-native-module .mp-admin-panel select:focus-visible,
+:root .mp-native-module .mp-admin-panel textarea:focus,
+:root .mp-native-module .mp-admin-panel textarea:focus-visible,
+:root .mp-native-module .mp-ops-real-dialog input:focus,
+:root .mp-native-module .mp-ops-real-dialog input:focus-visible,
+:root .mp-native-module .mp-ops-real-dialog textarea:focus,
+:root .mp-native-module .mp-ops-real-dialog textarea:focus-visible,
+:root .mp-native-module .mp-enterprise-history input:focus,
+:root .mp-native-module .mp-enterprise-history input:focus-visible,
+:root .mp-native-module .mp-enterprise-history select:focus,
+:root .mp-native-module .mp-enterprise-history select:focus-visible,
+:root .mp-native-module .mp-enterprise-history textarea:focus,
+:root .mp-native-module .mp-enterprise-history textarea:focus-visible {
   border-color: var(--color-border-strong) !important;
   outline: none !important;
   outline-offset: 0 !important;
@@ -1916,15 +1916,15 @@ body::before, body::after {
   filter: none !important;
 }
 /* Removed superseded transparent row-focus reset; the final Pencairan row rule owns this state. */
-:root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-form-row > div:focus-within {
+:root .mp-native-module .mp-ops-real-dialog .mp-ops-real-form-row > div:focus-within {
   border-color: var(--color-border-strong) !important;
   outline: none !important;
   box-shadow: none !important;
 }
 /* OPS Real amount: the outer wrapper owns the border. Keep the caret neutral/white
    on focus; do not change the separate Catatan focus treatment. */
-:root .mp-app-shell .mp-ops-real-dialog input.mp-ops-real-amount-control:focus,
-:root .mp-app-shell .mp-ops-real-dialog input.mp-ops-real-amount-control:focus-visible {
+:root .mp-native-module .mp-ops-real-dialog input.mp-ops-real-amount-control:focus,
+:root .mp-native-module .mp-ops-real-dialog input.mp-ops-real-amount-control:focus-visible {
   border: 0 !important;
   outline: none !important;
   box-shadow: none !important;
@@ -1936,7 +1936,7 @@ body::before, body::after {
   font-weight: inherit !important;
   text-shadow: none !important;
 }
-:root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-form-row > div:has(> input.mp-ops-real-amount-control):focus-within {
+:root .mp-native-module .mp-ops-real-dialog .mp-ops-real-form-row > div:has(> input.mp-ops-real-amount-control):focus-within {
   border-color: #3a414b !important;
   outline: none !important;
   box-shadow: none !important;
@@ -1946,7 +1946,7 @@ body::before, body::after {
 /* Root-anchored final hover override: one blue rule for normal actions, red for destructive. */
 /* The root ID deliberately outranks feature-level !important hover selectors.
    All enabled action buttons are covered, including History Load/Salin/Back and nav actions. */
-html body #root .mp-app-shell button:not(.mp-command-brand-icon-only):not(.mp-history-danger-button):not(.mp-row-remove):not(:disabled):hover {
+html body #root .mp-native-module button:not(.mp-command-brand-icon-only):not(.mp-history-danger-button):not(.mp-row-remove):not(:disabled):hover {
   border-color: var(--color-button-hover-bg) !important;
   background: var(--color-button-hover-bg) !important;
   background-color: var(--color-button-hover-bg) !important;
@@ -1960,11 +1960,11 @@ html body #root .mp-app-shell button:not(.mp-command-brand-icon-only):not(.mp-hi
   opacity: 1 !important;
 }
 /* Be explicit for the History secondary action family, whose older rules define a separate hover. */
-html body #root .mp-app-shell .mp-enterprise-history .mp-history-secondary-button:not(:disabled):hover,
-html body #root .mp-app-shell .mp-history-dialog .mp-history-secondary-button:not(:disabled):hover,
-html body #root .mp-app-shell .mp-enterprise-history .mp-history-icon-button:not(:disabled):hover,
-html body #root .mp-app-shell .mp-enterprise-history .mp-history-timeline-copy:not(:disabled):hover,
-html body #root .mp-app-shell .mp-enterprise-history .mp-history-timeline-open:not(:disabled):hover {
+html body #root .mp-native-module .mp-enterprise-history .mp-history-secondary-button:not(:disabled):hover,
+html body #root .mp-native-module .mp-history-dialog .mp-history-secondary-button:not(:disabled):hover,
+html body #root .mp-native-module .mp-enterprise-history .mp-history-icon-button:not(:disabled):hover,
+html body #root .mp-native-module .mp-enterprise-history .mp-history-timeline-copy:not(:disabled):hover,
+html body #root .mp-native-module .mp-enterprise-history .mp-history-timeline-open:not(:disabled):hover {
   border-color: var(--color-button-hover-bg) !important;
   background: var(--color-button-hover-bg) !important;
   background-color: var(--color-button-hover-bg) !important;
@@ -1978,9 +1978,9 @@ html body #root .mp-app-shell .mp-enterprise-history .mp-history-timeline-open:n
   opacity: 1 !important;
 }
 /* Destructive actions are intentionally the only red hover family. */
-html body #root .mp-app-shell button:is(.mp-history-danger-button, .mp-row-remove):not(:disabled):hover,
-html body #root .mp-app-shell .mp-enterprise-history button:is(.mp-history-danger-button, .mp-row-remove):not(:disabled):hover,
-html body #root .mp-app-shell .mp-ops-real-dialog button.mp-history-danger-button:not(:disabled):hover {
+html body #root .mp-native-module button:is(.mp-history-danger-button, .mp-row-remove):not(:disabled):hover,
+html body #root .mp-native-module .mp-enterprise-history button:is(.mp-history-danger-button, .mp-row-remove):not(:disabled):hover,
+html body #root .mp-native-module .mp-ops-real-dialog button.mp-history-danger-button:not(:disabled):hover {
   border-color: var(--color-danger) !important;
   background: var(--color-danger) !important;
   background-color: var(--color-danger) !important;
@@ -1994,7 +1994,7 @@ html body #root .mp-app-shell .mp-ops-real-dialog button.mp-history-danger-butto
   opacity: 1 !important;
 }
 /* No rotating border or decorative overlay while the pointer is over a button. */
-html body #root .mp-app-shell button:hover:not(:disabled)::after {
+html body #root .mp-native-module button:hover:not(:disabled)::after {
   opacity: 0 !important;
   animation: none !important;
 }
@@ -2007,7 +2007,7 @@ html body #root .mp-app-shell button:hover:not(:disabled)::after {
    account fields, bank, and mapped Catatan fields even when they carry legacy
    .mp-static-field or .mp-salary-field classes. Category tags and VA checkboxes
    intentionally keep their own appearance. */
-html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack .mp-ops-row :is(
+html body #root .mp-native-module main .mp-maker-workspace .mp-form-stack .mp-ops-row :is(
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="date"]):not([type="file"]):not([type="hidden"]),
   select:not(.mp-tag--custom),
   textarea
@@ -2025,13 +2025,13 @@ html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack .mp-ops-ro
   caret-color: var(--color-text) !important;
   transition: border-color 140ms ease, color 140ms ease !important;
 }
-html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack .mp-ops-row :is(
+html body #root .mp-native-module main .mp-maker-workspace .mp-form-stack .mp-ops-row :is(
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="date"]):not([type="file"]):not([type="hidden"]),
   textarea
 ):not(:disabled):not([readonly]) {
   background-image: none !important;
 }
-html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack .mp-ops-row :is(
+html body #root .mp-native-module main .mp-maker-workspace .mp-form-stack .mp-ops-row :is(
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="date"]):not([type="file"]):not([type="hidden"]),
   select:not(.mp-tag--custom),
   textarea
@@ -2068,7 +2068,7 @@ html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack .mp-ops-ro
 
 /* 2. Focus uses the same two-pixel outline language as buttons.
    No focus fill, no row-wide fill, and no layout shift. */
-html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack :is(
+html body #root .mp-native-module main .mp-maker-workspace .mp-form-stack :is(
   input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden']):not([type='date']),
   select:not(.mp-tag--custom),
   textarea
@@ -2088,8 +2088,8 @@ html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack :is(
 
 /* Keep the requested OPS Real note placeholder behavior without styling its
    focus border or adding a focus ring. */
-html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus::placeholder,
-html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus-visible::placeholder {
+html body #root .mp-native-module .mp-ops-real-dialog .mp-ops-real-note-control:focus::placeholder,
+html body #root .mp-native-module .mp-ops-real-dialog .mp-ops-real-note-control:focus-visible::placeholder {
   opacity: 0 !important;
   -webkit-text-fill-color: transparent !important;
 }
@@ -2097,12 +2097,10 @@ html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focu
 /* The only enhanced field focus ring belongs to editable fields on the
    Pencairan workspace (.mp-form-stack). OPS Real is a separate page. */
 
-/* Kitchen selectors use the same base treatment as the Dapur filter in
-   Admin Panel > Daftar Akun. Native browser dropdown; no hover styling. */
-html body #root .mp-app-shell main select.mp-kitchen-select,
-html body #root .mp-app-shell main select.mp-global-filter-control,
-html body #root .mp-app-shell main select.mp-gas-size,
-html body #root .mp-app-shell main .mp-custom-field-wrap.mp-ops-bank > select.mp-custom-field-control {
+/* Remaining native kitchen-size selects use the shared dark field treatment. */
+html body #root .mp-native-module main select.mp-global-filter-control,
+html body #root .mp-native-module main select.mp-gas-size,
+html body #root .mp-native-module main .mp-custom-field-wrap.mp-ops-bank > select.mp-custom-field-control {
   box-sizing: border-box !important;
   min-height: 40px !important;
   height: 40px !important;
@@ -2118,25 +2116,24 @@ html body #root .mp-app-shell main .mp-custom-field-wrap.mp-ops-bank > select.mp
   -webkit-text-fill-color: #f1f3f5 !important;
   box-shadow: none !important;
 }
-html body #root .mp-app-shell main select.mp-kitchen-select option,
-html body #root .mp-app-shell main select.mp-global-filter-control option,
-html body #root .mp-app-shell main select.mp-gas-size option,
-html body #root .mp-app-shell main .mp-custom-field-wrap.mp-ops-bank > select.mp-custom-field-control option {
+html body #root .mp-native-module main select.mp-global-filter-control option,
+html body #root .mp-native-module main select.mp-gas-size option,
+html body #root .mp-native-module main .mp-custom-field-wrap.mp-ops-bank > select.mp-custom-field-control option {
   background: #1a1e24;
   color: #f1f3f5;
 }
 
 /* OPS Real amount: eliminate the transient default border on focus.
    Disable the wrapper transition so the blue focus state appears immediately. */
-html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-form-row > div:has(> input.mp-ops-real-amount-control):focus-within {
+html body #root .mp-native-module .mp-ops-real-dialog .mp-ops-real-form-row > div:has(> input.mp-ops-real-amount-control):focus-within {
   border-color: var(--color-accent) !important;
   outline: 2px solid var(--color-focus-ring) !important;
   outline-offset: 2px !important;
   box-shadow: none !important;
   transition: none !important;
 }
-html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus,
-html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus-visible {
+html body #root .mp-native-module .mp-ops-real-dialog .mp-ops-real-note-control:focus,
+html body #root .mp-native-module .mp-ops-real-dialog .mp-ops-real-note-control:focus-visible {
   border-color: var(--color-accent) !important;
   outline: 2px solid var(--color-focus-ring) !important;
   outline-offset: 2px !important;
@@ -2147,12 +2144,12 @@ html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focu
 }
 
 /* Admin Panel > Daftar Akun: fixed compact width; override the earlier percentage rule. */
-html body #root .mp-app-shell .mp-admin-panel label:has(> select[aria-label="Dapur untuk melihat akun"]) > select[aria-label="Dapur untuk melihat akun"] {
+html body #root .mp-native-module .mp-admin-panel label:has(> select[aria-label="Dapur untuk melihat akun"]) > select[aria-label="Dapur untuk melihat akun"] {
   width: 120px !important;
 }
 
 /* Operational row close: neutral white by default; red glyph only on hover. */
-html body #root .mp-app-shell main .mp-form-stack button.mp-row-remove {
+html body #root .mp-native-module main .mp-form-stack button.mp-row-remove {
   border: 0 !important;
   background: transparent !important;
   background-color: transparent !important;
@@ -2161,7 +2158,7 @@ html body #root .mp-app-shell main .mp-form-stack button.mp-row-remove {
   box-shadow: none !important;
 }
 
-html body #root .mp-app-shell main .mp-form-stack button.mp-row-remove:not(:disabled):hover {
+html body #root .mp-native-module main .mp-form-stack button.mp-row-remove:not(:disabled):hover {
   border: 0 !important;
   background: transparent !important;
   background-color: transparent !important;
@@ -2171,7 +2168,7 @@ html body #root .mp-app-shell main .mp-form-stack button.mp-row-remove:not(:disa
 }
 
 /* History detail: neutral delete control, red text only on hover. */
-html body #root .mp-app-shell .mp-enterprise-history button.mp-history-danger-button {
+html body #root .mp-native-module .mp-enterprise-history button.mp-history-danger-button {
   border: 1px solid var(--color-border-strong) !important;
   background: var(--color-surface) !important;
   background-color: var(--color-surface) !important;
@@ -2181,7 +2178,7 @@ html body #root .mp-app-shell .mp-enterprise-history button.mp-history-danger-bu
   text-shadow: none !important;
 }
 
-html body #root .mp-app-shell .mp-enterprise-history button.mp-history-danger-button:not(:disabled):hover {
+html body #root .mp-native-module .mp-enterprise-history button.mp-history-danger-button:not(:disabled):hover {
   border-color: var(--color-border-strong) !important;
   background: var(--color-surface) !important;
   background-color: var(--color-surface) !important;
@@ -2192,7 +2189,7 @@ html body #root .mp-app-shell .mp-enterprise-history button.mp-history-danger-bu
 }
 
 /* Non-interactive edit/lock status uses the same neutral button surface. */
-html body #root .mp-app-shell .mp-enterprise-history .mp-history-status {
+html body #root .mp-native-module .mp-enterprise-history .mp-history-status {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -2390,7 +2387,7 @@ html,
   box-shadow: none !important;
 }
 
-:root .mp-app-shell button[data-button-kind="primary"],
+:root .mp-native-module button[data-button-kind="primary"],
 :root .mp-import-primary,
 :root .mp-auth-submit {
   border-color: var(--color-accent) !important;
@@ -2400,7 +2397,7 @@ html,
   box-shadow: none !important;
 }
 
-:root .mp-app-shell button:not(:disabled):not([data-button-kind="primary"]):not([data-option-button="true"]):not(.mp-row-remove):not(.mp-history-danger-button):hover,
+:root .mp-native-module button:not(:disabled):not([data-button-kind="primary"]):not([data-option-button="true"]):not(.mp-row-remove):not(.mp-history-danger-button):hover,
 :root .mp-command-logout:not(:disabled):hover {
   border-color: var(--color-accent) !important;
   background: var(--color-button-hover-bg) !important;
@@ -2408,7 +2405,7 @@ html,
   -webkit-text-fill-color: #ffffff !important;
 }
 
-:root .mp-app-shell button[data-button-kind="primary"]:not(:disabled):hover,
+:root .mp-native-module button[data-button-kind="primary"]:not(:disabled):hover,
 :root .mp-import-primary:not(:disabled):hover,
 :root .mp-auth-submit:not(:disabled):hover {
   border-color: var(--color-accent-hover) !important;
@@ -2416,23 +2413,23 @@ html,
   color: #ffffff !important;
 }
 
-:root .mp-app-shell button[data-option-button="true"] {
+:root .mp-native-module button[data-option-button="true"] {
   border-color: var(--color-border-strong) !important;
   background: var(--color-surface-raised) !important;
   color: var(--color-text-muted) !important;
 }
 
-:root .mp-app-shell button[data-option-button="true"][aria-pressed="true"],
-:root .mp-app-shell button[data-option-button="true"][data-selected="true"] {
+:root .mp-native-module button[data-option-button="true"][aria-pressed="true"],
+:root .mp-native-module button[data-option-button="true"][data-selected="true"] {
   border-color: var(--color-accent-border) !important;
   background: var(--color-accent-soft) !important;
   color: var(--color-accent-light) !important;
 }
 
-:root .mp-app-shell .mp-row-remove:not(:disabled):hover,
-:root .mp-app-shell .mp-history-danger-button:not(:disabled):hover,
-:root .mp-app-shell button[class*="danger"]:not(:disabled):hover,
-:root .mp-app-shell button[aria-label*="Hapus"]:not(:disabled):hover {
+:root .mp-native-module .mp-row-remove:not(:disabled):hover,
+:root .mp-native-module .mp-history-danger-button:not(:disabled):hover,
+:root .mp-native-module button[class*="danger"]:not(:disabled):hover,
+:root .mp-native-module button[aria-label*="Hapus"]:not(:disabled):hover {
   border-color: var(--color-danger) !important;
   background: var(--color-danger) !important;
   color: #111827 !important;
@@ -2451,7 +2448,7 @@ html,
 
 @media (prefers-reduced-motion: reduce) {
   :root .mp-command-nav button,
-  :root .mp-app-shell button {
+  :root .mp-native-module button {
     transition: none !important;
   }
 }

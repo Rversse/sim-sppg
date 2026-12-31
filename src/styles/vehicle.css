@@ -49,22 +49,16 @@
 }
 
 .vehicle-toolbar-select {
-  display: grid;
+  display: flex;
   flex: 0 0 190px;
   width: 190px;
   min-width: 190px;
-  gap: 4px;
-}
-
-.vehicle-toolbar-select > label {
-  color: var(--theme-text-secondary);
-  font-size: 11px;
-  font-weight: var(--ui-weight-strong);
+  align-items: center;
 }
 
 .vehicle-toolbar-select .custom-select__trigger {
-  min-height: 42px;
-  height: 42px;
+  min-height: 56px;
+  height: 56px;
   background: var(--theme-surface-soft);
   font-size: 13px;
 }
@@ -527,7 +521,8 @@
   min-height: 40px;
   height: 40px;
   box-sizing: border-box;
-  padding: 16px 32px 8px 12px;
+  align-items: center;
+  padding: 0 32px 0 12px;
   border-radius: 10px;
   background: var(--theme-surface-raised);
   color: var(--theme-text-primary);
@@ -535,11 +530,10 @@
   font-weight: var(--ui-weight-strong);
 }
 
-.vehicle-date-field .single-date-picker__label {
-  top: 5px;
-  left: 11px;
-  max-width: calc(100% - 42px);
+.vehicle-date-field .single-date-picker__label--above {
+  color: var(--theme-text-secondary);
   font-size: var(--ui-text-xs);
+  font-weight: var(--ui-weight-strong);
 }
 
 .vehicle-date-field .single-date-picker__value {
@@ -551,12 +545,15 @@
   width: 15px;
   height: 15px;
   flex: 0 0 15px;
-  margin-bottom: 0;
+  align-self: center;
+  margin: 0;
 }
 
 .vehicle-date-field .single-date-picker__caret {
+  top: 50%;
   right: 11px;
-  bottom: 8px;
+  bottom: auto;
+  transform: translateY(-50%);
   width: 15px;
   height: 15px;
 }

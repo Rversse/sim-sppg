@@ -1,19 +1,19 @@
 /* Global form primitives. State styling is centralized in interaction-contract.css. */
-:root .mp-app-shell :is(input, select, textarea) {
+:root .mp-native-module :is(input, select, textarea) {
   color-scheme: dark;
 }
 
-:root .mp-app-shell .mp-form-stack :is(input, textarea)::placeholder,
-:root .mp-app-shell .mp-import-dialog textarea::placeholder {
+:root .mp-native-module .mp-form-stack :is(input, textarea)::placeholder,
+:root .mp-native-module .mp-import-dialog textarea::placeholder {
   color: var(--color-text-subtle);
   -webkit-text-fill-color: var(--color-text-subtle);
 }
 
-:root .mp-app-shell .mp-form-stack :is(input[type='checkbox'], input[type='radio']) {
+:root .mp-native-module .mp-form-stack :is(input[type='checkbox'], input[type='radio']) {
   accent-color: var(--color-accent);
 }
 
-:root .mp-app-shell select option {
+:root .mp-native-module select option {
   color: var(--color-text);
   background: var(--color-surface);
 }

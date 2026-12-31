@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import { DateField } from './DateRangePicker'
+import { CustomSelect } from '@/components/ui/custom-select'
 
 type BaseProps = {
   token: string
@@ -178,16 +179,15 @@ export function OpsRealModal({ token, kitchenId, kitchenName, kitchenOptions, on
           className="mp-date-width-170 !w-full min-w-0"
         />
         {kitchenOptions ? (
-          <select
+          <CustomSelect
             value={kitchenId}
             onChange={event => onKitchenChange?.(event.target.value)}
             disabled={busy || !onKitchenChange || readOnly}
             aria-label="Pilih dapur OPS Real"
-            className="mp-kitchen-select mp-control-surface h-10 w-full min-w-0 px-2.5 text-xs font-semibold text-white"
-          >
-            <option value="">Pilih dapur</option>
-            {kitchenOptions.map(kitchen => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
-          </select>
+            placeholder="Pilih dapur"
+            options={kitchenOptions.map(kitchen => ({ value: kitchen.id, label: kitchen.name }))}
+            className="mp-control-surface h-10 w-full min-w-0 px-2.5 text-xs font-semibold text-white"
+          />
         ) : (
           <div title={kitchenName} className="flex h-10 min-w-0 items-center rounded-lg border border-slate-700 bg-slate-950 px-3 text-xs font-semibold text-slate-200">
             <span className="truncate">{kitchenName}</span>

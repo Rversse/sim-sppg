@@ -166,6 +166,14 @@
   -webkit-text-fill-color: var(--color-text) !important;
 }
 
-
-
-
+/* The global button baseline adds padding; calendar day numbers must stay
+   optically centered in their equal-size day cells. */
+.mp-date-range-popover button[data-calendar-day="true"] {
+  display: grid;
+  place-items: center;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  line-height: 1;
+  text-align: center;
+}
