@@ -161,7 +161,7 @@ export default function KpmHistoryPanel({ token, kitchenId, kitchenName, kitchen
                 aria-label="Pilih dapur riwayat KPM"
                 options={kitchens.map(kitchen => ({ value: kitchen.id, label: kitchen.name }))}
                 size="sm"
-                className="w-full"
+                className="h-10 min-h-[40px] w-full"
               />
             </label>
           ) : <strong className="truncate text-sm font-semibold text-slate-100">{kitchenName}</strong>}
