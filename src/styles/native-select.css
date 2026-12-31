@@ -1,7 +1,6 @@
 /* =========================================================
    NATIVE SELECT POLISH
    Shared by transaction forms and master-data forms.
-   AnimatedSelect keeps its own menu styling.
    ========================================================= */
 
 select:not([multiple]):not([size]) {

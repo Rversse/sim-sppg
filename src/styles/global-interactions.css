@@ -76,7 +76,7 @@ a[href]:active {
   input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
   select,
   textarea,
-  .animated-select__trigger,
+  .custom-select__trigger,
   .single-date-picker__trigger,
   .date-range-trigger
 ):focus-visible {
@@ -176,7 +176,7 @@ select:-webkit-autofill {
   input,
   select,
   textarea,
-  .animated-select__trigger,
+  .custom-select__trigger,
   .single-date-picker__trigger,
   .date-range-trigger {
     transition: none !important;

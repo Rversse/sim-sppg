@@ -191,48 +191,6 @@
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* Floating-label presentation used by the legacy AnimatedSelect adapter. */
-.custom-select__trigger--labelled {
-  min-height: 56px;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
-  gap: 4px;
-  padding: 8px 36px 8px 12px;
-  text-align: left;
-}
-.custom-select__label {
-  display: block;
-  overflow: hidden;
-  color: var(--theme-text-muted);
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.custom-select__value--labelled {
-  display: block;
-  width: 100%;
-  overflow: hidden;
-  color: var(--theme-text-primary);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.2;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.custom-select__trigger--labelled .custom-select__icon {
-  position: absolute;
-  top: 50%;
-  right: 11px;
-  transform: translateY(-50%);
-}
-.custom-select__trigger--labelled[data-popup-open] .custom-select__icon {
-  transform: translateY(-50%) rotate(180deg);
-}
-
 /* Login's compact two-column select keeps its selected text optically centered. */
 :root .login-page .login-fields-grid .custom-select__trigger.login-pin-input {
   justify-content: center;
@@ -248,31 +206,4 @@
 }
 :root .login-page .login-fields-grid .custom-select__trigger.login-pin-input[data-popup-open] .custom-select__icon {
   transform: translateY(-50%) rotate(180deg);
-}
-
-/* Compatibility sizing for the existing vehicle toolbar and field layouts. */
-.vehicle-toolbar > .animated-select,
-.vehicle-field > .animated-select {
-  min-width: 0;
-}
-.vehicle-toolbar > .animated-select .custom-select__trigger,
-.vehicle-field > .animated-select .custom-select__trigger {
-  min-height: 56px;
-  height: 56px;
-  border-radius: 10px;
-  background: var(--theme-surface-soft);
-  font-size: 14px;
-}
-.vehicle-toolbar > .animated-select .custom-select__label,
-.vehicle-field > .animated-select .custom-select__label {
-  font-size: var(--ui-text-xs);
-}
-.vehicle-toolbar > .animated-select .custom-select__value,
-.vehicle-field > .animated-select .custom-select__value {
-  font-size: 14px;
-  font-weight: var(--ui-weight-strong);
-}
-.vehicle-toolbar > .animated-select .custom-select__icon,
-.vehicle-field > .animated-select .custom-select__icon {
-  right: 13px;
 }

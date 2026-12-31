@@ -48,65 +48,45 @@
   flex: 1;
 }
 
-/* Shared AnimatedSelect — match Dashboard filter geometry. */
-.vehicle-toolbar > .animated-select {
+.vehicle-toolbar-select {
+  display: grid;
   flex: 0 0 190px;
-  min-width: 190px;
   width: 190px;
+  min-width: 190px;
+  gap: 4px;
 }
 
-.vehicle-toolbar > .animated-select .animated-select__trigger,
-.vehicle-field > .animated-select .animated-select__trigger {
-  min-height: 56px;
-  height: 56px;
-  align-items: flex-end;
-  padding: 20px 40px 8px 12px;
-  border-radius: 10px;
+.vehicle-toolbar-select > label {
+  color: var(--theme-text-secondary);
+  font-size: 11px;
+  font-weight: var(--ui-weight-strong);
+}
+
+.vehicle-toolbar-select .custom-select__trigger {
+  min-height: 42px;
+  height: 42px;
   background: var(--theme-surface-soft);
-  color: var(--theme-text-primary);
-  font-size: 14px;
+  font-size: 13px;
+}
+
+.vehicle-field > .custom-select__trigger {
+  min-height: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  background: var(--theme-surface-raised);
+  font-size: 11px;
   font-weight: var(--ui-weight-strong);
 }
 
-.vehicle-toolbar > .animated-select .animated-select__label,
-.vehicle-field > .animated-select .animated-select__label {
-  top: 7px;
-  left: 13px;
-  max-width: calc(100% - 46px);
-  font-size: var(--ui-text-xs);
-}
-
-.vehicle-toolbar > .animated-select .animated-select__value,
-.vehicle-field > .animated-select .animated-select__value {
-  font-size: 14px;
-  font-weight: var(--ui-weight-strong);
-}
-
-.vehicle-toolbar > .animated-select .animated-select__chevron,
-.vehicle-field > .animated-select .animated-select__chevron {
-  right: 13px;
-  width: 17px;
-  height: 17px;
-}
-
-.vehicle-toolbar > .animated-select .animated-select__menu,
-.vehicle-field > .animated-select .animated-select__menu {
-  border-radius: 10px;
-}
-
-.vehicle-field > .animated-select {
-  width: 100%;
-  min-width: 0;
-}
-
-.vehicle-toolbar
-  > .animated-select:hover
-  .animated-select__trigger:not(:disabled),
-.vehicle-field
-  > .animated-select:hover
-  .animated-select__trigger:not(:disabled) {
+.vehicle-field > .custom-select__trigger:hover:not(:disabled) {
   border-color: var(--theme-border-strong);
   background: var(--theme-surface-raised);
+}
+
+.vehicle-field > .custom-select__trigger:focus-visible {
+  border-color: var(--theme-primary);
+  background: var(--theme-surface-raised);
+  box-shadow: var(--theme-focus-ring);
 }
 
 .vehicle-control-grow {
@@ -652,12 +632,9 @@
   }
 
   .vehicle-input,
-  .vehicle-toolbar > .animated-select {
+  .vehicle-toolbar-select {
     width: 100%;
     min-width: 0;
-  }
-
-  .vehicle-toolbar > .animated-select {
     flex-basis: auto;
   }
 
@@ -690,12 +667,6 @@
     transition: none;
   }
 
-  .vehicle-toolbar > .animated-select .animated-select__trigger,
-  .vehicle-field > .animated-select .animated-select__trigger,
-  .vehicle-toolbar > .animated-select .animated-select__chevron,
-  .vehicle-field > .animated-select .animated-select__chevron {
-    transition: none;
-  }
 }
 
 /* Topbar already owns "Data Kendaraan". Keep only page actions. */
@@ -706,15 +677,6 @@
 .vehicle-header {
   justify-content: flex-end;
   align-items: center;
-}
-
-/* Keep Vehicle dropdowns at the same desktop/mobile field height as Dashboard. */
-@media (max-width: 560px) {
-  .vehicle-toolbar > .animated-select .animated-select__trigger,
-  .vehicle-field > .animated-select .animated-select__trigger {
-    min-height: 52px;
-    height: 52px;
-  }
 }
 
 /* =========================================================
@@ -857,66 +819,5 @@
   .kitchen-toolbar-action {
     flex: 1 1 auto;
     justify-content: center;
-  }
-}
-/* =========================================================
-   VEHICLE MODAL SELECTS — STANDARD FORM SELECT
-   The toolbar filter remains 56px; modal fields use the
-   normal shared form/select geometry.
-   ========================================================= */
-
-.vehicle-field > .animated-select .animated-select__trigger {
-  min-height: 40px;
-  height: 40px;
-  align-items: flex-end;
-  gap: 8px;
-  padding: 16px 32px 8px 12px;
-  border: 1px solid var(--theme-border-strong);
-  border-radius: 10px;
-  background: var(--theme-surface-raised);
-  color: var(--theme-text-primary);
-  font-size: 11px;
-  font-weight: var(--ui-weight-strong);
-  box-shadow: none;
-}
-
-.vehicle-field > .animated-select .animated-select__label {
-  top: 5px;
-  left: 11px;
-  max-width: calc(100% - 42px);
-  font-size: var(--ui-text-xs);
-}
-
-.vehicle-field > .animated-select .animated-select__value {
-  font-size: 11px;
-  font-weight: var(--ui-weight-strong);
-}
-
-.vehicle-field > .animated-select .animated-select__chevron {
-  top: 50%;
-  right: 11px;
-  width: 15px;
-  height: 15px;
-  transform: translateY(-35%);
-}
-
-.vehicle-field
-  > .animated-select:hover
-  .animated-select__trigger:not(:disabled) {
-  border-color: var(--theme-border-strong);
-  background: var(--theme-surface-raised);
-}
-
-.vehicle-field > .animated-select.is-open .animated-select__trigger,
-.vehicle-field > .animated-select .animated-select__trigger:focus-visible {
-  border-color: var(--theme-primary);
-  background: var(--theme-surface-raised);
-  box-shadow: var(--theme-focus-ring);
-}
-
-@media (max-width: 560px) {
-  .vehicle-field > .animated-select .animated-select__trigger {
-    min-height: 40px;
-    height: 40px;
   }
 }
