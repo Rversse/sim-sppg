@@ -1769,15 +1769,6 @@ body::before, body::after {
   animation: none !important;
 }
 
-/* 6. Admin kitchen selectors do not inherit the blue focus treatment. */
-:root .mp-native-module .mp-admin-panel .mp-global-filter-control:focus,
-:root .mp-native-module .mp-admin-panel .mp-global-filter-control:focus-visible {
-  border-color: var(--color-border-strong) !important;
-  outline: none !important;
-  outline-offset: 0 !important;
-  box-shadow: none !important;
-}
-
 /* 7. Hover is a physical press-in only. Animated accent border is reserved for keyboard focus. */
 :root .mp-native-module .mp-command-sidebar button:not(.mp-command-brand-icon-only):hover:not(:disabled),
 :root .mp-native-module .mp-command-topbar button:hover:not(:disabled),
@@ -1868,9 +1859,7 @@ body::before, body::after {
   -webkit-text-fill-color: var(--color-text) !important;
   filter: none !important;
 }
-:root .mp-native-module .mp-ops-real-form-row > div:focus-within,
-:root .mp-native-module .mp-admin-panel .mp-global-filter-control:focus,
-:root .mp-native-module .mp-admin-panel .mp-global-filter-control:focus-visible {
+ :root .mp-native-module .mp-ops-real-form-row > div:focus-within {
   border-color: var(--color-border-strong) !important;
   outline: none !important;
   outline-offset: 0 !important;
@@ -2097,10 +2086,8 @@ html body #root .mp-native-module .mp-ops-real-dialog .mp-ops-real-note-control:
 /* The only enhanced field focus ring belongs to editable fields on the
    Pencairan workspace (.mp-form-stack). OPS Real is a separate page. */
 
-/* Maker workspace and Admin Panel native kitchen filters keep the shared
-   dark field treatment. OPS Real's modal now uses CustomSelect. */
-html body #root .mp-native-module main select.mp-kitchen-select,
-html body #root .mp-native-module main select.mp-global-filter-control,
+/* Remaining native GAS size and custom Ops Bank selectors share the dark
+   field treatment. Kitchen/history selectors now use CustomSelect. */
 html body #root .mp-native-module main select.mp-gas-size,
 html body #root .mp-native-module main .mp-custom-field-wrap.mp-ops-bank > select.mp-custom-field-control {
   box-sizing: border-box !important;
@@ -2118,8 +2105,6 @@ html body #root .mp-native-module main .mp-custom-field-wrap.mp-ops-bank > selec
   -webkit-text-fill-color: #f1f3f5 !important;
   box-shadow: none !important;
 }
-html body #root .mp-native-module main select.mp-kitchen-select option,
-html body #root .mp-native-module main select.mp-global-filter-control option,
 html body #root .mp-native-module main select.mp-gas-size option,
 html body #root .mp-native-module main .mp-custom-field-wrap.mp-ops-bank > select.mp-custom-field-control option {
   background: #1a1e24;
@@ -2354,8 +2339,6 @@ html,
 :root .mp-ops-real-dialog textarea,
 :root .mp-auth-password-input,
 :root .mp-auth-kitchen-select,
-:root select.mp-kitchen-select,
-:root select.mp-global-filter-control,
 :root select.mp-gas-size {
   border-color: var(--color-field-border) !important;
   background-color: var(--color-field) !important;
@@ -2381,8 +2364,6 @@ html,
 :root .mp-ops-real-dialog :is(input, select, textarea):focus-visible,
 :root .mp-auth-password-input:focus,
 :root .mp-auth-kitchen-select:focus,
-:root select.mp-kitchen-select:focus,
-:root select.mp-global-filter-control:focus,
 :root select.mp-gas-size:focus {
   border-color: var(--color-accent) !important;
   outline: 2px solid var(--color-focus-ring) !important;
