@@ -187,7 +187,7 @@ export function OpsRealModal({ token, kitchenId, kitchenName, kitchenOptions, on
             placeholder="Pilih dapur"
             options={kitchenOptions.map(kitchen => ({ value: kitchen.id, label: kitchen.name }))}
             size="sm"
-            className="mp-control-surface h-10 min-h-[40px] w-full min-w-0 px-2.5 text-xs font-semibold text-white"
+            className="mp-control-surface !h-10 !min-h-[40px] w-full min-w-0 px-2.5 text-xs font-semibold text-white"
           />
         ) : (
           <div title={kitchenName} className="flex h-10 min-w-0 items-center rounded-lg border border-slate-700 bg-slate-950 px-3 text-xs font-semibold text-slate-200">
