@@ -1,41 +1,4 @@
-/* =========================================================
-   SIM SPPG — VEHICLE MASTER DATA
-   Single-owner stylesheet.
-   Desktop + responsive + CRUD modal live here.
-   ========================================================= */
 
-/* =========================================================
-   HEADER / TOOLBAR
-   ========================================================= */
-
-.vehicle-header {
-  display: none;
-}
-
-.vehicle-header h1 {
-  margin: 0;
-  color: var(--theme-text-primary);
-  font-size: 28px;
-  font-weight: var(--ui-weight-strong);
-}
-
-.vehicle-header p {
-  margin: 4px 0 0;
-  color: var(--theme-text-secondary);
-  font-size: 11px;
-  line-height: 1.45;
-}
-
-.vehicle-header > .app-action-button {
-  transition:
-    transform var(--app-motion-fast) var(--app-ease),
-    box-shadow var(--app-motion-fast) ease,
-    background-color var(--app-motion-fast) ease;
-}
-
-.vehicle-header > .app-action-button:hover:not(:disabled) {
-  box-shadow: var(--theme-shadow-card);
-}
 
 .vehicle-toolbar {
   position: relative;
@@ -562,10 +525,6 @@
   z-index: 100;
 }
 
-.vehicle-field.vehicle-full {
-  grid-column: 1 / -1;
-}
-
 .vehicle-field label {
   color: var(--theme-text-secondary);
   font-size: 11px;
@@ -615,15 +574,6 @@
     padding: 14px;
   }
 
-  .vehicle-header {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .vehicle-header > .app-action-button {
-    width: 100%;
-  }
-
   .vehicle-toolbar {
     flex-direction: column;
   }
@@ -643,10 +593,6 @@
     grid-template-columns: 1fr;
   }
 
-  .vehicle-field.vehicle-full {
-    grid-column: auto;
-  }
-
   .vehicle-actions {
     flex-direction: column-reverse;
   }
@@ -657,23 +603,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vehicle-panel,
-  .vehicle-input,
-  .vehicle-reminder,
-  .vehicle-header > .app-action-button {
+  .vehicle-panel, .vehicle-input, .vehicle-reminder {
     transition: none;
   }
 
-}
-
-/* Topbar already owns "Data Kendaraan". Keep only page actions. */
-.vehicle-header > div:first-child {
-  display: none;
-}
-
-.vehicle-header {
-  justify-content: flex-end;
-  align-items: center;
 }
 
 /* =========================================================

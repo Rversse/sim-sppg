@@ -27,17 +27,6 @@
   font-weight: 700 !important;
   letter-spacing: .035em;
 }
-.mp-maker-controls .mp-date-control {
-  min-height: 39px !important;
-  border: 1px solid var(--color-border-strong) !important;
-  border-radius: 6px !important;
-  background: var(--color-field) !important;
-  color: var(--color-text) !important;
-}
-.mp-maker-controls .mp-date-control:focus-within {
-  border-color: #548c7b !important;
-  outline: 2px solid #548c7b22;
-}
 .mp-maker-controls button {
   min-height: 36px;
   border-color: var(--color-border-strong) !important;
@@ -180,15 +169,6 @@
   .mp-maker-workspace .mp-form-stack > .mp-card { padding: 12px !important; }
   .mp-maker-workspace .mp-summary-panel { padding: 12px !important; }
 }
-
-
-
-/* OPS Real modal */
-.mp-ops-real-overlay {
-  padding: 18px !important;
-  background: rgb(4 8 12 / 82%) !important;
-  backdrop-filter: blur(5px);
-}
 .mp-ops-real-dialog {
   width: min(520px, calc(100vw - 24px)) !important;
   max-width: 520px !important;
@@ -260,7 +240,6 @@
 .mp-enterprise-history .mp-history-header p {
   color: var(--color-text-muted) !important;
 }
-.mp-enterprise-history .mp-history-date,
 .mp-enterprise-history .mp-history-icon-button {
   border-color: var(--color-border-strong) !important;
   border-radius: 6px !important;
@@ -323,7 +302,6 @@
   background: #121d26 !important;
 }
 @media (max-width: 640px) {
-  .mp-ops-real-overlay { padding: 10px !important; }
   .mp-ops-real-dialog { padding: 17px !important; }
   .mp-enterprise-history { padding: 7px !important; }
   .mp-enterprise-history .mp-history-dialog {
@@ -367,20 +345,6 @@
 }
 .mp-admin-panel .mp-admin-card p {
   color: var(--color-text-muted);
-}
-.mp-admin-panel .mp-admin-status-card {
-  border: 1px solid #293945 !important;
-  border-radius: 7px !important;
-  background: #0c141b !important;
-}
-.mp-admin-panel .mp-admin-status-card table {
-  border-color: #2b3945 !important;
-}
-.mp-admin-panel .mp-admin-status-card thead {
-  background: #17232d !important;
-}
-.mp-admin-panel .mp-admin-status-card tbody tr:hover {
-  background: #17242c;
 }
 .mp-admin-panel .mp-admin-list-card {
   background: var(--color-surface) !important;
@@ -447,7 +411,6 @@
 @media (max-width: 640px) {
   .mp-admin-panel { padding: 14px 10px 30px; }
   .mp-admin-panel .mp-admin-card { padding: 13px !important; }
-  .mp-admin-panel .mp-admin-status-card { padding: 11px !important; }
   .mp-admin-panel .mp-admin-list-card article { padding: 12px !important; }
   .mp-admin-panel .mp-admin-list-card article > div:last-child {
     grid-template-columns: minmax(0, 1fr) auto !important;
@@ -460,60 +423,13 @@
 
 /* Responsive shell regression polish */
 @media (max-width: 640px) {
-  .mp-command-main,
-  .mp-command-workspace,
-  .mp-command-admin {
+  .mp-command-workspace, .mp-command-admin {
     min-width: 0;
     max-width: 100%;
-  }
-  .mp-command-topbar {
-    flex-wrap: wrap;
-    row-gap: 9px;
-    padding-top: 9px;
-    padding-bottom: 9px;
-  }
-  .mp-command-breadcrumb {
-    min-width: 0;
-    flex: 1 1 100%;
-  }
-  .mp-command-user {
-    min-width: 0;
-    max-width: 100%;
-    margin-left: auto;
-  }
-  .mp-command-user-copy {
-    min-width: 0;
-  }
-  .mp-command-user-copy strong {
-    display: block;
-    max-width: min(38vw, 150px);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .mp-command-admin {
     width: 100%;
     overflow-x: clip;
-  }
-}
-@media (max-width: 380px) {
-  .mp-command-topbar {
-    padding-right: 10px;
-    padding-left: 10px;
-  }
-  .mp-command-breadcrumb > span:first-child,
-  .mp-command-breadcrumb .mp-command-separator {
-    display: none;
-  }
-  .mp-command-user-copy {
-    display: none;
-  }
-  .mp-command-logout {
-    padding: 6px 7px;
-  }
-  .mp-command-nav button {
-    padding-inline: 7px;
-    font-size: 9px;
   }
 }
 
@@ -521,36 +437,20 @@
 .mp-auth-screen { position:relative; isolation:isolate; overflow:hidden; padding:clamp(24px,5vw,64px) 20px!important; background:radial-gradient(ellipse at 18% 12%,rgb(66 132 111 / 18%),transparent 42%),radial-gradient(ellipse at 88% 82%,rgb(67 103 129 / 16%),transparent 38%),var(--color-surface)!important; color:#edf2f6!important; }
 .mp-auth-screen::before { position:absolute; z-index:-1; inset:0; background-image:linear-gradient(rgb(255 255 255 / 2.2%) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255 / 2.2%) 1px,transparent 1px); background-size:44px 44px; mask-image:linear-gradient(to bottom,black,transparent 78%); content:""; pointer-events:none; }
 .mp-auth-card { position:relative; width:min(100%,460px)!important; padding:clamp(26px,4vw,38px)!important; border:1px solid #394b59!important; border-radius:20px!important; background:rgb(25 36 46 / 94%)!important; box-shadow:0 28px 90px rgb(0 0 0 / 36%),inset 0 1px 0 rgb(255 255 255 / 4%)!important; backdrop-filter:blur(18px); }
-.mp-auth-card--login { width:min(100%,460px)!important; }
 .mp-auth-title { color:#f3f6f8!important; font-size:26px!important; font-weight:750!important; letter-spacing:-.045em!important; }
 .mp-auth-subtitle { color:#85d0b4!important; font-size:11px!important; font-weight:750!important; letter-spacing:.22em!important; }
-.mp-auth-login-screen .mp-auth-card>div:first-child { margin-bottom:30px!important; }
-.mp-auth-role-switcher { gap:6px!important; padding:5px!important; border:1px solid #3a4b58!important; border-radius:12px!important; background:#121c25!important; }
-.mp-auth-role-button { min-height:44px; border:1px solid transparent!important; border-radius:9px!important; color:#aebbc6!important; font-size:14px!important; transition:background-color 180ms ease,border-color 180ms ease,color 180ms ease,box-shadow 180ms ease!important; }
-
-.mp-auth-role-button[data-selected="true"] { border-color:#477b69!important; background:linear-gradient(135deg,#285443,#203e38)!important; color:#eafff4!important; box-shadow:0 3px 12px rgb(0 0 0 / 18%)!important; }
-.mp-auth-fields { transition:max-height 280ms cubic-bezier(.2,.75,.25,1),opacity 220ms ease,transform 220ms ease!important; }
-.mp-auth-form { gap:19px!important; }
-.mp-auth-form label { color:#c3ced6!important; font-size:13px!important; font-weight:650!important; }
-.mp-auth-password-input,.mp-auth-kitchen-select { min-height:48px!important; border:1px solid #435664!important; border-radius:10px!important; background:#111b24!important; color:#f0f4f7!important; font-size:14px!important; box-shadow:inset 0 1px 2px rgb(0 0 0 / 12%)!important; transition:border-color 160ms ease,box-shadow 160ms ease,background-color 160ms ease!important; }
+.mp-auth-password-input { min-height:48px!important; border:1px solid #435664!important; border-radius:10px!important; background:#111b24!important; color:#f0f4f7!important; font-size:14px!important; box-shadow:inset 0 1px 2px rgb(0 0 0 / 12%)!important; transition:border-color 160ms ease,box-shadow 160ms ease,background-color 160ms ease!important; }
 .mp-auth-password-input { padding-left:14px!important; padding-right:54px!important; }
 .mp-auth-password-input::placeholder { color:#788b99!important; }
-.mp-auth-password-input:focus,.mp-auth-kitchen-select:focus { border-color:#75c4a5!important; background:#14212a!important; outline:0!important; box-shadow:0 0 0 4px rgb(105 185 156 / 17%)!important; }
-.mp-auth-eye-button { width:42px!important; color:#9babb7!important; transition:color 160ms ease,background-color 160ms ease!important; }
+.mp-auth-password-input:focus { border-color:#75c4a5!important; background:#14212a!important; outline:0!important; box-shadow:0 0 0 4px rgb(105 185 156 / 17%)!important; }
 
 .mp-auth-hint { color:#91a1ad!important; font-size:12px!important; line-height:1.6!important; }
 .mp-auth-error { border:1px solid rgb(210 105 105 / 45%)!important; border-radius:10px!important; background:rgb(116 39 39 / 22%)!important; color:#ffc5c5!important; font-size:13px!important; line-height:1.5!important; }
-.mp-auth-loading { color:#9ad9bf!important; font-size:12px!important; }
 .mp-auth-submit { min-height:48px!important; border:1px solid #4a987c!important; border-radius:10px!important; background:linear-gradient(135deg,#347b62,#28634f)!important; color:#f2fff8!important; font-size:14px!important; font-weight:700!important; box-shadow:0 7px 18px rgb(20 85 62 / 22%)!important; }
 
 .mp-auth-submit:disabled { filter:saturate(.55); box-shadow:none!important; }
-.mp-auth-change-screen .mp-auth-card { max-width:500px!important; }
-.mp-auth-change-screen .mp-auth-title { font-size:28px!important; }
-.mp-auth-change-screen .mp-auth-form { margin-top:28px!important; }
-.mp-auth-change-screen .mp-auth-form>label { display:block; }
-.mp-auth-change-screen .mp-auth-hint { font-size:12px!important; }
 .mp-auth-screen [role="alert"] { animation:ui-feedback-in 180ms ease-out both; }
-@media (max-width:520px) { .mp-auth-screen { align-items:flex-start!important; padding:22px 14px!important; } .mp-auth-card { margin-block:auto; padding:25px 20px!important; border-radius:16px!important; } .mp-auth-title { font-size:23px!important; } .mp-auth-form { gap:17px!important; } }
+@media (max-width:520px) { .mp-auth-screen { align-items:flex-start!important; padding:22px 14px!important; } .mp-auth-card { margin-block:auto; padding:25px 20px!important; border-radius:16px!important; } .mp-auth-title { font-size:23px!important; } }
 
 
 /* ==========================================================================
@@ -618,105 +518,6 @@ body::before, body::after {
   letter-spacing: -0.035em !important;
 }
 
-/* App frame and navigation */
-:root .mp-command-shell {
-  --command-bg: #17191e;
-  --command-panel: #202329;
-  --command-line: #343b45;
-  --command-muted: #89929e;
-  display: flex;
-  min-height: 100vh;
-  background: #17191e !important;
-  color: #f1f3f5 !important;
-}
-/* Desktop shell must consume the available viewport beside the fixed sidebar. */
-:root .mp-command-main {
-  flex: 1 1 0%;
-  width: 0;
-  min-width: 0;
-}
-
-/* Keep primary navigation stacked and readable in the desktop sidebar. */
-:root .mp-command-nav {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  width: 100%;
-  min-width: 0;
-}
-:root .mp-command-nav > button {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  text-align: left;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-:root .mp-command-sidebar {
-  width: 188px;
-  min-width: 188px;
-  padding: 16px 10px 14px;
-  background: #1c1f25 !important;
-  border-right: 1px solid #343b45 !important;
-}
-:root .mp-command-brand { color: #f1f3f5 !important; }
-:root .mp-command-brand-mark {
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: #30bced !important;
-}
-:root .mp-command-brand small { color: #89929e !important; }
-:root .mp-command-nav-label { color: #78828e !important; }
-:root .mp-command-nav button {
-  min-height: 38px;
-  border: 1px solid transparent !important;
-  border-radius: 7px !important;
-  background: transparent !important;
-  color: #a5adb7 !important;
-}
-
-:root .mp-command-nav button[data-active="true"] {
-  border-color: rgb(48 188 237 / 68%) !important;
-  background: rgb(48 188 237 / 11%) !important;
-  color: #dff6fd !important;
-  box-shadow: inset 0 0 0 1px rgb(48 188 237 / 12%), 0 0 12px rgb(48 188 237 / 13%) !important;
-}
-:root .mp-command-nav-icon,
-:root .mp-command-nav button[data-active="true"] .mp-command-nav-icon {
-  color: #30bced !important;
-}
-:root .mp-command-sidebar-foot {
-  border-color: #343b45 !important;
-  color: #89929e !important;
-}
-:root .mp-command-status-dot {
-  background: #55c69a !important;
-  box-shadow: none !important;
-}
-:root .mp-command-topbar {
-  min-height: 62px;
-  background: #1c1f25 !important;
-  border-color: #343b45 !important;
-}
-:root .mp-command-breadcrumb { color: #89929e !important; }
-:root .mp-command-breadcrumb strong { color: #e5e9ed !important; }
-:root .mp-command-user-copy strong { color: #e5e9ed !important; }
-:root .mp-command-user-copy small { color: #89929e !important; }
-:root .mp-command-avatar {
-  border-color: #3b4651 !important;
-  background: #252c34 !important;
-  color: #30bced !important;
-}
-:root .mp-command-logout {
-  border: 1px solid #46505c !important;
-  border-radius: 7px !important;
-  background: #202329 !important;
-  color: #c3cad2 !important;
-}
-
 
 /* Maker workspace: solid panels, consistent controls and ledger rows */
 :root .mp-maker-workspace {
@@ -742,10 +543,7 @@ body::before, body::after {
 }
 :root .mp-maker-workspace .mp-form-stack > .mp-card p { color: #a5adb7 !important; }
 :root .mp-maker-controls label { color: #a5adb7 !important; }
-:root .mp-maker-controls .mp-date-control,
-:root .mp-maker-workspace .mp-form-stack input:not([type="checkbox"]):not([type="radio"]),
-:root .mp-maker-workspace .mp-form-stack select,
-:root .mp-maker-workspace .mp-form-stack textarea {
+:root .mp-maker-workspace .mp-form-stack input:not([type="checkbox"]):not([type="radio"]), :root .mp-maker-workspace .mp-form-stack select, :root .mp-maker-workspace .mp-form-stack textarea {
   min-height: 36px;
   border: 1px solid #3a414b !important;
   border-radius: 7px !important;
@@ -792,8 +590,7 @@ body::before, body::after {
   color: #d5dbe1 !important;
   box-shadow: none !important;
 }
-:root .mp-maker-workspace .mp-form-stack .mp-tag,
-:root .mp-maker-workspace .mp-ops-kind {
+:root .mp-maker-workspace .mp-form-stack .mp-tag {
   border: 1px solid #3a414b !important;
   border-radius: 6px !important;
   background: #252a31 !important;
@@ -815,8 +612,6 @@ body::before, body::after {
 }
 :root .mp-maker-workspace button:disabled { opacity: .42 !important; }
 
-/* History, OPS Real and admin panels */
-:root .mp-ops-real-overlay,
 :root .mp-enterprise-history {
   background: rgb(8 10 13 / 78%) !important;
   backdrop-filter: none !important;
@@ -829,9 +624,7 @@ body::before, body::after {
   color: #f1f3f5 !important;
   box-shadow: 0 14px 42px rgb(0 0 0 / 38%) !important;
 }
-:root .mp-ops-real-dialog :is(input, textarea),
-:root .mp-enterprise-history .mp-history-date,
-:root .mp-enterprise-history .mp-history-icon-button {
+:root .mp-ops-real-dialog :is(input, textarea), :root .mp-enterprise-history .mp-history-icon-button {
   border: 1px solid #3a414b !important;
   border-radius: 7px !important;
   background: #1a1e24 !important;
@@ -865,9 +658,7 @@ body::before, body::after {
   box-shadow: none !important;
 }
 
-:root .mp-admin-panel .mp-admin-card,
-:root .mp-admin-panel .mp-admin-status-card,
-:root .mp-admin-panel .mp-admin-list-card article {
+:root .mp-admin-panel .mp-admin-card, :root .mp-admin-panel .mp-admin-list-card article {
   border: 1px solid #343b45 !important;
   border-radius: 9px !important;
   background: #202329 !important;
@@ -907,32 +698,14 @@ body::before, body::after {
 }
 :root .mp-auth-title { color: #f1f3f5 !important; }
 :root .mp-auth-subtitle { color: #30bced !important; }
-:root .mp-auth-role-switcher {
-  border: 1px solid #343b45 !important;
-  border-radius: 8px !important;
-  background: #1a1e24 !important;
-}
-:root .mp-auth-role-button {
-  border-radius: 6px !important;
-  color: #a5adb7 !important;
-}
-:root .mp-auth-role-button[data-selected="true"] {
-  border-color: rgb(48 188 237 / 38%) !important;
-  background: rgb(48 188 237 / 11%) !important;
-  color: #e5f7fc !important;
-  box-shadow: none !important;
-}
-:root .mp-auth-form label { color: #c8d0d8 !important; }
-:root .mp-auth-password-input,
-:root .mp-auth-kitchen-select {
+:root .mp-auth-password-input {
   border: 1px solid #3a414b !important;
   border-radius: 7px !important;
   background: #1a1e24 !important;
   color: #f1f3f5 !important;
   box-shadow: none !important;
 }
-:root .mp-auth-password-input:focus,
-:root .mp-auth-kitchen-select:focus {
+:root .mp-auth-password-input:focus {
   border-color: #30bced !important;
   outline: 2px solid rgb(48 188 237 / 18%) !important;
   box-shadow: none !important;
@@ -954,25 +727,7 @@ body::before, body::after {
 }
 :root button:not(:disabled) { transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease !important; }
 :root .mp-native-module :is(input, select, textarea) { color-scheme: dark; }
-@media (max-width: 900px) {
-  :root .mp-command-sidebar { width: 180px; min-width: 180px; }
-}
 @media (max-width: 640px) {
-  :root .mp-command-shell { display: block; }
-  :root .mp-command-main { flex: none; width: 100%; }
-  :root .mp-command-sidebar {
-    position: sticky;
-    z-index: 40;
-    top: 0;
-    width: 100%;
-    min-width: 0;
-    height: auto;
-    min-height: 0;
-    padding: 9px 12px 8px;
-    border-right: 0 !important;
-    border-bottom: 1px solid #343b45 !important;
-  }
-  :root .mp-command-topbar { padding-inline: 13px; }
   :root .mp-maker-workspace { padding: 12px 10px 26px !important; }
   :root .mp-maker-workspace .mp-form-stack > .mp-card { padding: 13px !important; }
   :root .mp-admin-panel { padding: 13px 10px 28px; }
@@ -1006,22 +761,6 @@ body::before, body::after {
 :root .mp-command-page-container.mp-command-workspace > .mp-maker-workspace > div {
   width: 100%;
   max-width: none !important;
-}
-:root .mp-command-topbar {
-  display: flex;
-  justify-content: flex-start;
-}
-:root .mp-command-user {
-  display: flex;
-  width: 100%;
-  min-width: 0;
-  align-items: center;
-}
-:root .mp-command-logout {
-  flex: 0 0 auto;
-  min-height: 32px !important;
-  margin-left: 12px !important;
-  padding: 6px 12px !important;
 }
 @media (max-width: 640px) {
   :root .mp-command-page-container {
@@ -1109,15 +848,6 @@ body::before, body::after {
   }
   :root .mp-ops-real-dialog { padding: 13px !important; }
 }
-
-
-/* Active navigation and history selector states. */
-:root .mp-command-nav button[data-active="true"] {
-  border-color: rgb(48 188 237 / 62%) !important;
-  background: rgb(48 188 237 / 12%) !important;
-  color: #e5f8ff !important;
-  box-shadow: 0 0 0 1px rgb(48 188 237 / 18%), 0 0 14px rgb(48 188 237 / 12%) !important;
-}
 :root .mp-history-section-tab {
   border-color: #3a414b !important;
   background: #1a1e24 !important;
@@ -1129,10 +859,7 @@ body::before, body::after {
   color: #e5f8ff !important;
   box-shadow: inset 0 0 0 1px rgb(48 188 237 / 13%), 0 0 0 1px rgb(48 188 237 / 20%), 0 0 14px rgb(48 188 237 / 18%) !important;
 }
-:root .mp-history-section-tab:focus-visible,
-:root .mp-command-nav button:focus-visible,
-:root .mp-enterprise-history .mp-history-secondary-button:focus-visible,
-:root .mp-enterprise-history .mp-history-danger-button:focus-visible {
+:root .mp-history-section-tab:focus-visible, :root .mp-enterprise-history .mp-history-secondary-button:focus-visible, :root .mp-enterprise-history .mp-history-danger-button:focus-visible {
   outline: 2px solid #30bced !important;
   outline-offset: 2px !important;
   box-shadow: 0 0 0 2px rgb(48 188 237 / 16%), 0 0 13px rgb(48 188 237 / 24%) !important;
@@ -1152,22 +879,12 @@ body::before, body::after {
 @keyframes mp-button-border-rotation {
   to { --mp-button-angle: 360deg; }
 }
-:root .mp-command-sidebar button:not(.mp-admin-password-toggle):not(.mp-command-brand-icon-only),
-:root .mp-command-topbar button:not(.mp-admin-password-toggle),
-:root .mp-maker-workspace button:not(.mp-date-range-popover button):not(.mp-admin-password-toggle),
-:root .mp-enterprise-history button:not(.mp-date-range-popover button):not(.mp-admin-password-toggle),
-:root .mp-admin-panel button:not(.mp-admin-password-toggle),
-:root .mp-auth-screen button:not(.mp-auth-eye-button):not(.mp-admin-password-toggle) {
+:root .mp-maker-workspace button:not(.mp-date-range-popover button), :root .mp-enterprise-history button:not(.mp-date-range-popover button), :root .mp-admin-panel button, :root .mp-auth-screen button {
   position: relative;
   isolation: isolate;
   transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, box-shadow 160ms ease !important;
 }
-:root .mp-command-sidebar button:not(.mp-admin-password-toggle):not(.mp-command-brand-icon-only)::after,
-:root .mp-command-topbar button:not(.mp-admin-password-toggle)::after,
-:root .mp-maker-workspace button:not(.mp-date-range-popover button):not(.mp-admin-password-toggle)::after,
-:root .mp-enterprise-history button:not(.mp-date-range-popover button):not(.mp-admin-password-toggle)::after,
-:root .mp-admin-panel button:not(.mp-admin-password-toggle)::after,
-:root .mp-auth-screen button:not(.mp-auth-eye-button):not(.mp-admin-password-toggle)::after {
+:root .mp-maker-workspace button:not(.mp-date-range-popover button)::after, :root .mp-enterprise-history button:not(.mp-date-range-popover button)::after, :root .mp-admin-panel button::after, :root .mp-auth-screen button::after {
   content: "";
   position: absolute;
   inset: -1px;
@@ -1187,36 +904,11 @@ body::before, body::after {
 :root .mp-enterprise-history .mp-history-danger-button::after {
   background: conic-gradient(from var(--mp-button-angle), transparent 0deg 250deg, rgb(248 113 113 / 95%) 292deg, rgb(254 202 202 / 90%) 315deg, transparent 350deg 360deg);
 }
-:root .mp-command-nav {
-  gap: 6px;
-}
-:root .mp-command-nav-label,
-:root .mp-command-sidebar-foot {
-  display: none !important;
-}
 @media (prefers-reduced-motion: reduce) {
-  :root .mp-command-sidebar button::after,
-  :root .mp-command-topbar button::after,
-  :root .mp-maker-workspace button::after,
-  :root .mp-enterprise-history button::after,
-  :root .mp-admin-panel button::after,
-  :root .mp-auth-screen button::after {
+  :root .mp-maker-workspace button::after, :root .mp-enterprise-history button::after, :root .mp-admin-panel button::after, :root .mp-auth-screen button::after {
     animation: none !important;
   }
 }
-
-
-/* Explicit selected and keyboard-focus states for primary navigation and history tabs.
-   Keep selected state visible after pointer clicks; focus ring remains keyboard-driven. */
-:root .mp-native-module .mp-command-sidebar .mp-command-nav > button[data-active="true"],
-:root .mp-native-module .mp-command-sidebar .mp-command-nav > button[aria-current="page"] {
-  border: 1px solid rgb(48 188 237 / 88%) !important;
-  background: linear-gradient(105deg, rgb(48 188 237 / 17%), rgb(48 188 237 / 6%)) !important;
-  color: #e8f9ff !important;
-  box-shadow: inset 3px 0 0 #30bced, 0 0 0 1px rgb(48 188 237 / 18%), 0 0 15px rgb(48 188 237 / 13%) !important;
-}
-:root .mp-native-module .mp-command-sidebar .mp-command-nav > button[data-active="true"]::after,
-:root .mp-native-module .mp-command-sidebar .mp-command-nav > button[aria-current="page"]::after,
 :root .mp-native-module .mp-history-section-tabs > .mp-history-section-tab[aria-selected="true"]::after {
   opacity: 1;
   animation: mp-button-border-rotation 2.2s linear infinite;
@@ -1228,66 +920,10 @@ body::before, body::after {
   color: #e8f9ff !important;
   box-shadow: inset 0 -2px 0 #30bced, 0 0 0 1px rgb(48 188 237 / 18%), 0 0 13px rgb(48 188 237 / 12%) !important;
 }
-:root .mp-native-module .mp-command-sidebar .mp-command-nav > button:focus-visible,
 :root .mp-native-module .mp-history-section-tabs > .mp-history-section-tab:focus-visible {
   outline: 2px solid #30bced !important;
   outline-offset: 3px !important;
   box-shadow: 0 0 0 4px rgb(48 188 237 / 18%), 0 0 16px rgb(48 188 237 / 24%) !important;
-}
-
-
-
-/* Password visibility controls stay anchored inside their input wrappers.
-   The global button animation deliberately excludes these icon-only controls. */
-:root .mp-admin-panel .mp-admin-password-toggle,
-:root .mp-auth-screen .mp-auth-eye-button {
-  position: absolute !important;
-  inset-block: 4px !important;
-  inset-inline-end: 4px !important;
-  z-index: 5 !important;
-  min-width: 34px !important;
-  width: 34px !important;
-  height: auto !important;
-  padding: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  transform: none !important;
-}
-
-
-
-/* Compact application identity: icon-only brand, vertically centered in the sidebar. */
-:root .mp-command-brand.mp-command-brand-icon-only {
-  display: flex !important;
-  width: 100% !important;
-  min-height: 64px !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 8px !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-:root .mp-command-brand.mp-command-brand-icon-only .mp-command-brand-mark {
-  display: grid !important;
-  width: 42px !important;
-  height: 42px !important;
-  place-items: center !important;
-  border: 0 !important;
-  border-radius: 10px !important;
-  background: transparent !important;
-  color: #30bced !important;
-}
-:root .mp-command-brand.mp-command-brand-icon-only:hover {
-  background: transparent !important;
-}
-:root .mp-command-user--admin .mp-command-user-copy small { display: none !important; }
-:root .mp-command-user-copy strong { font-size: 13px !important; font-weight: 600 !important; }
-:root .mp-command-avatar {
-  display: grid !important;
-  place-items: center !important;
 }
 
 /* Maker kitchen dropdown and Import action share one vertical center line. */
@@ -1324,38 +960,6 @@ body::before, body::after {
 :root .mp-ops-real-dialog button[data-button-kind="primary"] {
   width: 90px !important;
   min-width: 90px !important;
-}
-
-
-/* Sidebar identity and compact navigation. Keep the brand icon completely frameless. */
-:root .mp-command-sidebar .mp-command-brand.mp-command-brand-icon-only,
-:root .mp-command-sidebar .mp-command-brand.mp-command-brand-icon-only:hover,
-:root .mp-command-sidebar .mp-command-brand.mp-command-brand-icon-only:focus,
-:root .mp-command-sidebar .mp-command-brand.mp-command-brand-icon-only:focus-visible {
-  border: 0 !important;
-  outline: 0 !important;
-  box-shadow: none !important;
-  background: transparent !important;
-}
-:root .mp-command-sidebar .mp-command-brand.mp-command-brand-icon-only::after,
-:root .mp-command-sidebar .mp-command-brand.mp-command-brand-icon-only:hover::after,
-:root .mp-command-sidebar .mp-command-brand.mp-command-brand-icon-only:focus-visible::after {
-  content: none !important;
-  display: none !important;
-}
-:root .mp-command-sidebar .mp-command-brand-icon-only .mp-command-brand-mark {
-  width: 40px !important;
-  height: 40px !important;
-  border: 0 !important;
-  outline: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-:root .mp-command-sidebar .mp-command-brand-icon-only .mp-command-brand-mark::before,
-:root .mp-command-sidebar .mp-command-brand-icon-only .mp-command-brand-mark::after {
-  content: none !important;
-  display: none !important;
 }
 
 /* The output remains available for copying; remove only its heading and status marker. */
@@ -1442,53 +1046,7 @@ body::before, body::after {
 :root .mp-history-section-tabs > .mp-history-section-tab[data-active="true"] {
   box-shadow: inset 0 -2px 0 #30bced !important;
 }
-
-/* Responsive shell: compact desktop sidebar; mobile uses a compact icon + two-row nav. */
-@media (max-width: 900px) and (min-width: 641px) {
-  :root .mp-command-sidebar {
-    width: 168px !important;
-    min-width: 168px !important;
-    padding-inline: 8px !important;
-  }
-  :root .mp-command-nav > button {
-    padding-inline: 8px !important;
-    font-size: 11px !important;
-  }
-}
 @media (max-width: 640px) {
-  :root .mp-command-sidebar {
-    display: grid !important;
-    grid-template-columns: 40px minmax(0, 1fr);
-    align-items: center !important;
-    gap: 10px !important;
-    padding: 8px 10px !important;
-  }
-  :root .mp-command-sidebar .mp-command-brand.mp-command-brand-icon-only {
-    width: 40px !important;
-    min-height: 40px !important;
-    height: 40px !important;
-    padding: 0 !important;
-  }
-  :root .mp-command-nav {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px !important;
-    min-width: 0;
-  }
-  :root .mp-command-nav > button {
-    min-width: 0;
-    min-height: 32px !important;
-    padding: 6px 7px !important;
-    border-radius: 6px !important;
-    font-size: 10px !important;
-    line-height: 1.2 !important;
-    text-align: center;
-    white-space: normal;
-  }
-  :root .mp-command-topbar {
-    min-height: 48px !important;
-    padding: 7px 10px !important;
-  }
   :root .mp-command-page-container {
     padding-inline: 8px !important;
   }
@@ -1543,59 +1101,6 @@ body::before, body::after {
     font-size: 10px !important;
   }
 }
-@media (max-width: 380px) {
-  :root .mp-command-sidebar {
-    grid-template-columns: 34px minmax(0, 1fr);
-    gap: 7px !important;
-    padding-inline: 7px !important;
-  }
-  :root .mp-command-sidebar .mp-command-brand.mp-command-brand-icon-only {
-    width: 34px !important;
-  }
-  :root .mp-command-nav > button {
-    font-size: 9px !important;
-    padding-inline: 4px !important;
-  }
-}
-
-
-/* Global exclusion: the icon-only brand is not an interactive bordered button. */
-:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only,
-:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only:hover,
-:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only:active,
-:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only:focus,
-:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only:focus-visible {
-  appearance: none !important;
-  -webkit-appearance: none !important;
-  border: 0 !important;
-  outline: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  background-image: none !important;
-  box-shadow: none !important;
-  filter: none !important;
-  transform: none !important;
-}
-:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only::before,
-:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only::after,
-:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only:hover::before,
-:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only:hover::after,
-:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only:focus-visible::before,
-:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only:focus-visible::after {
-  content: none !important;
-  display: none !important;
-  border: 0 !important;
-  outline: 0 !important;
-  background: none !important;
-  box-shadow: none !important;
-}
-:root .mp-native-module .mp-command-sidebar > button.mp-command-brand-icon-only > .mp-command-brand-mark {
-  border: 0 !important;
-  outline: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
 
 
 /* Final UI polish — editable controls, quiet ledger rows, and consistent navigation.
@@ -1631,35 +1136,6 @@ body::before, body::after {
   border-bottom-color: transparent !important;
 }
 
-/* Brand mark is a centered icon, not a bordered button/card. */
-:root .mp-command-sidebar .mp-command-brand {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  min-height: 48px;
-  padding: 4px 0 18px !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-:root .mp-command-sidebar .mp-command-brand:hover,
-:root .mp-command-sidebar .mp-command-brand:focus,
-:root .mp-command-sidebar .mp-command-brand:focus-visible {
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  outline: none !important;
-}
-
-:root .mp-command-sidebar .mp-command-brand-mark {
-  display: grid !important;
-  place-items: center !important;
-  margin: 0 auto !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
-
 /* Final consolidated pass — eight requested UI corrections. */
 /* 4. Insentif/Gaji rows have no divider lines. */
 :root .mp-native-module .mp-form-stack .mp-payment-row,
@@ -1690,74 +1166,23 @@ body::before, body::after {
   animation: none !important;
 }
 
-/* 7. Hover is a physical press-in only. Animated accent border is reserved for keyboard focus. */
-:root .mp-native-module .mp-command-sidebar button:not(.mp-command-brand-icon-only):hover:not(:disabled),
-:root .mp-native-module .mp-command-topbar button:hover:not(:disabled),
-:root .mp-native-module .mp-maker-workspace button:hover:not(:disabled),
-:root .mp-native-module .mp-enterprise-history button:hover:not(:disabled),
-:root .mp-native-module .mp-admin-panel button:hover:not(:disabled),
-:root .mp-native-module .mp-auth-screen button:hover:not(:disabled) {
+:root .mp-native-module .mp-maker-workspace button:hover:not(:disabled), :root .mp-native-module .mp-enterprise-history button:hover:not(:disabled), :root .mp-native-module .mp-admin-panel button:hover:not(:disabled), :root .mp-native-module .mp-auth-screen button:hover:not(:disabled) {
   transform: translateY(1px) scale(.99) !important;
   border-color: inherit !important;
   background-color: inherit !important;
   box-shadow: none !important;
   filter: none !important;
 }
-:root .mp-native-module .mp-command-sidebar button:not(.mp-command-brand-icon-only):active:not(:disabled),
-:root .mp-native-module .mp-command-topbar button:active:not(:disabled),
-:root .mp-native-module .mp-maker-workspace button:active:not(:disabled),
-:root .mp-native-module .mp-enterprise-history button:active:not(:disabled),
-:root .mp-native-module .mp-admin-panel button:active:not(:disabled),
-:root .mp-native-module .mp-auth-screen button:active:not(:disabled) {
+:root .mp-native-module .mp-maker-workspace button:active:not(:disabled), :root .mp-native-module .mp-enterprise-history button:active:not(:disabled), :root .mp-native-module .mp-admin-panel button:active:not(:disabled), :root .mp-native-module .mp-auth-screen button:active:not(:disabled) {
   transform: translateY(1px) scale(.975) !important;
 }
 
-:root .mp-command-sidebar button:not(.mp-command-brand-icon-only):focus-visible::after,
-:root .mp-command-topbar button:focus-visible::after,
-:root .mp-maker-workspace button:focus-visible::after,
-:root .mp-enterprise-history button:focus-visible::after,
-:root .mp-admin-panel button:focus-visible::after,
-:root .mp-auth-screen button:focus-visible::after {
+:root .mp-maker-workspace button:focus-visible::after, :root .mp-enterprise-history button:focus-visible::after, :root .mp-admin-panel button:focus-visible::after, :root .mp-auth-screen button:focus-visible::after {
   opacity: 1 !important;
   animation: mp-button-border-rotation 2.2s linear infinite !important;
 }
-
-/* 8. Center the icon in its brand slot without introducing a button frame. */
-:root .mp-command-sidebar > .mp-command-brand.mp-command-brand-icon-only {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  align-self: center !important;
-  width: 100% !important;
-  min-height: 48px !important;
-  height: 48px !important;
-  margin: 0 auto 16px !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  transform: none !important;
-}
-:root .mp-command-sidebar > .mp-command-brand.mp-command-brand-icon-only .mp-command-brand-mark {
-  display: grid !important;
-  place-items: center !important;
-  width: 40px !important;
-  height: 40px !important;
-  margin: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
 @media (prefers-reduced-motion: reduce) {
-  :root .mp-native-module .mp-form-stack :is(.mp-rab-row, .mp-ops-row, .mp-payment-row),
-  :root .mp-command-sidebar button,
-  :root .mp-command-topbar button,
-  :root .mp-maker-workspace button,
-  :root .mp-enterprise-history button,
-  :root .mp-admin-panel button,
-  :root .mp-auth-screen button {
+  :root .mp-native-module .mp-form-stack :is(.mp-rab-row, .mp-ops-row, .mp-payment-row), :root .mp-maker-workspace button, :root .mp-enterprise-history button, :root .mp-admin-panel button, :root .mp-auth-screen button {
     transition: none !important;
     animation: none !important;
   }
@@ -1813,10 +1238,7 @@ body::before, body::after {
   -webkit-text-fill-color: var(--color-text) !important;
   filter: none !important;
 }
-/* Root-anchored final hover override: one blue rule for normal actions, red for destructive. */
-/* The root ID deliberately outranks feature-level !important hover selectors.
-   All enabled action buttons are covered, including History Load/Salin/Back and nav actions. */
-html body #root .mp-native-module button:not(.mp-command-brand-icon-only):not(.mp-history-danger-button):not(.mp-row-remove):not(:disabled):hover {
+html body #root .mp-native-module button:not(.mp-history-danger-button):not(.mp-row-remove):not(:disabled):hover {
   border-color: var(--color-button-hover-bg) !important;
   background: var(--color-button-hover-bg) !important;
   background-color: var(--color-button-hover-bg) !important;
@@ -2025,120 +1447,19 @@ html body #root .mp-native-module .mp-enterprise-history .mp-history-status {
   box-shadow: none !important;
   cursor: default !important;
 }
-
-/* Shared shell spacing: consistent navigation padding, page width, and safe header edges. */
-:root .mp-command-nav > button {
-  padding: 6px !important;
-}
 :root .mp-command-page-container {
   max-width: 1280px;
 }
-:root .mp-command-topbar {
-  box-sizing: border-box;
-  padding: 10px 20px !important;
-}
-:root .mp-command-user {
-  gap: 10px;
-}
-:root .mp-command-user-copy {
-  min-width: 0;
-}
 @media (max-width: 640px) {
-  :root .mp-command-topbar {
-    padding: 8px 12px !important;
-  }
   :root .mp-command-page-container {
     padding-inline: 8px;
   }
 }
 
 
-/* Deployment version indicator in the command sidebar. */
-:root .mp-command-sidebar > .mp-command-version-status {
-  flex: 0 0 auto;
-  align-self: stretch;
-  margin: 6px 7px 9px;
-  padding: 0 7px;
-  border: 0 !important;
-  background: transparent !important;
-  color: #89929e !important;
-  font-size: 11px;
-  line-height: 1.4;
-  text-align: center !important;
-}
-:root .mp-command-sidebar > .mp-command-version-status.is-current { color: #55c69a !important; }
-:root .mp-command-sidebar > .mp-command-version-status.is-update { color: var(--color-accent) !important; }
-:root .mp-command-sidebar > .mp-command-version-status small {
-  display: block;
-  margin-top: 3px;
-  color: #a5adb7 !important;
-  font-size: 10px;
-  text-align: center !important;
-}
-
-
-/* ==========================================================================
-   Obsidian Executive — final semantic component layer
-   This layer intentionally changes presentation only; layout and behavior
-   remain owned by the feature styles above.
-   ========================================================================== */
-html,
-:root body,
-:root #root,
-:root .mp-command-shell,
-:root .mp-maker-workspace {
+html, :root body, :root #root, :root .mp-maker-workspace {
   background-color: var(--color-page) !important;
   color: var(--color-text) !important;
-}
-
-:root .mp-command-sidebar,
-:root .mp-command-topbar,
-:root .mp-command-sidebar,
-:root .mp-app-header {
-  background-color: var(--color-surface) !important;
-  border-color: var(--color-border) !important;
-  color: var(--color-text) !important;
-}
-
-:root .mp-command-sidebar,
-:root .mp-command-topbar {
-  box-shadow: none !important;
-}
-
-:root .mp-command-nav button {
-  border-color: transparent !important;
-  background: transparent !important;
-  color: var(--color-text-muted) !important;
-  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast) !important;
-}
-
-:root .mp-command-nav button[data-active="true"] {
-  border-color: var(--color-accent-border) !important;
-  background: var(--color-accent-soft) !important;
-  color: var(--color-accent-light) !important;
-  box-shadow: inset 0 0 0 1px rgb(var(--color-accent-rgb) / 10%) !important;
-}
-
-:root .mp-command-nav-icon,
-:root .mp-command-nav button[data-active="true"] .mp-command-nav-icon,
-:root .mp-command-brand-mark {
-  color: var(--color-accent-light) !important;
-}
-
-:root .mp-command-brand,
-:root .mp-command-breadcrumb strong,
-:root .mp-command-user-copy strong {
-  color: var(--color-text) !important;
-}
-
-:root .mp-command-brand small,
-:root .mp-command-nav-label,
-:root .mp-command-breadcrumb,
-:root .mp-command-user-copy small,
-:root .mp-command-sidebar-foot,
-:root .mp-command-version-status,
-:root .mp-command-version-status small {
-  color: var(--color-text-muted) !important;
 }
 
 :root .mp-maker-controls,
@@ -2152,25 +1473,11 @@ html,
   color: var(--color-text) !important;
 }
 
-:root .mp-maker-controls label,
-:root .mp-maker-workspace .mp-form-stack > .mp-card p,
-:root .mp-summary-total-label,
-:root .mp-command-user-copy small {
+:root .mp-maker-controls label, :root .mp-maker-workspace .mp-form-stack > .mp-card p, :root .mp-summary-total-label {
   color: var(--color-text-muted) !important;
 }
 
-:root .mp-maker-controls input:not([type="checkbox"]):not([type="radio"]),
-:root .mp-maker-controls select,
-:root .mp-maker-controls textarea,
-:root .mp-maker-workspace .mp-form-stack input:not([type="checkbox"]):not([type="radio"]),
-:root .mp-maker-workspace .mp-form-stack select,
-:root .mp-maker-workspace .mp-form-stack textarea,
-:root .mp-ops-real-dialog input,
-:root .mp-ops-real-dialog select,
-:root .mp-ops-real-dialog textarea,
-:root .mp-auth-password-input,
-:root .mp-auth-kitchen-select,
-:root select.mp-gas-size {
+:root .mp-maker-controls input:not([type="checkbox"]):not([type="radio"]), :root .mp-maker-controls select, :root .mp-maker-controls textarea, :root .mp-maker-workspace .mp-form-stack input:not([type="checkbox"]):not([type="radio"]), :root .mp-maker-workspace .mp-form-stack select, :root .mp-maker-workspace .mp-form-stack textarea, :root .mp-ops-real-dialog input, :root .mp-ops-real-dialog select, :root .mp-ops-real-dialog textarea, :root .mp-auth-password-input, :root select.mp-gas-size {
   border-color: var(--color-field-border) !important;
   background-color: var(--color-field) !important;
   color: var(--color-text) !important;
@@ -2187,15 +1494,7 @@ html,
   -webkit-text-fill-color: var(--color-text-subtle) !important;
 }
 
-:root .mp-maker-controls :is(input, select, textarea):focus,
-:root .mp-maker-controls :is(input, select, textarea):focus-visible,
-:root .mp-maker-workspace :is(input, select, textarea):focus,
-:root .mp-maker-workspace :is(input, select, textarea):focus-visible,
-:root .mp-ops-real-dialog :is(input, select, textarea):focus,
-:root .mp-ops-real-dialog :is(input, select, textarea):focus-visible,
-:root .mp-auth-password-input:focus,
-:root .mp-auth-kitchen-select:focus,
-:root select.mp-gas-size:focus {
+:root .mp-maker-controls :is(input, select, textarea):focus, :root .mp-maker-controls :is(input, select, textarea):focus-visible, :root .mp-maker-workspace :is(input, select, textarea):focus, :root .mp-maker-workspace :is(input, select, textarea):focus-visible, :root .mp-ops-real-dialog :is(input, select, textarea):focus, :root .mp-ops-real-dialog :is(input, select, textarea):focus-visible, :root .mp-auth-password-input:focus, :root select.mp-gas-size:focus {
   border-color: var(--color-accent) !important;
   outline: 2px solid var(--color-focus-ring) !important;
   outline-offset: 1px !important;
@@ -2212,8 +1511,7 @@ html,
   box-shadow: none !important;
 }
 
-:root .mp-native-module button:not(:disabled):not([data-button-kind="primary"]):not([data-option-button="true"]):not(.mp-row-remove):not(.mp-history-danger-button):hover,
-:root .mp-command-logout:not(:disabled):hover {
+:root .mp-native-module button:not(:disabled):not([data-button-kind="primary"]):not([data-option-button="true"]):not(.mp-row-remove):not(.mp-history-danger-button):hover {
   border-color: var(--color-accent) !important;
   background: var(--color-button-hover-bg) !important;
   color: #ffffff !important;
@@ -2251,116 +1549,10 @@ html,
   -webkit-text-fill-color: #111827 !important;
 }
 
-:root .mp-command-avatar {
-  border-color: var(--color-border-strong) !important;
-  background: var(--color-surface-raised) !important;
-  color: var(--color-accent-light) !important;
-}
-
-:root .mp-command-status-dot {
-  background: var(--color-success) !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  :root .mp-command-nav button,
   :root .mp-native-module button {
     transition: none !important;
   }
-}
-
-
-/* Prominent deployment update notice shared by Admin and Accountant views. */
-:root .mp-update-banner {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  width: min(100% - 32px, 760px);
-  margin: 16px auto 4px;
-  padding: 14px 16px;
-  border: 1px solid rgb(56 189 248 / 42%);
-  border-radius: 13px;
-  background:
-    radial-gradient(ellipse at 0% 50%, rgb(14 165 233 / 16%), transparent 58%),
-    linear-gradient(110deg, #172b3b 0%, #18232f 52%, #1c2935 100%);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 22%), inset 0 1px 0 rgb(255 255 255 / 5%);
-}
-:root .mp-update-banner-copy {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-:root .mp-update-banner-icon {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
-  place-items: center;
-  border: 1px solid rgb(56 189 248 / 35%);
-  border-radius: 10px;
-  background: rgb(14 165 233 / 13%);
-  color: #7dd3fc;
-}
-:root .mp-update-banner-text {
-  display: grid;
-  min-width: 0;
-  gap: 3px;
-}
-:root .mp-update-banner-text strong {
-  color: #f1f7fc;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: .01em;
-}
-:root .mp-update-banner-text small {
-  color: #aab9c8;
-  font-size: 11px;
-  line-height: 1.45;
-}
-:root .mp-update-banner-action {
-  display: inline-flex;
-  min-height: 36px;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  padding: 0 16px;
-  border: 1px solid #38bdf8 !important;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #0284c7, #0369a1) !important;
-  color: #fff !important;
-  font-size: 12px;
-  font-weight: 700;
-  box-shadow: 0 3px 12px rgb(2 132 199 / 25%);
-  transition: filter .16s ease, transform .16s ease;
-}
-:root .mp-update-banner-action:hover {
-  filter: brightness(1.12);
-  transform: translateY(-1px);
-}
-:root .mp-update-banner-action:focus-visible {
-  outline: 2px solid #bae6fd;
-  outline-offset: 3px;
-}
-@media (max-width: 560px) {
-  :root .mp-update-banner {
-    width: calc(100% - 20px);
-    align-items: stretch;
-    gap: 12px;
-    margin-top: 10px;
-    padding: 12px;
-  }
-  :root .mp-update-banner-copy { gap: 9px; }
-  :root .mp-update-banner-icon { width: 34px; height: 34px; flex-basis: 34px; }
-  :root .mp-update-banner-text small { max-width: 34ch; }
-  :root .mp-update-banner-action { padding-inline: 12px; }
-}
-@media (max-width: 390px) {
-  :root .mp-update-banner { flex-wrap: wrap; }
-  :root .mp-update-banner-action { width: 100%; }
 }
 
 
@@ -2397,12 +1589,3 @@ html,
     padding: 12px 4px 24px !important;
   }
 }
-
-/* Embedded Maker view: SIM-SPPG owns the global shell and account controls. */
-.mp-embedded-content { width: 100%; min-width: 0; color: #f8fafc; }
-.mp-embedded-main { width: 100%; min-width: 0; }
-.mp-embedded-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; padding: .75rem; border: 1px solid rgba(148,163,184,.2); border-radius: .75rem; background: rgba(15,23,42,.72); }
-.mp-embedded-nav button { border: 1px solid transparent; border-radius: .5rem; padding: .55rem .85rem; color: #cbd5e1; background: transparent; font-size: .875rem; }
-.mp-embedded-nav button[data-active="true"] { color: #fff; border-color: rgba(52,211,153,.35); background: rgba(16,185,129,.14); }
-.mp-embedded-session-error { display: grid; gap: 1rem; justify-items: start; padding: 2rem; color: #e2e8f0; }
-.mp-embedded-session-error button { border-radius: .5rem; padding: .65rem 1rem; background: #0f766e; color: white; }

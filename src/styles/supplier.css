@@ -1,41 +1,4 @@
-/* =========================================================
-   SIM SPPG — SUPPLIER MASTER DATA
-   Single-owner stylesheet.
-   Desktop + responsive + CRUD/account mapping modals live here.
-   ========================================================= */
 
-/* =========================================================
-   HEADER / TOOLBAR
-   ========================================================= */
-
-.supplier-header {
-  display: none;
-}
-
-.supplier-header h1 {
-  margin: 0;
-  color: var(--theme-text-primary);
-  font-size: 28px;
-  font-weight: var(--ui-weight-strong);
-}
-
-.supplier-header p {
-  margin: 4px 0 0;
-  color: var(--theme-text-secondary);
-  font-size: 11px;
-  line-height: 1.45;
-}
-
-.supplier-header > .app-action-button {
-  transition:
-    transform var(--app-motion-fast) var(--app-ease),
-    box-shadow var(--app-motion-fast) ease,
-    background-color var(--app-motion-fast) ease;
-}
-
-.supplier-header > .app-action-button:hover:not(:disabled) {
-  box-shadow: var(--theme-shadow-card);
-}
 
 .supplier-toolbar {
   position: relative;
@@ -334,10 +297,6 @@
   gap: 6px;
 }
 
-.supplier-field.supplier-full {
-  grid-column: 1 / -1;
-}
-
 .supplier-field label {
   color: var(--theme-text-secondary);
   font-size: 11px;
@@ -518,15 +477,6 @@
    ========================================================= */
 
 @media (max-width: 760px) {
-  .supplier-header {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .supplier-header > .app-action-button {
-    width: 100%;
-  }
 
   .supplier-toolbar {
     align-items: stretch;
@@ -556,10 +506,6 @@
     grid-template-columns: 1fr;
   }
 
-  .supplier-field.supplier-full {
-    grid-column: auto;
-  }
-
   .supplier-account-top {
     grid-template-columns: 1fr;
   }
@@ -586,22 +532,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .supplier-panel,
-  .supplier-input,
-  .supplier-account-count-button,
-  .supplier-header > .app-action-button {
+  .supplier-panel, .supplier-input, .supplier-account-count-button {
     transition: none;
   }
-}
-
-/* Topbar already owns "Data Supplier". Keep only page actions. */
-.supplier-header > div:first-child {
-  display: none;
-}
-
-.supplier-header {
-  justify-content: flex-end;
-  align-items: center;
 }
 
 /* =========================================================

@@ -926,18 +926,6 @@ section.bank-form-modal {
   margin: 0;
 }
 
-.bank-form-field-stack {
-  display: grid;
-  min-width: 0;
-  gap: 8px;
-}
-
-.bank-form-field-stack > label {
-  display: grid;
-  min-width: 0;
-  gap: 4px;
-}
-
 .bank-transfer-destination-field select:disabled,
 .bank-recipient-locked {
   border-color: var(--theme-border);

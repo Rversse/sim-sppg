@@ -76,13 +76,7 @@ main header h1 {
   font-size: var(--type-micro) !important;
 }
 
-:root .mp-native-module .mp-summary-total-label,
-:root .mp-native-module .mp-summary-breakdown,
-:root .mp-native-module .mp-summary-breakdown-label,
-:root .mp-native-module .mp-summary-check,
-:root .mp-native-module .mp-history-previous-amount,
-:root .mp-history-dialog .mp-history-event-badge,
-:root .mp-history-dialog .mp-history-status {
+:root .mp-native-module .mp-summary-total-label, :root .mp-native-module .mp-summary-breakdown, :root .mp-native-module .mp-summary-breakdown-label, :root .mp-native-module .mp-summary-check, :root .mp-native-module .mp-history-previous-amount, :root .mp-history-dialog .mp-history-status {
   font-size: var(--type-micro) !important;
 }
 

@@ -23,62 +23,6 @@
   --dashboard-emphasis-value: var(--theme-primary);
 }
 
-.dashboard-hero {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.dashboard-hero-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.dashboard-date-chip {
-  display: inline-flex;
-  width: fit-content;
-  min-width: 0;
-  height: 34px;
-  min-height: 34px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 0 8px;
-  border: 1px solid var(--theme-border);
-  border-radius: 8px;
-  background: var(--theme-surface-raised);
-  box-shadow: var(--theme-shadow-card);
-  color: var(--theme-text-primary);
-  font-size: 12px;
-  font-weight: var(--ui-weight-strong);
-  line-height: 1;
-  white-space: nowrap;
-  transition:
-    transform var(--theme-motion-fast) var(--theme-ease),
-    border-color var(--theme-motion-fast) ease,
-    background-color var(--theme-motion-fast) ease,
-    box-shadow var(--theme-motion-fast) ease;
-}
-
-.dashboard-date-chip:hover {
-  border-color: var(--theme-border-strong);
-  background: var(--theme-surface-raised);
-  box-shadow: var(--theme-shadow-hover);
-}
-
-.dashboard-date-chip span,
-.dashboard-date-chip strong {
-  display: inline;
-  margin: 0;
-  color: inherit;
-  font: inherit;
-  line-height: inherit;
-  white-space: nowrap;
-}
-
 /* =========================================================
    FILTERS
    ========================================================= */
@@ -267,147 +211,6 @@
   line-height: 1.4;
 }
 
-.dashboard-kpi-grid {
-  display: grid;
-  width: min(100%, 1280px);
-  max-width: 1280px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-  margin-inline: auto;
-}
-
-.dashboard-kpi {
-  position: relative;
-  overflow: hidden;
-  min-height: 100px;
-  padding: 12px 16px;
-  border: 1px solid var(--theme-border);
-  border-radius: 16px;
-  background: var(--theme-surface-raised);
-  box-shadow: var(--theme-shadow-card);
-  isolation: isolate;
-  transition:
-    transform var(--theme-motion-fast) var(--theme-ease),
-    border-color var(--theme-motion-fast) ease,
-    box-shadow var(--theme-motion-fast) ease,
-    background-color var(--theme-motion-fast) ease;
-}
-
-.dashboard-kpi:hover {
-  border-color: var(--theme-border-strong);
-  box-shadow: var(--theme-shadow-hover);
-}
-
-.dashboard-kpi > .dashboard-kpi-icon {
-  position: absolute;
-  top: 18px;
-  right: 16px;
-  z-index: 1;
-  display: block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--kpi-flow, var(--theme-text-muted));
-}
-
-.dashboard-kpi-icon svg {
-  display: none;
-}
-
-.dashboard-kpi > span,
-.dashboard-kpi > small {
-  display: block;
-}
-
-.dashboard-kpi > span {
-  position: relative;
-  z-index: 1;
-  color: var(--theme-text-secondary);
-  font-size: var(--ui-text-xs);
-  font-weight: var(--ui-weight-medium);
-  letter-spacing: 0;
-  line-height: 1.3;
-  text-transform: none;
-}
-
-.dashboard-kpi > strong {
-  font-variant-numeric: tabular-nums;
-  position: relative;
-  z-index: 1;
-  display: block;
-  margin-top: 8px;
-  color: var(--theme-text-primary);
-  font-size: clamp(19px, 2vw, 23px);
-  font-weight: var(--ui-weight-strong);
-  letter-spacing: 0;
-  line-height: 1.1;
-  overflow-wrap: anywhere;
-}
-
-.dashboard-kpi > small {
-  position: relative;
-  z-index: 1;
-  margin-top: 6px;
-  color: var(--theme-text-muted);
-  font-size: var(--ui-text-xs);
-  line-height: 1.4;
-}
-
-.dashboard-kpi-primary {
-  border-color: color-mix(
-    in srgb,
-    var(--theme-primary) 24%,
-    var(--theme-border)
-  );
-  background: var(--theme-primary-soft);
-  box-shadow: var(--theme-shadow-card);
-}
-
-.dashboard-kpi-primary:hover {
-  border-color: var(--dashboard-emphasis-border);
-  box-shadow: var(--theme-shadow-hover);
-}
-
-
-.dashboard-kpi-primary > span {
-  color: var(--dashboard-emphasis-muted);
-}
-
-.dashboard-kpi-primary > small {
-  color: var(--dashboard-emphasis-muted);
-}
-
-.dashboard-kpi-primary > strong {
-  color: var(--dashboard-emphasis-value);
-}
-
-/* Stat cards stay neutral. Flow identity is the small dot, shared with history and status. */
-.dashboard-kpi-grid > .dashboard-kpi:nth-child(1) { --kpi-flow: var(--flow-rab); }
-.dashboard-kpi-grid > .dashboard-kpi:nth-child(2) { --kpi-flow: var(--flow-real-rab); }
-.dashboard-kpi-grid > .dashboard-kpi:nth-child(3) { --kpi-flow: var(--theme-text-primary); }
-.dashboard-kpi-grid > .dashboard-kpi:nth-child(4) { --kpi-flow: var(--flow-gas); }
-.dashboard-kpi-grid > .dashboard-kpi:nth-child(5) { --kpi-flow: var(--flow-pencairan-ops); }
-
-.dashboard-kpi-grid > .dashboard-kpi.is-selected {
-  border-color: color-mix(
-    in srgb,
-    var(--theme-primary) 38%,
-    var(--theme-border)
-  );
-  box-shadow: var(--theme-shadow-hover);
-}
-
-/* =========================================================
-   MAIN PANELS / CHART / STATUS
-   ========================================================= */
-
-.dashboard-main-grid {
-  display: grid;
-  grid-template-columns: minmax(300px, 0.72fr) minmax(0, 1.65fr);
-  align-items: stretch;
-  gap: 12px;
-}
-
 .dashboard-panel {
   display: flex;
   flex-direction: column;
@@ -450,17 +253,6 @@
   margin: 3px 0 0;
   color: var(--theme-text-secondary);
   font-size: var(--ui-text-xs);
-}
-
-.dashboard-panel-badge {
-  white-space: nowrap;
-  padding: 4px 8px;
-  border: 1px solid var(--app-border);
-  border-radius: 8px;
-  background: var(--app-bg-soft);
-  color: var(--theme-text-secondary);
-  font-size: var(--ui-text-xs);
-  font-weight: var(--ui-weight-medium);
 }
 
 .dashboard-operational-period {
@@ -511,43 +303,6 @@
   transition: width 180ms ease;
 }
 
-.dashboard-status-summary {
-  display: none;
-  grid: none;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 12px 0 8px;
-}
-
-.dashboard-status-summary span {
-  padding: 8px 8px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  text-align: center;
-  font-size: var(--ui-text-xs);
-  font-weight: var(--ui-weight-medium);
-  line-height: 1.2;
-}
-
-.dashboard-status-summary b {
-  display: block;
-  margin-bottom: 2px;
-  font-size: 16px;
-  line-height: 1;
-}
-
-.status-summary-green {
-  border-color: transparent;
-  background: transparent;
-  color: var(--app-success);
-}
-
-.status-summary-red {
-  border-color: transparent;
-  background: transparent;
-  color: var(--app-danger);
-}
-
 .dashboard-status-list {
   flex: 1 1 auto;
   min-height: 0;
@@ -591,12 +346,6 @@
   color: var(--theme-text-primary);
   font-size: 11px;
   font-weight: var(--ui-weight-strong);
-}
-
-.dashboard-status-text {
-  color: inherit;
-  font-size: inherit;
-  line-height: 1.2;
 }
 
 .dashboard-status-row.is-empty > .dashboard-status-identity > strong {
@@ -920,12 +669,6 @@
   color: var(--flow-pencairan-ops);
 }
 
-.dashboard-flow-ops-disbursement-real 
-
-.dashboard-history-party-name.dashboard-flow-neutral {
-  color: var(--flow-gas);
-}
-
 
 .dashboard-history-party > i {
   color: var(--theme-text-muted);
@@ -970,10 +713,6 @@
 
 .dashboard-history-type.dashboard-flow-ops-disbursement {
   color: var(--flow-pencairan-ops);
-}
-
-.dashboard-history-type.dashboard-flow-neutral {
-  color: var(--flow-gas);
 }
 
 .dashboard-history-type.dashboard-flow-operational-expense {
@@ -1109,8 +848,7 @@
   color: var(--flow-real-gas);
 }
 
-.dashboard-flow-gas,
-.dashboard-flow-neutral {
+.dashboard-flow-gas {
   color: var(--flow-gas);
 }
 
@@ -1234,7 +972,6 @@
   border-top: 1px solid var(--app-border-soft);
 }
 
-.dashboard-pagination-summary,
 .dashboard-pagination > span {
   min-width: 100px;
   color: var(--theme-text-secondary);
@@ -1568,14 +1305,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .dashboard-kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .dashboard-main-grid {
-    grid-template-columns: 1fr;
-  }
-
   .dashboard-status-panel,
   .dashboard-history-panel {
     height: auto;
@@ -1591,30 +1320,9 @@
 }
 
 @media (max-width: 760px) {
-  .dashboard-kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 
-  .dashboard-hero {
-    align-items: stretch;
-    justify-content: stretch;
-  }
-
-  .dashboard-hero-actions {
-    width: 100%;
-    align-items: stretch;
-    justify-content: stretch;
-  }
-
-  .dashboard-date-chip,
   .dashboard-transaction-action {
     width: auto;
-  }
-
-  .dashboard-date-chip {
-    flex: 1 1 auto;
-    min-width: 0;
-    justify-content: flex-start;
   }
 
   .dashboard-transaction-action {
@@ -1645,20 +1353,6 @@
   .dashboard-filter-grid > .dashboard-filter-field .custom-select__trigger .custom-select__value,
   .dashboard-date-range-field .date-range-trigger {
     font-size: 13px;
-  }
-
-  .dashboard-kpi {
-    min-height: 112px;
-    padding: 13px;
-  }
-
-  .dashboard-kpi > strong {
-    margin-top: 9px;
-    font-size: 18px;
-  }
-
-  .dashboard-kpi > small {
-    font-size: var(--ui-text-xs);
   }
 
   .dashboard-status-panel,
@@ -1710,17 +1404,9 @@
 }
 
 @media (max-width: 560px) {
-  .dashboard-hero-actions {
-    flex-direction: column;
-  }
 
-  .dashboard-date-chip,
   .dashboard-transaction-action {
     width: 100%;
-  }
-
-  .dashboard-date-chip {
-    justify-content: center;
   }
 
   .dashboard-filter-heading {
@@ -1730,22 +1416,6 @@
   .dashboard-filter-grid {
     grid-template-columns: 1fr;
     gap: 9px;
-  }
-
-  .dashboard-kpi-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .dashboard-kpi {
-    min-height: 96px;
-  }
-
-  .dashboard-status-summary {
-    gap: 6px;
-  }
-
-  .dashboard-status-summary span {
-    padding: 8px 5px;
   }
 
   .dashboard-panel-header {
@@ -1759,11 +1429,6 @@
   .dashboard-panel-header h2,
   .dashboard-panel-header h3 {
     overflow-wrap: anywhere;
-  }
-
-  .dashboard-panel-badge {
-    flex: 0 0 auto;
-    font-size: var(--ui-text-xs);
   }
 
   .dashboard-history-row {
@@ -1795,11 +1460,6 @@
     flex-wrap: wrap;
   }
 
-  .dashboard-pagination-summary {
-    order: 3;
-    width: 100%;
-  }
-
   .dashboard-pagination-controls {
     width: 100%;
     justify-content: center;
@@ -1824,15 +1484,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dashboard-date-chip,
-  .dashboard-kpi,
-  .dashboard-history-row,
-  .dashboard-status-row,
-  .dashboard-status-flags span,
-  .dashboard-transaction-action,
-  .dashboard-history-actions button,
-  .dashboard-pagination-button,
-  .dashboard-pagination-page {
+  .dashboard-history-row, .dashboard-status-row, .dashboard-status-flags span, .dashboard-transaction-action, .dashboard-history-actions button, .dashboard-pagination-button, .dashboard-pagination-page {
     transition: none;
   }
 
@@ -1959,14 +1611,6 @@
 }
 
 
-
-.dashboard-flow-sppg-rent {
-  border-color: color-mix(in srgb, var(--theme-data-amber) 28%, var(--theme-border));
-  background: color-mix(in srgb, var(--theme-data-amber) 8%, var(--theme-surface-soft));
-  color: var(--theme-data-amber);
-}
-
-
 .dashboard-status-flags .status-flag-relawan-salary {
   color: var(--flow-inactive);
 }
@@ -1989,13 +1633,6 @@
 
 .dashboard-status-flags .status-flag-sppg-rent.is-done {
   color: var(--theme-data-amber);
-}
-
-.dashboard-history-party-name.dashboard-flow-sppg-rent {
-  border: 0;
-  background: transparent;
-  color: var(--theme-data-amber);
-  padding: 0;
 }
 
 /* Relawan, PIC, vehicle and SPPG operational expenses share one distinct flow color. */
@@ -2054,36 +1691,6 @@
   background: color-mix(in srgb, var(--theme-danger) 6%, var(--app-surface));
   color: var(--theme-text-secondary);
   white-space: normal;
-}
-
-
-/* Admin-only net RAB balance: the one inverted card, so the balance reads first. */
-.dashboard-kpi-grid > .dashboard-kpi.dashboard-kpi-rab-balance {
-  --kpi-flow: var(--theme-primary);
-  border-color: var(--theme-inverse-surface);
-  background: var(--theme-inverse-surface);
-}
-.dashboard-kpi-grid > .dashboard-kpi.dashboard-kpi-rab-balance > .dashboard-kpi-icon {
-  background: var(--theme-primary-soft);
-}
-.dashboard-kpi-grid > .dashboard-kpi.dashboard-kpi-rab-balance > span,
-.dashboard-kpi-grid > .dashboard-kpi.dashboard-kpi-rab-balance > strong {
-  color: var(--theme-inverse-text);
-}
-.dashboard-kpi-grid > .dashboard-kpi.dashboard-kpi-rab-balance > small {
-  color: color-mix(in srgb, var(--theme-inverse-text) 72%, transparent);
-}
-
-/* =========================================================
-   DASHBOARD OVERVIEW — SUMMARY + FILTER
-   ========================================================= */
-
-.dashboard-overview-grid {
-  display: grid;
-  width: 100%;
-  grid-template-columns: minmax(300px, 0.9fr) minmax(0, 2.1fr);
-  align-items: start;
-  gap: 12px;
 }
 
 .dashboard-summary-panel {
@@ -2149,17 +1756,6 @@
   width: 128px;
   height: 14px;
   justify-self: end;
-}
-
-.dashboard-overview-grid > .dashboard-filter-card {
-  min-width: 0;
-  height: fit-content;
-}
-
-@media (max-width: 1200px) {
-  .dashboard-overview-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 @media (max-width: 560px) {
