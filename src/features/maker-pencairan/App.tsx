@@ -3282,7 +3282,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
             <div className="mp-maker-controls mt-3 mb-2 w-full min-w-0">
               <div className="mp-maker-toolbar flex w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto pb-1">
                 {!fixedKitchen && (
-                  <div className="w-[125.66px] shrink-0">
+                  <div className="w-[190px] max-w-[min(190px,55vw)] shrink-0">
                     <CustomSelect
                       id="workspace-kitchen"
                       aria-label="Pilih dapur"
