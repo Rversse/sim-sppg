@@ -22,9 +22,9 @@
   min-width: 0;
   min-height: 40px;
   height: 40px;
-  align-items: flex-end;
+  align-items: center;
   gap: 8px;
-  padding: 16px 32px 8px;
+  padding: 12px 32px;
   border: 1px solid var(--theme-border-strong);
   border-radius: var(--app-control-radius);
   outline: 0;
@@ -88,8 +88,8 @@
   width: 13px;
   height: 13px;
   flex: 0 0 13px;
-  align-self: flex-end;
-  margin-bottom: 1px;
+  align-self: center;
+  margin: 0;
   color: var(--theme-primary-hover);
 }
 
@@ -108,12 +108,30 @@
 
 .single-date-picker__caret {
   position: absolute;
+  top: 50%;
   right: 11px;
-  bottom: 7px;
+  bottom: auto;
   width: 13px;
   height: 13px;
+  transform: translateY(-50%);
   color: var(--theme-text-muted);
   pointer-events: none;
+}
+
+.single-date-picker--label-above {
+  display: grid;
+  gap: 6px;
+}
+
+.single-date-picker__label--above {
+  position: static;
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+  color: var(--theme-text-secondary);
+  line-height: 1.2;
+  pointer-events: auto;
+  transition: none;
 }
 
 .single-date-picker__popover {
