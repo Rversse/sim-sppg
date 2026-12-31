@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const migrationUrl = new URL(
-  '../supabase/migrations/20261231233623_retire_legacy_profile_roles.sql',
+  '../supabase/migrations/20261231234648_retire_legacy_profile_roles.sql',
   import.meta.url
 )
 const sql = readFileSync(migrationUrl, 'utf8')

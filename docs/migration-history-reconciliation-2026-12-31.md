@@ -1,9 +1,52 @@
-# Rekonsiliasi migration lokal dan produksi — snapshot 1 Januari 2027
+# Rekonsiliasi migration lokal dan produksi — status 1 Januari 2027
 
 Project: `odtrmvghellmcefdwzfx` (SIM-SPPG)  
 Repository: `Rversse/sim-sppg`  
 Branch: `main`  
 Commit repository: `ce711157102bcd0b7c074f97e7d097c95a843f3f`
+
+## Status terkini setelah penerapan Batch 2
+
+Pembaruan ini dibuat setelah migration `retire_legacy_profile_roles` berhasil
+diterapkan pada project produksi.
+
+| Pemeriksaan | Hasil saat ini |
+|---|---:|
+| File migration lokal pada `main` | 137 |
+| Catatan migration produksi | 186 |
+| Nama unik di produksi | 183 |
+| Nama cocok persis | 122 |
+| Nama cocok dengan version ID sama setelah sinkronisasi Batch 2 | 73 |
+| Nama cocok tetapi version ID berbeda | 49 |
+| File/nama yang hanya ada di lokal | 15 |
+| Nama unik produksi yang tidak cocok persis | 61 |
+| Nama produksi yang belum terpetakan setelah normalisasi prefix timestamp | 58 |
+
+Tiga nama produksi menyimpan prefix timestamp tambahan di kolom `name`. Jika
+prefix tersebut dinormalisasi, ketiganya punya kandidat file lokal. Satu
+di antaranya tetap memiliki version ID yang berbeda; dua lainnya juga perlu
+dicocokkan dengan riwayat penerapan sebelum dianggap identik.
+
+File role cleanup disinkronkan ke version produksi yang sebenarnya:
+
+- Produksi: `20261231234648_retire_legacy_profile_roles`
+- Lokal: `supabase/migrations/20261231234648_retire_legacy_profile_roles.sql`
+
+Tiga nama production migration tetap tercatat ganda dengan version berbeda:
+`split_gas_and_ops_disbursement`,
+`dashboard_summary_gas_compatibility`, dan
+`maker_history_daily_snapshot_foundation`.
+
+Migration Batch 2 sudah aktif di produksi. Ini tidak berarti seluruh migration
+historis sudah direkonsiliasi. Jangan menjalankan `supabase db push` sampai
+15 migration lokal-only dan seluruh 49 perbedaan version ditelusuri dan
+diputuskan secara eksplisit. Sebanyak 58 nama produksi yang belum memiliki
+source lokal terverifikasi tetap menjadi catatan historis; jangan membuat
+pengganti SQL berdasarkan nama atau schema saat ini.
+
+---
+
+## Snapshot baseline sebelum penerapan Batch 2
 
 ## Ringkasan hasil read-only
 
@@ -152,19 +195,21 @@ kembali SQL hanya untuk menyamakan nomor.
 | `dashboard_summary_gas_compatibility` | `20260922020138`, `20260922090000` |
 | `maker_history_daily_snapshot_foundation` | `20261116154011`, `20261116154324` |
 
-## Batas deployment dan langkah berikutnya
+## Batas deployment dan langkah berikutnya (status terkini)
 
-- Pemeriksaan ini read-only; tidak ada SQL produksi yang dijalankan.
-- Tidak ada migration yang diubah, dihapus, atau diterapkan pada project produksi.
-- Jangan menjalankan `supabase db push` sampai 15 nama lokal-only, 61 nama
-  production-only, 49 perbedaan version, dan satu version collision selesai
-  ditelusuri menggunakan sumber SQL dan urutan historis yang dapat diverifikasi.
-- Jangan menghapus migration historis, termasuk migration lama yang menyebut
-  role atau endpoint yang sudah pensiun.
-- Setelah sumber SQL berhasil direkonstruksi/dikonfirmasi, dokumentasikan
-  pemetaan version dan lakukan review migration secara terpisah sebelum ada
-  deployment produksi.
+- Migration `retire_legacy_profile_roles` telah berhasil diterapkan pada
+  produksi dengan version `20261231234648`; file lokal memakai version yang sama.
+- Tidak ada migration historis yang dihapus atau ditulis ulang.
+- Jangan menjalankan `supabase db push` sampai 15 nama local-only dan 49
+  perbedaan version ditelusuri dengan sumber SQL dan urutan historis yang
+  dapat diverifikasi.
+- Sebanyak 58 nama produksi belum memiliki source lokal yang dapat dipetakan
+  setelah normalisasi prefix. Pertahankan sebagai catatan historis; jangan
+  membuat SQL pengganti dari nama atau schema saat ini.
+- Tiga nama production migration tercatat dua kali dengan version berbeda.
+- Pertahankan semua migration historis, termasuk yang menyebut role atau
+  endpoint yang sudah pensiun.
 
-Laporan ini menggantikan angka dan status pending migration pada snapshot
-31 Desember 2026 sebelumnya. Laporan baru tidak mengklaim bahwa rekonsiliasi
-historis sudah selesai.
+Laporan ini memuat status produksi setelah Batch 2 dan snapshot baseline
+sebelum Batch 2 untuk tujuan perbandingan. Rekonsiliasi seluruh sejarah
+migration belum selesai.
