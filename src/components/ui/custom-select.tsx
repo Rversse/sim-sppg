@@ -1,4 +1,4 @@
-import { Children, Fragment, isValidElement, useId, type ReactNode } from 'react'
+import { Children, Fragment, isValidElement, useId, useState, type ReactNode } from 'react'
 import { Check, ChevronDown, Search } from 'lucide-react'
 import { Select } from '@base-ui/react/select'
 
@@ -105,12 +105,18 @@ export function CustomSelect({
 }: CustomSelectProps) {
   const generatedId = useId()
   const options = suppliedOptions ?? parseOptions(children)
-  const placeholderOption = options.find((option) => option.value === '')
-  const visibleOptions = options.filter((option) => option.value !== '')
-  const valueProps = value === undefined ? { defaultValue: defaultValue ?? null } : { value: value || null }
-  const selectedLabel = placeholder ?? (placeholderOption ? getText(placeholderOption.label) : 'Pilih')
-  const items = visibleOptions.map((option) => ({
-    value: option.value,
+  const emptyOptionValue = '__custom_select_empty_option__'
+  const normalizedValue = (optionValue: string) => optionValue === '' ? emptyOptionValue : optionValue
+  const valueProps = value === undefined
+    ? { defaultValue: defaultValue === '' ? (options.some((option) => option.value === '') ? emptyOptionValue : null) : defaultValue ?? null }
+    : { value: value === '' ? (options.some((option) => option.value === '') ? emptyOptionValue : null) : value }
+  const selectedLabel = placeholder ?? 'Pilih'
+  const [searchQuery, setSearchQuery] = useState('')
+  const visibleOptions = options.filter((option) =>
+    !searchable || getText(option.label).toLocaleLowerCase().includes(searchQuery.trim().toLocaleLowerCase())
+  )
+  const items = options.map((option) => ({
+    value: normalizedValue(option.value),
     label: option.label
   }))
 
@@ -132,7 +138,7 @@ export function CustomSelect({
           {searchable ? (
             <div className="custom-select__search">
               <Search aria-hidden="true" />
-              <Select.Input aria-label="Cari pilihan" placeholder="Cari..." />
+              <input aria-label="Cari pilihan" placeholder="Cari..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} />
             </div>
           ) : null}
           <Select.List className="custom-select__list">
@@ -146,7 +152,7 @@ export function CustomSelect({
                 {group.options.map((option) => (
                   <Select.Item
                     key={option.value}
-                    value={option.value}
+                    value={normalizedValue(option.value)}
                     disabled={option.disabled}
                     className="custom-select__item"
                   >
@@ -161,10 +167,8 @@ export function CustomSelect({
               </Select.Group>
             ))}
           </Select.List>
-          {searchable ? (
-            <Select.Empty className="custom-select__empty">
-              Tidak ada pilihan yang cocok.
-            </Select.Empty>
+          {searchable && visibleOptions.length === 0 ? (
+            <div className="custom-select__empty">Tidak ada pilihan yang cocok.</div>
           ) : null}
         </Select.Popup>
       </Select.Positioner>
@@ -174,7 +178,7 @@ export function CustomSelect({
   const control = (
     <Select.Root
       {...valueProps}
-      onValueChange={(nextValue) => onChange?.({ target: { value: String(nextValue ?? '') } })}
+      onValueChange={(nextValue) => onChange?.({ target: { value: nextValue === emptyOptionValue ? '' : String(nextValue ?? '') } })}
       disabled={disabled}
       required={required}
       name={name}
@@ -199,7 +203,5 @@ export function CustomSelect({
     </Select.Root>
   )
 
-  return searchable ? (
-    <Select.FilterProvider autoHighlight="always">{control}</Select.FilterProvider>
-  ) : control
+  return control
 }
