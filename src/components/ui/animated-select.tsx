@@ -23,6 +23,7 @@ export function AnimatedSelect({
   className = ''
 }: AnimatedSelectProps) {
   return (
+    <div className={`animated-select ${className}`.trim()}>
     <CustomSelect
       label={label}
       value={value}
@@ -30,8 +31,9 @@ export function AnimatedSelect({
       onChange={(event) => onChange(event.target.value)}
       placeholder={placeholder}
       disabled={disabled}
-      className={className}
+      className="animated-select__control"
       size="lg"
     />
+    </div>
   )
 }
