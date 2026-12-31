@@ -1029,33 +1029,6 @@ body::before, body::after {
   }
 }
 
-/* OPS Real amount: the outer control owns the border and surface.
-   Neutralize the generic modal input skin to prevent a nested/double frame. */
-:root .mp-ops-real-dialog input.mp-ops-real-amount-control {
-  width: 100% !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  height: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  background-color: transparent !important;
-  color: #f1f3f5 !important;
-  -webkit-text-fill-color: #f1f3f5 !important;
-  box-shadow: none !important;
-  outline: none !important;
-  text-align: right !important;
-  font-variant-numeric: tabular-nums;
-}
-:root .mp-ops-real-dialog input.mp-ops-real-amount-control:focus {
-  border: 0 !important;
-  box-shadow: none !important;
-  outline: none !important;
-}
-
-
 /* Unified date controls across every authenticated module. */
 :root .mp-native-module .mp-date-range-trigger {
   box-sizing: border-box;
@@ -1827,18 +1800,6 @@ body::before, body::after {
   -webkit-text-fill-color: var(--color-text) !important;
   filter: none !important;
 }
- :root .mp-native-module .mp-ops-real-form-row > div:focus-within {
-  border-color: var(--color-border-strong) !important;
-  outline: none !important;
-  outline-offset: 0 !important;
-  box-shadow: none !important;
-}
-:root .mp-native-module .mp-ops-real-dialog .mp-ops-real-note-control:focus {
-  border-color: var(--color-border-strong) !important;
-  outline: none !important;
-  box-shadow: none !important;
-}
-
 /* Final correction: neutral focus must win over earlier component-level blue/teal rules. */
 :root .mp-native-module .mp-maker-workspace .mp-form-stack input:focus,
 :root .mp-native-module .mp-maker-workspace .mp-form-stack input:focus-visible,
@@ -1872,34 +1833,6 @@ body::before, body::after {
   -webkit-text-fill-color: var(--color-text) !important;
   filter: none !important;
 }
-/* Removed superseded transparent row-focus reset; the final Pencairan row rule owns this state. */
-:root .mp-native-module .mp-ops-real-dialog .mp-ops-real-form-row > div:focus-within {
-  border-color: var(--color-border-strong) !important;
-  outline: none !important;
-  box-shadow: none !important;
-}
-/* OPS Real amount: the outer wrapper owns the border. Keep the caret neutral/white
-   on focus; do not change the separate Catatan focus treatment. */
-:root .mp-native-module .mp-ops-real-dialog input.mp-ops-real-amount-control:focus,
-:root .mp-native-module .mp-ops-real-dialog input.mp-ops-real-amount-control:focus-visible {
-  border: 0 !important;
-  outline: none !important;
-  box-shadow: none !important;
-  background: transparent !important;
-  background-color: transparent !important;
-  color: var(--color-text) !important;
-  -webkit-text-fill-color: var(--color-text) !important;
-  caret-color: var(--color-text) !important;
-  font-weight: inherit !important;
-  text-shadow: none !important;
-}
-:root .mp-native-module .mp-ops-real-dialog .mp-ops-real-form-row > div:has(> input.mp-ops-real-amount-control):focus-within {
-  border-color: #3a414b !important;
-  outline: none !important;
-  box-shadow: none !important;
-}
-
-
 /* Root-anchored final hover override: one blue rule for normal actions, red for destructive. */
 /* The root ID deliberately outranks feature-level !important hover selectors.
    All enabled action buttons are covered, including History Load/Salin/Back and nav actions. */
@@ -2006,23 +1939,6 @@ html body #root .mp-native-module main .mp-maker-workspace .mp-form-stack .mp-op
   caret-color: var(--color-text) !important;
 }
 
-/* Keep the required-note error animation precise and accessible. */
-:root .mp-ops-real-dialog.mp-ops-real-note-error .mp-ops-real-note-control {
-  border-color: var(--color-danger) !important;
-  box-shadow: 0 0 0 2px var(--color-danger-soft) !important;
-  animation: mp-field-shake 280ms ease-in-out both;
-}
-@keyframes mp-field-shake {
-  0%, 100% { transform: translateX(0); }
-  20%, 60% { transform: translateX(-3px); }
-  40%, 80% { transform: translateX(3px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  :root .mp-ops-real-dialog.mp-ops-real-note-error .mp-ops-real-note-control {
-    animation: none !important;
-  }
-}
-
 /* 2. Focus uses the same two-pixel outline language as buttons.
    No focus fill, no row-wide fill, and no layout shift. */
 html body #root .mp-native-module main .mp-maker-workspace .mp-form-stack :is(
@@ -2042,14 +1958,6 @@ html body #root .mp-native-module main .mp-maker-workspace .mp-form-stack :is(
 
 /* All Pencairan nominal controls accept at most nine digits; the formatter
    may add separators, so the limit is enforced on the digit-only value in TSX. */
-
-/* Keep the requested OPS Real note placeholder behavior without styling its
-   focus border or adding a focus ring. */
-html body #root .mp-native-module .mp-ops-real-dialog .mp-ops-real-note-control:focus::placeholder,
-html body #root .mp-native-module .mp-ops-real-dialog .mp-ops-real-note-control:focus-visible::placeholder {
-  opacity: 0 !important;
-  -webkit-text-fill-color: transparent !important;
-}
 
 /* The only enhanced field focus ring belongs to editable fields on the
    Pencairan workspace (.mp-form-stack). OPS Real is a separate page. */
@@ -2077,26 +1985,6 @@ html body #root .mp-native-module main select.mp-gas-size option,
 html body #root .mp-native-module main .mp-custom-field-wrap.mp-ops-bank > select.mp-custom-field-control option {
   background: #1a1e24;
   color: #f1f3f5;
-}
-
-/* OPS Real amount: eliminate the transient default border on focus.
-   Disable the wrapper transition so the blue focus state appears immediately. */
-html body #root .mp-native-module .mp-ops-real-dialog .mp-ops-real-form-row > div:has(> input.mp-ops-real-amount-control):focus-within {
-  border-color: var(--color-accent) !important;
-  outline: 2px solid var(--color-focus-ring) !important;
-  outline-offset: 2px !important;
-  box-shadow: none !important;
-  transition: none !important;
-}
-html body #root .mp-native-module .mp-ops-real-dialog .mp-ops-real-note-control:focus,
-html body #root .mp-native-module .mp-ops-real-dialog .mp-ops-real-note-control:focus-visible {
-  border-color: var(--color-accent) !important;
-  outline: 2px solid var(--color-focus-ring) !important;
-  outline-offset: 2px !important;
-  background: #1a1e24 !important;
-  background-color: #1a1e24 !important;
-  box-shadow: none !important;
-  transition: none !important;
 }
 
 /* Operational row close: neutral white by default; red glyph only on hover. */
