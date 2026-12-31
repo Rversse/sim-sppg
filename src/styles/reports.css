@@ -1233,11 +1233,11 @@
   grid-template-columns: minmax(220px, 260px) minmax(190px, 230px) auto;
 }
 
-.kpm-history-filter .animated-select {
+.kpm-history-filter .kpm-history-kitchen-select {
   min-width: 190px;
 }
 
-.kpm-history-filter .kpm-history-kitchen-select .animated-select__trigger {
+.kpm-history-filter .kpm-history-kitchen-select {
   display: flex;
   height: 40px;
   min-height: 40px;
@@ -1246,16 +1246,16 @@
   padding: 0 34px 0 12px;
 }
 
-.kpm-history-filter .kpm-history-kitchen-select .animated-select__label {
+.kpm-history-filter .kpm-history-kitchen-select .custom-select__label {
   display: none;
 }
 
-.kpm-history-filter .kpm-history-kitchen-select .animated-select__value {
+.kpm-history-filter .kpm-history-kitchen-select .custom-select__value {
   margin: 0;
   text-align: center;
 }
 
-.kpm-history-filter .kpm-history-kitchen-select .animated-select__chevron {
+.kpm-history-filter .kpm-history-kitchen-select .custom-select__icon {
   right: 11px;
 }
 
@@ -1346,7 +1346,7 @@
   }
 
   .kpm-history-filter .reports-date-range-field,
-  .kpm-history-filter .animated-select {
+  .kpm-history-filter .kpm-history-kitchen-select {
     width: 100%;
     min-width: 0;
   }
