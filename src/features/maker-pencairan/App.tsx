@@ -3291,7 +3291,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
                       placeholder="Pilih dapur"
                       options={(masterData?.kitchens ?? []).map(kitchen => ({ value: kitchen.id, label: kitchen.name }))}
                       size="sm"
-                      className="mp-control-surface h-9 min-h-[36px] w-full px-2.5 text-xs font-semibold text-white"
+                      className="mp-control-surface !h-9 !min-h-[36px] w-full px-2.5 text-xs font-semibold text-white"
                     />
                   </div>
                 )}
