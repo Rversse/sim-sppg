@@ -1659,7 +1659,7 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
     if ((!fixedKitchen && !fixedKitchenId) || !masterData || masterData.kitchens.length !== 1) return
     const assignedKitchen = masterData.kitchens[0]
     if (kitchenId !== assignedKitchen.id) handleKitchenChange(assignedKitchen.id)
-  }, [fixedKitchen, fixedKitchenId, masterData, kitchenId, handleKitchenChange]
+  }, [fixedKitchen, fixedKitchenId, masterData, kitchenId, handleKitchenChange])
 
 
   const activeTransaction =
