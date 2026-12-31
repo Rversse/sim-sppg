@@ -9,6 +9,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 
 export type SingleDatePickerProps = {
   label: string
+  labelPlacement?: 'inside' | 'above'
   value: string
   onChange: (value: string) => void
   placeholder?: string
@@ -119,6 +120,7 @@ function formatDateText(value: string, placeholder: string) {
 
 export function SingleDatePicker({
   label,
+  labelPlacement = 'inside',
   value,
   onChange,
   placeholder = 'Pilih tanggal',
@@ -293,8 +295,11 @@ export function SingleDatePicker({
   return (
     <div
       ref={rootRef}
-      className={`single-date-picker ${open ? 'is-open' : ''} ${className}`.trim()}
+      className={`single-date-picker ${labelPlacement === 'above' ? 'single-date-picker--label-above' : ''} ${open ? 'is-open' : ''} ${className}`.trim()}
     >
+      {labelPlacement === 'above' ? (
+        <label className="single-date-picker__label single-date-picker__label--above" htmlFor={triggerId}>{label}</label>
+      ) : null}
       <button
         id={triggerId}
         type="button"
@@ -305,7 +310,7 @@ export function SingleDatePicker({
         aria-label={label}
         onClick={handleTriggerClick}
       >
-        <span className="single-date-picker__label">{label}</span>
+        {labelPlacement === 'inside' ? <span className="single-date-picker__label">{label}</span> : null}
 
         <CalendarDays className="single-date-picker__icon" aria-hidden="true" />
 
