@@ -1561,14 +1561,13 @@ export function BankPage() {
                 <label>
                   <span>Nama pengirim</span>
                   <CustomSelect aria-label="Rekening pengirim"
+                    placeholder="Pilih pengirim"
                     value={transferForm.accountId}
                     disabled={
                       isSavingTransaction || Boolean(editingTransactionId)
                     }
                     onChange={(event) => handleSenderChange(event.target.value)}
                   >
-                    <option value="">Pilih pengirim</option>
-
                     {senderAccounts.holding.length ? (
                       <optgroup label="Rekening penampung">
                         {senderAccounts.holding.map((account) => (
@@ -1604,6 +1603,7 @@ export function BankPage() {
                 <label>
                   <span>Tujuan transfer</span>
                   <CustomSelect aria-label="Mode tujuan transfer"
+                    placeholder={transferForm.accountId ? 'Pilih Tujuan Transfer' : 'Pilih Pengirim terlebih dahulu'}
                     value={transferForm.destinationMode}
                     disabled={
                       isSavingTransaction ||
@@ -1616,11 +1616,6 @@ export function BankPage() {
                       )
                     }
                   >
-                    <option value="">
-                      {transferForm.accountId
-                        ? 'Pilih Tujuan Transfer'
-                        : 'Pilih Pengirim terlebih dahulu'}
-                    </option>
                     <option value="holding">Rekening penampung</option>
                     <option value="priority">Rekening prioritas</option>
                     <option value="free">Transfer biasa</option>
@@ -1649,6 +1644,11 @@ export function BankPage() {
                       : 'Rekening penampung'}
                   </span>
                   <CustomSelect aria-label="Rekening penerima"
+                    placeholder={!transferForm.destinationMode
+                      ? 'Pilih Tujuan Transfer terlebih dahulu'
+                      : transferForm.destinationMode === 'priority'
+                        ? 'Pilih rekening prioritas'
+                        : 'Pilih rekening penampung'}
                     value={transferForm.recipientAccountId}
                     disabled={
                       isSavingTransaction ||
@@ -1660,14 +1660,6 @@ export function BankPage() {
                       handleRegisteredRecipientChange(event.target.value)
                     }
                   >
-                    <option value="">
-                      {!transferForm.destinationMode
-                        ? 'Pilih Tujuan Transfer terlebih dahulu'
-                        : transferForm.destinationMode === 'priority'
-                          ? 'Pilih rekening prioritas'
-                          : 'Pilih rekening penampung'}
-                    </option>
-
                     {registeredRecipientAccounts.map((account) => (
                       <option key={account.id} value={account.id}>
                         {getAccountLabel(account)}
