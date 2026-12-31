@@ -96,10 +96,6 @@ async function withTransactionOptionsCache<T>(
   return request
 }
 
-export function clearTransactionOptionsCache(): void {
-  transactionOptionsCache.clear()
-}
-
 async function getKitchenName(
   kitchenId: string,
   client: SupabaseClient
@@ -171,31 +167,6 @@ export function getOperationalDestination(
   }
 
   return `${destinationPrefix[targetRole ?? 'akuntan']} ${normalized}`
-}
-
-export async function getActiveKitchens(
-  client: SupabaseClient = supabase
-): Promise<KitchenOption[]> {
-  return withTransactionOptionsCache(
-    'active-kitchens',
-    client,
-    async () => {
-      const { data, error } = await client
-        .from('kitchens')
-        .select('id,name')
-        .eq('is_active', true)
-        .order('name')
-
-      if (error) {
-        throw error
-      }
-
-      return (data ?? []).map((kitchen) => ({
-        value: kitchen.id,
-        label: kitchen.name
-      }))
-    }
-  )
 }
 
 export async function getActiveSuppliers(
@@ -312,27 +283,6 @@ function getIncomeAccountLabel(account: TransactionAccount): string {
 
 function getGasAccountLabel(account: TransactionAccount): string {
   return `${account.name} (${account.bank} - ${account.account_number})`
-}
-
-export async function getAvailableTransactionFlows(
-  kitchenId: string,
-  client: SupabaseClient = supabase
-): Promise<TransactionFlow[]> {
-  if (!kitchenId) {
-    return []
-  }
-
-  const kitchenName = await getKitchenName(kitchenId, client)
-
-  if (!kitchenName) {
-    return []
-  }
-
-  const flows: TransactionFlow[] = ['income', 'expense']
-
-  flows.push('gas', 'ops_disbursement', 'operational_disbursement')
-
-  return flows
 }
 
 export async function getIncomeAccountOptions(
