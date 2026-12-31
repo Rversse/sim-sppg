@@ -238,29 +238,29 @@
    FILTER CONTROLS — SHARED ANIMATED SELECT
    ========================================================= */
 
-.dashboard-filter-grid > .animated-select {
+.dashboard-filter-grid > .custom-select__trigger {
   min-width: 0;
   align-self: stretch;
 }
 
-.dashboard-filter-grid > .animated-select .animated-select__trigger {
+.dashboard-filter-grid > .custom-select__trigger .custom-select__trigger {
   min-height: 56px;
   height: 56px;
   padding: 20px 28px var(--app-control-padding-y, 6px) var(--app-control-padding-x, 8px);
 }
 
-.dashboard-filter-grid > .animated-select .animated-select__label {
+.dashboard-filter-grid > .custom-select__trigger .custom-select__label {
   top: 7px;
   left: 13px;
   font-size: var(--ui-text-xs);
 }
 
-.dashboard-filter-grid > .animated-select .animated-select__value {
+.dashboard-filter-grid > .custom-select__trigger .custom-select__value {
   font-size: 14px;
   font-weight: var(--ui-weight-strong);
 }
 
-.dashboard-filter-grid > .animated-select .animated-select__chevron {
+.dashboard-filter-grid > .custom-select__trigger .custom-select__icon {
   right: 13px;
   width: 17px;
   height: 17px;
@@ -1654,12 +1654,12 @@
 
   .dashboard-date-range-field .date-range-picker,
   .dashboard-date-range-field .date-range-trigger,
-  .animated-select__trigger {
+  .custom-select__trigger {
     min-height: 52px;
     height: 52px;
   }
 
-  .dashboard-filter-grid > .animated-select .animated-select__value,
+  .dashboard-filter-grid > .custom-select__trigger .custom-select__value,
   .dashboard-date-range-field .date-range-trigger {
     font-size: 13px;
   }
