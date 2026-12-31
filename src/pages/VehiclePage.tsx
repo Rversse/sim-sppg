@@ -7,7 +7,7 @@ import { canAccess } from '@/features/auth/role-policy'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/features/auth/use-auth'
 import { useToast } from '@/features/ui/toast-context'
-import { AnimatedSelect } from '@/components/ui/animated-select'
+import { CustomSelect } from '@/components/ui/custom-select'
 import { SingleDatePicker } from '@/components/ui/date-picker'
 import { getActiveKitchens } from '@/features/kitchen/kitchen-service'
 import {
@@ -375,23 +375,26 @@ export function VehiclePage() {
           onChange={(event) => setSearch(event.target.value)}
         />
 
-        <AnimatedSelect
-          label="Dapur"
-          value={kitchenFilter}
-          options={[
-            { value: '', label: 'Semua dapur' },
-            ...kitchens
-              .slice()
-              .sort((a, b) =>
-                a.name.localeCompare(b.name, 'id', { sensitivity: 'base' })
-              )
-              .map((kitchen) => ({
-                value: kitchen.id,
-                label: kitchen.name
-              }))
-          ]}
-          onChange={setKitchenFilter}
-        />
+        <div className="vehicle-toolbar-select">
+          <label htmlFor="vehicle-kitchen-filter">Dapur</label>
+          <CustomSelect
+            id="vehicle-kitchen-filter"
+            value={kitchenFilter}
+            options={[
+              { value: '', label: 'Semua dapur' },
+              ...kitchens
+                .slice()
+                .sort((a, b) =>
+                  a.name.localeCompare(b.name, 'id', { sensitivity: 'base' })
+                )
+                .map((kitchen) => ({
+                  value: kitchen.id,
+                  label: kitchen.name
+                }))
+            ]}
+            onChange={(event) => setKitchenFilter(event.target.value)}
+          />
+        </div>
 
         <span className="vehicle-count">{filtered.length} kendaraan</span>
 
@@ -568,8 +571,9 @@ export function VehiclePage() {
             <div className="vehicle-modal-body">
               <div className="vehicle-grid">
                 <div className="vehicle-field">
-                  <AnimatedSelect
-                    label="Dapur"
+                  <label htmlFor="vehicle-form-kitchen">Dapur</label>
+                  <CustomSelect
+                    id="vehicle-form-kitchen"
                     value={form.kitchen_id}
                     options={[
                       { value: '', label: 'Pilih dapur' },
@@ -578,18 +582,20 @@ export function VehiclePage() {
                         label: kitchen.name
                       }))
                     ]}
-                    onChange={(value) =>
+                    onChange={(event) =>
                       setForm((current) => ({
                         ...current,
-                        kitchen_id: value
+                        kitchen_id: event.target.value
                       }))
                     }
+                    size="md"
                   />
                 </div>
 
                 <div className="vehicle-field">
-                  <AnimatedSelect
-                    label="Jenis kendaraan"
+                  <label htmlFor="vehicle-form-type">Jenis kendaraan</label>
+                  <CustomSelect
+                    id="vehicle-form-type"
                     value={form.vehicle_type}
                     options={[
                       {
@@ -600,12 +606,13 @@ export function VehiclePage() {
                       { value: 'car', label: 'Mobil' },
                       { value: 'motorcycle', label: 'Motor' }
                     ]}
-                    onChange={(value) =>
+                    onChange={(event) =>
                       setForm((current) => ({
                         ...current,
-                        vehicle_type: value as VehicleType
+                        vehicle_type: event.target.value as VehicleType
                       }))
                     }
+                    size="md"
                   />
                 </div>
 
