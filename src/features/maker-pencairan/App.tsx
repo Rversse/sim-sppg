@@ -1571,11 +1571,12 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
     (rule.accounts?.name ?? '').trim().toLocaleLowerCase('id-ID') === 'koperasi arutala'
   )
 
-  const selectedKitchenName = selectedKitchen?.name
   const previewTransaction = useMemo(() => {
-    if (!readOnlyPreview || !fixedKitchenId || !masterData || !selectedKitchenName) return null
-    return makeTransaction(1, today, rabRules, gasRules, selectedKitchenName, masterData)
-  }, [readOnlyPreview, fixedKitchenId, masterData, selectedKitchenName, today, rabRules, gasRules])
+    if (!readOnlyPreview || !fixedKitchenId || !masterData) return null
+    const previewKitchenName = masterData.kitchens.find((kitchen) => kitchen.id === fixedKitchenId)?.name
+    if (!previewKitchenName) return null
+    return makeTransaction(1, today, rabRules, gasRules, previewKitchenName, masterData)
+  }, [readOnlyPreview, fixedKitchenId, masterData, today, rabRules, gasRules])
   const effectiveTransactions = useMemo(
     () => previewTransaction && transactions.length === 0 ? [previewTransaction] : transactions,
     [previewTransaction, transactions]
@@ -1658,7 +1659,12 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
   useEffect(() => {
     if ((!fixedKitchen && !fixedKitchenId) || !masterData || masterData.kitchens.length !== 1) return
     const assignedKitchen = masterData.kitchens[0]
-    if (kitchenId !== assignedKitchen.id) handleKitchenChange(assignedKitchen.id)
+    if (kitchenId === assignedKitchen.id) return
+
+    const timeoutId = window.setTimeout(() => {
+      handleKitchenChange(assignedKitchen.id)
+    }, 0)
+    return () => window.clearTimeout(timeoutId)
   }, [fixedKitchen, fixedKitchenId, masterData, kitchenId, handleKitchenChange])
 
 
@@ -1666,31 +1672,6 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
     effectiveTransactions.find(
       (transaction) => transaction.id === activeTransactionId
     ) ?? effectiveTransactions[0]
-
-  function updateTransaction(
-    transactionId: number,
-    update: Partial<TransactionGroup>
-  ) {
-    setTransactions((current) =>
-      current.map((transaction) =>
-        transaction.id === transactionId
-          ? (() => {
-              const nextTransaction = { ...transaction, ...update }
-              if (!('arutala_by_date' in update) && ('gas' in update || 'operasional' in update || 'arutala_lain_lain' in update)) {
-                nextTransaction.arutala_by_date = {
-                  ...(transaction.arutala_by_date ?? {}),
-                  [nextTransaction.date]: {
-                    gas: nextTransaction.gas ?? [],
-                    lain_lain: (nextTransaction.operasional ?? []).filter((entry) => entry.useArutalaAccount)
-                  }
-                }
-              }
-              return nextTransaction
-            })()
-          : transaction
-      )
-    )
-  }
 
   useEffect(() => {
     if (!selectedKitchen || !activeTransaction) return
@@ -1746,6 +1727,31 @@ function MakerWorkspace({ fixedKitchen = false, fixedKitchenId, readOnlyPreview 
       legacy_gaji: structure.legacy
     })
   }, [activeTransaction, selectedKitchen, masterData])
+
+  function updateTransaction(
+    transactionId: number,
+    update: Partial<TransactionGroup>
+  ) {
+    setTransactions((current) =>
+      current.map((transaction) =>
+        transaction.id === transactionId
+          ? (() => {
+              const nextTransaction = { ...transaction, ...update }
+              if (!('arutala_by_date' in update) && ('gas' in update || 'operasional' in update || 'arutala_lain_lain' in update)) {
+                nextTransaction.arutala_by_date = {
+                  ...(transaction.arutala_by_date ?? {}),
+                  [nextTransaction.date]: {
+                    gas: nextTransaction.gas ?? [],
+                    lain_lain: (nextTransaction.operasional ?? []).filter((entry) => entry.useArutalaAccount)
+                  }
+                }
+              }
+              return nextTransaction
+            })()
+          : transaction
+      )
+    )
+  }
 
   function updateRabEntry(
     transactionId: number,
