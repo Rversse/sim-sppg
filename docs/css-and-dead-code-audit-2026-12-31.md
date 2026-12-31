@@ -25,7 +25,7 @@ Pemeriksaan lanjutan pada snapshot ini memeriksa entry point, import CSS global,
 
 ### Batas pembuktian
 
-Pada pemeriksaan awal tersebut, tidak ada file TypeScript/TSX, fungsi, komponen, hook, helper, konfigurasi, atau migration yang dihapus. Pencarian teks GitHub dan pemeriksaan file satu per satu bukan pengganti analisis graph dependency dari checkout lengkap, terutama untuk pemanggilan dinamis, registrasi runtime, Edge Function, dan SQL/RPC. Pencarian teks GitHub dan pemeriksaan file satu per satu bukan pengganti analisis graph dependency dari checkout lengkap, terutama untuk pemanggilan dinamis, registrasi runtime, Edge Function, dan SQL/RPC.
+Pada pemeriksaan awal tersebut, tidak ada file TypeScript/TSX, fungsi, komponen, hook, helper, konfigurasi, atau migration yang dihapus. Pencarian teks GitHub dan pemeriksaan file satu per satu bukan pengganti analisis graph dependency dari checkout lengkap, terutama untuk pemanggilan dinamis, registrasi runtime, Edge Function, dan SQL/RPC.
 
 Karena itu, laporan ini tidak mengklaim bahwa seluruh dead code lintas repository telah ditemukan atau bahwa seluruh file yang tampak tidak dipakai aman dihapus. Tidak ada penghapusan yang dilakukan tanpa bukti consumer nol.
 
