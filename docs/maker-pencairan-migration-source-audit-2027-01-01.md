@@ -85,6 +85,81 @@ version, atau menyatakan mapping sebagai verifikasi hash eksekusi.
   tetapi belum ada bukti source/version yang cukup untuk memasangkannya dengan
   `ops_real_unique_kitchen_date_guard` di metadata produksi.
 
+## Rantai KPM produksi setelah integrasi awal
+
+Metadata produksi mencatat sembilan migration KPM tambahan yang belum memiliki
+file source SQL pasangan terverifikasi di dua repository yang diperiksa:
+
+| Version produksi | Name produksi |
+|---|---|
+| `20261203020115` | `create_independent_daily_kpm_records` |
+| `20261203020124` | `add_atomic_daily_kpm_batch_save` |
+| `20261203020241` | `show_unfilled_kpm_weekdays_and_latest_per_kitchen` |
+| `20261203020427` | `fix_daily_kpm_batch_json_validation` |
+| `20261203020444` | `fix_daily_kpm_batch_save_aliases` |
+| `20261203042746` | `unify_kpm_initial_and_latest_sources` |
+| `20261203042810` | `fix_kpm_batch_validation_and_classify_first_payout` |
+| `20261208103038` | `sim_sppg_kpm_realtime_version` |
+| `20261230133519` | `maker_kpm_clear_daily_records` |
+
+### Kondisi schema produksi pada 1 Januari 2027
+
+Tabel `public.maker_kpm_daily` dan `public.maker_kpm_daily_history` aktif.
+Catalog menunjukkan:
+
+- `maker_kpm_daily` unik per `(kitchen_id, kpm_date)`; menyimpan
+  `jumlah_kpm`, version, `initial_value`, `initial_source`,
+  `latest_source`, dan `is_cleared`.
+- Constraint nilai KPM berada pada rentang 0–999.999.999; tanggal KPM
+  dibatasi Senin–Jumat.
+- `maker_kpm_daily_history` mencatat actor, tanggal, tindakan
+  `INPUT`, `REVISI`, `DATA_AWAL`, atau `CLEAR`, nilai sebelumnya/berikutnya,
+  dan source type.
+- Kedua tabel mengaktifkan RLS tanpa policy langsung. `anon` dan
+  `authenticated` tidak memiliki SELECT langsung; `service_role` memiliki
+  akses tabel untuk jalur Edge Function.
+
+Fungsi produksi yang ditemukan:
+
+- `maker_kpm_sync_daily` menyinkronkan data dari source `PENCAIRAN` atau
+  `RIWAYAT`, dengan mode `INITIAL` atau `LATEST`, dan menulis event audit.
+- `maker_kpm_daily_batch_save` menjalankan batch save melalui fungsi sync.
+- `maker_kpm_daily_clear` dan `maker_kpm_daily_batch_clear` menandai record
+  sebagai cleared dan menulis event `CLEAR`, bukan menghapus row.
+- `sim_sppg_kpm_daily` membaca data KPM untuk SIM-SPPG, memakai guard role
+  Admin/Operator dan mengecualikan row `is_cleared`; wrapper public memanggil
+  fungsi private.
+- `sim_sppg_kpm_latest` memerlukan sesi dan hanya mengizinkan role
+  Admin/Operator.
+
+RPC penulisan KPM yang diperiksa hanya memberikan EXECUTE ke `service_role`,
+bukan `anon` atau `authenticated`. Read RPC SIM-SPPG memiliki guard role di
+dalam function; privilege EXECUTE tidak menggantikan pemeriksaan role tersebut.
+
+### Kenapa source tidak boleh dipulihkan sebagian
+
+Urutan produksi menunjukkan versi awal `add_maker_kpm_daily` dari Maker
+Pencairan, lalu `remove_standalone_maker_kpm_storage` yang berisi
+`DROP TABLE public.maker_kpm_daily`. Setelah itu, production history mencatat
+`create_independent_daily_kpm_records` dan beberapa migration batch, yang
+membangun ulang KPM sebagai tabel harian dan tabel audit tersendiri.
+
+Repository Maker-Pencairan juga mempunyai
+`add_sim_sppg_kpm_read_rpc` yang membaca `maker_drafts` dan mengizinkan
+role Viewer pada source lamanya. Source tersebut **bukan** bukti untuk
+`sim_sppg_kpm_realtime_version` yang aktif saat ini: implementasi produksi
+sekarang membaca `maker_kpm_daily` dan hanya mengizinkan Admin/Operator.
+Jangan menyamakan kedua function atau mengganti nama file hanya berdasarkan
+kemiripan tujuan.
+
+Sebagian commit aplikasi Maker-Pencairan pada 3 Desember 2026 memperlihatkan
+pemakaian `maker_kpm_daily` dan action batch, tetapi patch commit yang
+diperiksa tidak memuat seluruh SQL migration untuk sembilan record di atas.
+Schema live hanya membuktikan kondisi akhir, bukan source SQL maupun urutan
+perubahan persis. Karena itu, kesembilan migration tetap berstatus
+production-only/source SQL belum terverifikasi. Jangan membuat migration baru
+dari definisi fungsi dan tabel yang aktif.
+
 ## Dependency yang menghalangi pemulihan parsial ke migration aktif
 
 File `remove_standalone_maker_kpm_storage` berisi
