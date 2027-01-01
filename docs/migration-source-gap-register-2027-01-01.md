@@ -17,7 +17,7 @@ Main snapshot: bd4efe538d82df445950df5c21a9f525bcd33761
 | Nama local-only setelah normalisasi prefix timestamp | 5 |
 | Kandidat source berprovenance kuat di repository Maker-Pencairan | 14 |
 | Source SQL historis ditemukan pada commit PR SIM-SPPG (belum execution-hash verified) | 4 |
-| Production-only yang source SQL-nya belum ditemukan pada SIM-SPPG/Maker | 34 |
+| Production-only yang source SQL-nya belum ditemukan pada SIM-SPPG/Maker | 33 |
 | Nama migration yang memiliki duplicate production records | 3 |
 
 Penghitungan menggunakan nama migration unik produksi setelah normalisasi
@@ -75,7 +75,20 @@ Klasifikasi: source recovered dengan provenance Git kuat, bukan bukti hash
 SQL hasil eksekusi produksi. Jangan menyalin ke migration aktif atau
 menjalankan ulang sebelum clean-install dependency chain diverifikasi.
 
-## B. Tiga puluh empat production-only names tanpa source SQL yang ditemukan
+
+## A3. Source SQL KPM ditemukan pada closed PR branch SIM-SPPG
+
+Migration produksi berikut sebelumnya dihitung sebagai source gap:
+
+| Version produksi | Name produksi | Source SQL | Blob SHA |
+|---|---|---|---|
+| 20261208103038 | sim_sppg_kpm_realtime_version | `supabase/migrations/20261208103038_sim_sppg_kpm_realtime_version.sql` pada branch `sim-sppg-update-and-data-sync` | `b329b1a6780ef5a04f1dd296f88e1095e0604a23` |
+
+Bukti: PR #245 (https://github.com/Rversse/sim-sppg/pull/245) ditutup tanpa merge pada 8 Desember 2026. File tercatat sebagai file added pada daftar perubahan PR dengan nama/version yang sama dengan metadata produksi. Branch `sim-sppg-update-and-data-sync` masih terlihat pada daftar branch saat audit lanjutan; jadi ini bukan bukti branch yang sudah dihapus. PR dan file branch memberi provenance source, bukan execution-hash verification.
+
+Dengan temuan ini, jumlah source SQL yang belum ditemukan turun dari 34 menjadi 33. Rincian audit seluruh PR closed/unmerged ada di `docs/closed-pr-branch-migration-source-audit-2027-01-01.md`.
+
+## B. Tiga puluh tiga production-only names tanpa source SQL yang ditemukan
 
 These names are present in production metadata but no exact source SQL was
 found in the inspected SIM-SPPG and Maker-Pencairan repository trees/path
@@ -201,7 +214,6 @@ docs/maker-history-revert-actor-and-lockout-migration-audit-2027-01-01.md.
 | 20261203020444 | fix_daily_kpm_batch_save_aliases | Source SQL not found. |
 | 20261203042746 | unify_kpm_initial_and_latest_sources | Source SQL not found. |
 | 20261203042810 | fix_kpm_batch_validation_and_classify_first_payout | Source SQL not found. |
-| 20261208103038 | sim_sppg_kpm_realtime_version | Source SQL not found; older Maker RPC is not equivalent. |
 | 20261230133519 | maker_kpm_clear_daily_records | Source SQL not found. |
 
 The production KPM model uses maker_kpm_daily and maker_kpm_daily_history,
