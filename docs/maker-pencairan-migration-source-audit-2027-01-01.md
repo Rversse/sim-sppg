@@ -163,6 +163,50 @@ perubahan persis. Karena itu, kesembilan migration tetap berstatus
 production-only/source SQL belum terverifikasi. Jangan membuat migration baru
 dari definisi fungsi dan tabel yang aktif.
 
+### Bukti tambahan dari riwayat commit KPM Maker-Pencairan
+
+Pemeriksaan ulang commit KPM menemukan beberapa source dan perubahan aplikasi
+yang membantu membatasi kandidat, tetapi **tidak menutup sembilan gap produksi**
+di atas:
+
+- Commit `57143cde315d735287770a692bd425da9556ca4c` memperkenalkan
+  `supabase/migrations/20261203100000_add_maker_kpm_daily.sql`
+  (blob `1f9622b233b66767f2c7b44cac56dfe7cd345a74`). Ini adalah migration
+  storage KPM standalone lama. Ia cocok dengan fase awal `add_maker_kpm_daily`,
+  bukan rantai independen yang dibuat setelah tabel standalone dihapus.
+- Commit `b9573620582623555e5519b51dddaa5594db7c37` memperkenalkan
+  `20261203110000_remove_standalone_maker_kpm_storage.sql`
+  (blob `eee6252230759f1f09dab2dc550a8d2a6302bfc2`), yang secara eksplisit
+  menghapus tabel `maker_kpm_daily` beserta RPC standalone lama.
+- Commit `2d905a3a3f6912265ab1f6bed55503b59d4782dc` memperkenalkan
+  `20261203120000_add_atomic_kpm_history_batch_edit.sql`
+  (blob `8166a2bce40159bca9f950d29e68c9ee0f0ec927`). SQL ini membuat
+  `maker_history_kpm_batch_change_atomic` untuk merevisi KPM di payload
+  `maker_drafts`; ia bukan implementasi `maker_kpm_daily_batch_save` yang
+  tercatat pada catalog produksi saat audit.
+- Commit `ac67ed5d8aa9fbe95c0bcad782eb07c11992e83a` memperkenalkan
+  `20261203130000_add_sim_sppg_kpm_read_rpc.sql` (blob
+  `undefined`). RPC tersebut membaca KPM dari `maker_drafts` dan
+  mengizinkan role Viewer pada source lama. Ini sejalan dengan file lokal-only
+  `20261203093000_expose_maker_kpm_to_sim_sppg.sql`, tetapi tidak cocok
+  dengan read RPC produksi aktif yang membaca `maker_kpm_daily` dan
+  membatasi role Admin/Operator.
+- Commit `16fd1d50c80ce0cc6553fb3250b3b67f450af3be` mengubah aplikasi
+  Maker untuk memakai catatan KPM independen berbasis tanggal melalui
+  `maker-history`; commit `77fb0699660a92789f959512225166de7e23220f`
+  menambahkan action `kpm_batch_change`. Kedua commit aplikasi tersebut
+  tidak menyertakan SQL migration untuk tabel dan RPC produksi baru.
+- Commit `86eef73a1454a3bfeb69752d4bb82191cdd677ca` hanya memperbaiki
+  regex validasi pada migration standalone `add_maker_kpm_daily`; bukan
+  source untuk sembilan migration pasca-penghapusan.
+
+Dengan demikian, ada bukti kuat tentang **urutan evolusi aplikasi Maker**:
+storage standalone lama → penghapusan storage standalone → pemindahan KPM ke
+payload HISTORY → implementasi KPM harian independen. Namun source SQL yang
+membuat ulang tabel harian independen dan rangkaian RPC final belum ditemukan
+dalam commit yang diperiksa. Jangan memasangkan migration batch HISTORY lama
+ke migration produksi harian hanya karena keduanya memakai istilah KPM.
+
 ### Migration actor-name tambahan yang belum mempunyai source
 
 Production history juga mencatat `capture_maker_history_actor_names`
@@ -177,6 +221,15 @@ Keduanya memanggil function SECURITY DEFINER dengan search_path
 function yang aktif saat audit sama secara substantif; kondisi ini tidak
 membuktikan SQL migration kedua atau apakah ia dimaksudkan untuk menggantikan
 trigger sebelumnya.
+
+Pencarian commit tambahan pada Maker-Pencairan untuk nama trigger
+`maker_history_capture_actor_name`, istilah `capture actor name`, dan
+`resolve_maker_actor_name` hanya menemukan commit
+`37fd8bd844d8a05d9882dc983e2e0af1eb560963`, yang sudah memuat dua migration
+accountant-name/audit-snapshot. Tidak ditemukan file SQL atau commit terpisah
+yang dapat dipasangkan secara meyakinkan ke
+`capture_maker_history_actor_names`. Karena itu klasifikasi source gap tetap
+belum berubah.
 
 Pemeriksaan row saat audit: 392/392 baris `maker_history` memiliki
 `actor_name` non-empty. Migration ini tetap production-only/source SQL
