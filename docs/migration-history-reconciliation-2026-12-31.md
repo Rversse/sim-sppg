@@ -73,9 +73,7 @@ tersebut pernah dijalankan sebagai migration bernama sama.
 Pemeriksaan tersebut membaca definisi fungsi/view produksi dan metadata migration;
 tidak mengubah schema, data, atau migration history. Kelima file memiliki efek yang terlihat pada definisi schema produksi saat ini;
 namun dua di antaranya mempunyai pengganti yang lebih jelas pada rantai migration
-produksi. Tidak satu pun boleh otomatis dihapus atau dianggap aman untuk
-
-dijalankan ulang. Dua kasus yang sudah mempunyai pengganti produksi yang lebih jelas
+produksi. Tidak satu pun boleh otomatis dihapus atau dianggap aman untuk dijalankan ulang. Dua kasus yang sudah mempunyai pengganti produksi yang lebih jelas
 (`allow_ops_category_neutral_flow` dan implementasi awal RPC KPM) tetap
 dipertahankan sebagai artefak historis sampai seluruh urutan source dibuktikan.
 
