@@ -21,7 +21,7 @@ diterapkan pada project produksi.
 | File/nama yang hanya ada di lokal (pencocokan nama persis) | 8 |
 | Nama unik produksi yang tidak cocok persis | 54 |
 | Nama lokal-only setelah normalisasi prefix timestamp | 5 |
-| Nama produksi belum terpetakan setelah normalisasi prefix timestamp | 51 |
+| Nama produksi belum terpetakan setelah normalisasi prefix timestamp | 52 |
 
 Tiga record produksi menyimpan prefix timestamp tambahan di kolom `name`.
 Setelah dinormalisasi, ketiganya mempunyai file lokal dengan version ID yang
@@ -41,14 +41,14 @@ Migration Batch 2 sudah aktif di produksi. Sebanyak 56 file kini
 selaras dengan version produksinya: 49 rename nama persis, enam alias migration
 yang diverifikasi lewat commit/blob, dan satu migration PIC duplicate yang
 baru diterapkan di produksi. Isi SQL pada rename tidak berubah. Masih ada
-lima nama lokal-only dan 51 nama produksi yang belum terpetakan setelah
+lima nama lokal-only dan 52 nama produksi yang belum terpetakan setelah
 normalisasi prefix.
 
 Migration PIC duplicate kini tercatat sebagai:
 - Produksi: `20270101000938_distinguish_pic_school_posyandu_maker_duplicates`
 - Lokal: `supabase/migrations/20270101000938_distinguish_pic_school_posyandu_maker_duplicates.sql`
 
-Jangan menjalankan `supabase db push` sampai lima file lokal-only dan 51
+Jangan menjalankan `supabase db push` sampai lima file lokal-only dan 52
 record produksi yang belum terpetakan direkonsiliasi. Jangan membuat SQL
 pengganti berdasarkan nama atau schema saat ini.
 
