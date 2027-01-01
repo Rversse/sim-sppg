@@ -244,6 +244,7 @@ DECLARE
   v_call_args text;
   v_wrapper_body text;
   v_volatility text;
+  v_public_signature text;
   v_private_signature text;
 BEGIN
   FOR fn IN
@@ -254,8 +255,7 @@ BEGIN
       pg_get_function_arguments(p.oid) AS full_args,
       pg_get_function_result(p.oid) AS result_type,
       p.provolatile,
-      p.pronargs,
-      p.oid::regprocedure::text AS public_signature
+      p.pronargs
     FROM pg_proc p
     JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public'
@@ -307,10 +307,12 @@ BEGIN
       ELSE 'VOLATILE'
     END;
 
-    -- Keep a stable copy of the qualified signature for ACL updates.
-    v_private_signature := replace(fn.public_signature, 'public.', 'maker_private.');
+    -- Build fully-qualified signatures explicitly; regprocedure text can omit
+    -- the schema when it happens to be present in the active search_path.
+    v_public_signature := format('public.%I(%s)', fn.proname, fn.identity_args);
+    v_private_signature := format('maker_private.%I(%s)', fn.proname, fn.identity_args);
 
-    EXECUTE format('ALTER FUNCTION %s SET SCHEMA maker_private', fn.public_signature);
+    EXECUTE format('ALTER FUNCTION %s SET SCHEMA maker_private', v_public_signature);
 
     EXECUTE format(
       'CREATE FUNCTION public.%I(%s) RETURNS %s
