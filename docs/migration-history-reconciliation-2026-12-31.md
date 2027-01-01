@@ -3,7 +3,7 @@
 Project: `odtrmvghellmcefdwzfx` (SIM-SPPG)  
 Repository: `Rversse/sim-sppg`  
 Branch: `main`  
-Snapshot source commit: `bf33588c683b61711e22a07fbc66014fdea453d0`
+Snapshot source commit: `6767175eb72960dd9b5feff7fb12dd94c40ef2fd`
 
 ## Status terkini setelah penerapan Batch 2
 
@@ -70,6 +70,15 @@ disupersesi oleh `simplify_transfer_lainnya_into_income` pada version
 `20261008043226`. Source SQL kedua migration awal belum ditemukan, sehingga
 keduanya tetap termasuk dalam 52 nama produksi yang belum terpetakan. Lihat
 `docs/transfer-lainnya-migration-audit-2027-01-01.md`.
+
+Audit importer Maker juga menemukan empat migration produksi-only
+(`import_maker_transactions`, `enforce_maker_source_amount`,
+`harden_maker_batch_duplicates`, `validate_real_ops_mapping`) yang source SQL
+awalnya belum ditemukan. Checkpoint berikutnya sudah memiliki source lokal
+yang terverifikasi di commit `025b288`, tetapi tidak cukup untuk merekonstruksi
+empat migration awal. Bukti fungsi, tabel batch, RLS, dan ACL dicatat di
+`docs/maker-import-migration-source-audit-2027-01-01.md`. Keempat nama tetap
+termasuk dalam 52 production-only names.
 
 Untuk KPM, sembilan migration produksi-only setelah integrasi awal telah
 dicatat beserta struktur tabel, history, fungsi, dan privilege produksi.
