@@ -3,7 +3,7 @@
 Project: `odtrmvghellmcefdwzfx` (SIM-SPPG)  
 Repository: `Rversse/sim-sppg`  
 Branch: `main`  
-Snapshot source commit: `faf40ccf1134b4adda5e332f18a8ff84cdf1a01e`
+Snapshot source commit: `546dc2a45bc96942f2b549c7866b8aaaf25a6b0b`
 
 ## Status terkini setelah penerapan Batch 2
 
@@ -51,6 +51,35 @@ Migration PIC duplicate kini tercatat sebagai:
 Jangan menjalankan `supabase db push` sampai lima file lokal-only dan 52
 record produksi yang belum terpetakan direkonsiliasi. Jangan membuat SQL
 pengganti berdasarkan nama atau schema saat ini.
+
+---
+
+## Audit lima file lokal-only — verifikasi produksi 1 Januari 2027
+
+Lima file berikut masih tidak mempunyai pasangan nama/version yang tepat pada
+metadata migration produksi setelah normalisasi prefix. Pemeriksaan read-only
+terhadap definisi fungsi dan view aktif membuktikan sebagian efeknya masih ada
+di produksi, tetapi keberadaan efek tidak otomatis membuktikan bahwa SQL file
+tersebut pernah dijalankan sebagai migration bernama sama.
+
+| File lokal-only | Hasil pemeriksaan produksi | Status rekonsiliasi |
+|---|---|---|
+| `20261026181000_allow_ops_category_neutral_flow.sql` | Validator aktif mewajibkan mapping Neutral untuk transaksi GAS dan OPS. Migration produksi `20261205000756_require_neutral_mapping_for_gas_and_ops` tercatat dan menerapkan aturan yang lebih luas. | **Tersupersesi** oleh migration produksi yang lebih baru. Jangan jalankan ulang versi lokal yang lebih sempit. |
+| `20261117143000_support_warungbitung_rab_b3_output.sql` | `import_maker_transactions` aktif mengenali label RAB B3 dan header counter. Migration produksi `20261125074052_validate_maker_request_header_markers` tercatat, tetapi sumber lengkap perubahan RAB B3 belum dapat dipasangkan ke satu record produksi. | Efek utama **terlihat aktif**; provenance SQL lengkap masih belum terbukti. Pertahankan file dan jangan replay. |
+| `20261203093000_expose_maker_kpm_to_sim_sppg.sql` | RPC KPM aktif kini membaca `maker_kpm_daily`, mengecualikan baris yang sudah cleared, dan membatasi akses ke Admin/Operator. Riwayat produksi mencatat `20261208103038_sim_sppg_kpm_realtime_version`, `20261230135928_exclude_cleared_kpm_from_sim_history`, serta role cleanup `20261231234648`. | Implementasi awal sudah **digantikan rantai migration berikutnya**. Jangan replay fungsi awal yang membaca `maker_drafts`. |
+| `20261208110000_include_gas_in_balance_ledger.sql` | View aktif `kitchen_balance_ledger` memuat transaksi GAS, event `auto_gas`, dan audit yang belum terklasifikasi. Riwayat produksi mencatat beberapa rebuild view, tetapi tidak ada record dengan nama `include_gas_in_balance_ledger`. | Efek GAS **terlihat aktif**, tetapi migration sumber persisnya belum terpetakan. Jangan jalankan file lokal karena dapat menimpa versi view yang lebih baru. |
+| `20261216130000_include_neutral_ops_in_dashboard_arutala_status.sql` | Fungsi aktif `get_dashboard_daily_status` menghitung transaksi Neutral GAS dan OPS pada rekening Koperasi Arutala yang termapping Neutral. Migration produksi `20261205000803_fix_dashboard_daily_gas_neutral_mapping` hanya memuat kondisi GAS; record untuk tambahan OPS belum ditemukan. | Efek GAS+OPS **terlihat aktif**, tetapi pencatatan migration sumber persisnya belum terpetakan. Jangan replay fungsi lokal. |
+
+Pemeriksaan tersebut membaca definisi fungsi/view produksi dan metadata migration;
+tidak mengubah schema, data, atau migration history. Kelima file memiliki efek yang terlihat pada definisi schema produksi saat ini;
+namun dua di antaranya mempunyai pengganti yang lebih jelas pada rantai migration
+produksi. Tidak satu pun boleh otomatis dihapus atau dianggap aman untuk dijalankan ulang. Dua kasus yang sudah mempunyai pengganti produksi yang lebih jelas
+(`allow_ops_category_neutral_flow` dan implementasi awal RPC KPM) tetap
+dipertahankan sebagai artefak historis sampai seluruh urutan source dibuktikan.
+
+**Keputusan deployment:** jangan jalankan `supabase db push`. Lima file ini
+belum boleh dipakai sebagai daftar pending migration; statusnya harus
+direkonsiliasi terhadap urutan source SQL dan metadata produksi lebih lanjut.
 
 ---
 
