@@ -186,7 +186,7 @@ di atas:
   tercatat pada catalog produksi saat audit.
 - Commit `ac67ed5d8aa9fbe95c0bcad782eb07c11992e83a` memperkenalkan
   `20261203130000_add_sim_sppg_kpm_read_rpc.sql` (blob
-  `undefined`). RPC tersebut membaca KPM dari `maker_drafts` dan
+  `c7353119ffa2bd10df63374e10538410c0adda6f`). RPC tersebut membaca KPM dari `maker_drafts` dan
   mengizinkan role Viewer pada source lama. Ini sejalan dengan file lokal-only
   `20261203093000_expose_maker_kpm_to_sim_sppg.sql`, tetapi tidak cocok
   dengan read RPC produksi aktif yang membaca `maker_kpm_daily` dan
@@ -309,3 +309,148 @@ ditemukan, bukan satu per satu secara terpisah.
 - Tidak ada migration metadata, schema, atau data produksi yang diubah.
 - `supabase db push` tetap ditahan sampai seluruh source chain yang relevan
   direkonsiliasi.
+
+
+## Sweep lintas seluruh kelompok gap — 1 Januari 2027
+
+Audit lanjutan dilakukan secara batch pada commit history kedua repository,
+termasuk pencarian nama migration, nama function/trigger, istilah domain,
+serta pemeriksaan patch commit yang relevan. Hasil di bawah adalah bukti
+provenance tambahan; bukan izin untuk menjalankan atau merekonstruksi SQL.
+
+### Maker Auth dan account setup
+
+Pencarian commit dengan nama migration exact berikut pada Maker-Pencairan
+tidak menghasilkan pasangan SQL/commit yang dapat dipastikan:
+
+- `maker_custom_auth_foundation`
+- `maker_private_auth_rate_limit`
+- `maker_credentials_pbkdf2_default`
+- `maker_one_time_admin_bootstrap`
+- `maker_private_rpc_public_service_wrappers`
+- `maker_bootstrap_admin_public_service_wrapper`
+- `maker_one_account_per_kitchen`
+- `maker_per_kitchen_login_lockout`
+- `allow_admin_password_credential_type`
+
+Pencarian istilah yang lebih luas menemukan commit
+`f49200061d00a142ee17c94914144936877885af` (16 November 2026), yang
+melacak source Edge Function `maker-bootstrap-admin`,
+`maker-master-data`, dan `maker-master-data-secure`. Patch tersebut adalah
+source aplikasi/Edge Function, bukan sembilan migration SQL di atas. File
+bootstrap yang ada pada commit itu juga sudah berupa endpoint retired dengan
+respons HTTP 410; tidak dapat dipakai sebagai source migration bootstrap
+produksi.
+
+Commit UI/admin pada 2 Desember dan perbaikan alur login/password pada
+17 November menunjukkan evolusi aplikasi, tetapi tidak menyediakan file SQL
+untuk sembilan migration tersebut. Karena itu kelompok Maker Auth tetap
+belum terpulihkan sebagai pasangan migration produksi. Migration
+`maker_admin_login_lockout` yang sudah masuk daftar 14 kandidat kuat tetap
+dipisahkan; jangan menganggapnya sebagai pengganti seluruh kelompok Auth.
+
+### HISTORY, snapshot, dan actor name
+
+Dua kandidat berbeda untuk duplicate production migration
+`maker_history_daily_snapshot_foundation` tetap sebagaimana analisis di atas:
+blob SIM-SPPG yang direvert dan blob Maker-Pencairan yang berbeda. Keduanya
+tidak boleh digabung atau dipilih hanya berdasarkan nama.
+
+Pencarian tambahan untuk actor-name tetap hanya menemukan commit
+`37fd8bd844d8a05d9882dc983e2e0af1eb560963`. File migration itu menangani
+accountant-name source dan audit snapshots, tetapi belum membuktikan source
+terpisah bagi `capture_maker_history_actor_names`.
+
+### Transfer Lainnya
+
+Riwayat SIM-SPPG mengonfirmasi ada migration file Transfer Lainnya yang
+kemudian dihapus sebagai superseded pada commit
+`ffd36c00e49a895c306a5395880ed00843f558db`. Patch penghapusan
+memperlihatkan isi SQL historisnya: flow Transfer Lainnya diarahkan kembali
+ke ledger `transactions`/RAB yang sudah ada, termasuk perubahan nullable
+`kitchen_id`, constraint flow/category, penghapusan tabel lama
+`other_income_transactions`, dan penggantian validator transaksi.
+
+Commit `23469a4393a01df0ef5b1b393e03022b2fc781d9` menyatakan bahwa version
+filename final diselaraskan dengan migration yang sudah diterapkan. Ini
+menguatkan dugaan supersession/rename pada rantai Transfer Lainnya, tetapi
+tidak dengan sendirinya membuktikan dua record production-only mana yang
+merujuk ke blob tertentu. Keduanya tetap diklasifikasikan sebagai probable
+supersession, bukan source recovery terverifikasi. File yang sudah dihapus
+tidak dikembalikan ke folder migration aktif.
+
+### OPS Harian salary mapping dan Pengawas
+
+Commit `316ca8e2b817efab71294ae3be1294167ecbd2ba` memuat SQL migration
+untuk mengubah resolusi kategori OPS HARIAN berdasarkan detail gaji Akuntan
+dan Ahli Gizi. Migration tersebut memodifikasi definisi
+`import_maker_transactions` secara terarah dan abort bila anchor tidak
+ditemukan.
+
+Commit `4da24bf300c33045b6e58b47c2f9d48859b9bf32` memuat file
+`supabase/migrations/20261201035614_force_ops_harian_pengawas_salary_audit_only.sql`
+serta test dan perubahan aplikasi untuk memastikan Gaji Pengawas Keuangan
+dan Gaji Pengawas Gizi hanya disimpan untuk audit. SQL migration menambahkan
+guard server-side berdasarkan raw source line dan detail, sehingga client
+tidak dapat mengubah disposition menjadi transaksi.
+
+Dua temuan ini merupakan source SQL historis yang nyata untuk evolusi
+salary/OPS Harian. Namun commit search saja belum cukup untuk memasangkan
+masing-masing blob ke seluruh tiga nama/version production-only yang ada
+dalam register. Mapping exact harus tetap menunggu perbandingan version/name
+dan blob dari history produksi. Jangan menyalin atau menjalankan ulang
+migration tersebut.
+
+### Routing Arutala dan OPS netral
+
+Commit `9e17a5137d766fd8adc26874990452590a97ca2f` memperkenalkan migration
+`20261116065048_route_arutala_legacy_lain_lain_to_neutral_ops_20261116.sql`.
+Patch mengubah import legacy Arutala dari neutral/Lain-lain menjadi neutral/OPS
+dan memperketat validasi di function import. Ini bukti source historis yang
+lebih spesifik daripada sekadar kemiripan label.
+
+Commit `a9a5e83bd6e95bb39e13af9ad2a2f6e81c3368d1` kemudian menambahkan
+dukungan rekening Arutala BRI untuk Cihaur dan Sukaraja melalui migration
+`20261204110000_support_arutala_bri_for_cihaur_sukaraja.sql`. Perubahan ini
+memperluas pemilihan rekening berdasarkan mapping dapur dan tidak boleh
+disamakan dengan migration routing neutral Arutala sebelumnya.
+
+Kedua source tersebut adalah bukti evolusi aplikasi SIM-SPPG, tetapi
+pencocokan ke dua record production-only netral Arutala tetap harus
+menggunakan version/name produksi yang tepat; jangan menganggap semua
+migration Arutala sebagai satu source.
+
+### Transactions SELECT policies
+
+Sweep ini tidak menemukan commit SQL tambahan yang dapat dipasangkan dengan
+dua migration SELECT policy yang masih menjadi gap. Hasil sebelumnya pada
+PR #341 tetap menjadi referensi utama untuk kelompok ini. Tidak ada perubahan
+status recovery dari batch ini.
+
+### OPS Real, KPM, dan batas kesimpulan
+
+Commit OPS Real `8c5f484455d472b3fb9b98563230b318c42d2586` memperlihatkan
+migration `20261124130000_add_ops_disbursement_real_flow.sql` dan perubahan
+aplikasi terkait. Ini bukan bukti untuk source Maker
+`ops_real_one_per_kitchen_date`; perbedaan identitas transaksi dan guard
+sudah dijelaskan pada bagian perbandingan OPS Real.
+
+Commit KPM `eec1568d0464a46c9c65659d17fa91b677de1ff2` menambahkan action
+aplikasi `kpm_daily_batch_clear` dan memanggil RPC
+`maker_kpm_daily_batch_clear`, tetapi patch tersebut tidak memuat SQL
+migration pembentuk RPC. Temuan ini mendukung keberadaan alur clear di
+aplikasi, bukan pemulihan source migration
+`maker_kpm_clear_daily_records`.
+
+### Rekap dampak pada register
+
+Sweep ini menambahkan bukti source historis untuk OPS Harian salary,
+Pengawas audit-only, routing Arutala, dan perubahan aplikasi KPM. Bukti
+tersebut belum cukup untuk mengubah jumlah pasangan production-only yang
+terverifikasi. Angka register 34 source gap yang belum terpulihkan tetap
+dipertahankan; probable supersession, duplicate provenance, dan source
+candidate yang belum cocok tetap berada pada kategori terpisah.
+
+Tidak ada migration SQL aktif yang ditambahkan, diubah, atau dihapus.
+Tidak ada operasi database, migration repair, atau `supabase db push`
+dijalankan.
