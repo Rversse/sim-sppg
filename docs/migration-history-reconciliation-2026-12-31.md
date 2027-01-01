@@ -3,7 +3,7 @@
 Project: `odtrmvghellmcefdwzfx` (SIM-SPPG)  
 Repository: `Rversse/sim-sppg`  
 Branch: `main`  
-Snapshot source commit: `6767175eb72960dd9b5feff7fb12dd94c40ef2fd`
+Snapshot source commit: `ecd9b63f0770f9d8c274e8d40af8d60249bd1493`
 
 ## Status terkini setelah penerapan Batch 2
 
@@ -79,6 +79,17 @@ yang terverifikasi di commit `025b288`, tetapi tidak cukup untuk merekonstruksi
 empat migration awal. Bukti fungsi, tabel batch, RLS, dan ACL dicatat di
 `docs/maker-import-migration-source-audit-2027-01-01.md`. Keempat nama tetap
 termasuk dalam 52 production-only names.
+
+Audit Guest/passwordless menemukan satu migration produksi-only
+`remove_passwordless_guest_access_and_account` (version
+`20261208001805`) yang source SQL-nya tidak ditemukan. Database produksi
+sekarang tidak mempunyai role Guest, profile username `guest`, guest-specific
+function, table, atau policy. Dua migration lama yang membangun overview bank
+Guest masih ada dalam folder lokal; keduanya membuat helper Guest-only.
+Perbedaan clean-install dan bukti live dicatat di
+`docs/guest-access-retirement-migration-audit-2027-01-01.md`. Source SQL
+pensiun Guest tetap belum terverifikasi dan masih dihitung dalam 52
+production-only names.
 
 Untuk KPM, sembilan migration produksi-only setelah integrasi awal telah
 dicatat beserta struktur tabel, history, fungsi, dan privilege produksi.
