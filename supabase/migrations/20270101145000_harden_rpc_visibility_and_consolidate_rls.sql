@@ -5,8 +5,6 @@
 -- Also consolidate eight pairs of permissive RLS policies into one policy per
 -- table/operation. Each combined predicate is the OR of the original predicates.
 
-BEGIN;
-
 -- ---------------------------------------------------------------------------
 -- 1. Consolidate equivalent role-scoped SELECT policies.
 -- ---------------------------------------------------------------------------
@@ -354,4 +352,3 @@ $migration$;
 
 NOTIFY pgrst, 'reload schema';
 
-COMMIT;
