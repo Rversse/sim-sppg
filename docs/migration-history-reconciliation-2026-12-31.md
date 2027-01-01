@@ -3,7 +3,7 @@
 Project: `odtrmvghellmcefdwzfx` (SIM-SPPG)  
 Repository: `Rversse/sim-sppg`  
 Branch: `main`  
-Commit repository: `d6d794b43626a0cc8b3bb0f7cf4050c0a3a66dab`
+Snapshot source commit: `faf40ccf1134b4adda5e332f18a8ff84cdf1a01e`
 
 ## Status terkini setelah penerapan Batch 2
 
@@ -136,10 +136,13 @@ mengubah isi SQL.
 | `20261019195000_allow_arutala_income_mapping_for_lain_lain.sql` | `20261019113618_allow_arutala_income_mapping_for_lain_lain_20261019.sql` |
 | `20261019200000_restrict_lain_lain_ops_mapping_resolution.sql` | `20261019113947_restrict_lain_lain_ops_mapping_resolution_20261019.sql` |
 
-Selain 55 migration yang telah dipetakan, masih ada enam file lokal-only dan
-52 record produksi yang belum mempunyai pasangan sumber yang dapat diverifikasi.
-Jangan menghapus atau menggabungkan migration historis hanya karena tampak
-serupa.
+Setelah seluruh penyelarasan di atas, 129 nama migration lokal cocok persis
+dengan metadata produksi dan seluruh 129 version ID-nya sama. Masih ada delapan
+file lokal-only menurut pencocokan nama persis; tiga di antaranya cocok setelah
+prefix timestamp pada nama produksi dinormalisasi, sehingga tersisa lima nama
+lokal-only. Ada 52 nama produksi yang belum mempunyai pasangan file lokal yang
+dapat diverifikasi. Jangan menghapus atau menggabungkan migration historis
+hanya karena tampak serupa.
 
 ---
 
@@ -297,11 +300,13 @@ kembali SQL hanya untuk menyamakan nomor.
 - Migration `retire_legacy_profile_roles` telah berhasil diterapkan pada
   produksi dengan version `20261231234648`; file lokal memakai version yang sama.
 - Tidak ada migration historis yang dihapus atau ditulis ulang.
-- Tidak ada lagi perbedaan version di antara 122 migration dengan nama
-  persis sama; 49 filename telah diselaraskan ke version produksi tanpa
-  mengubah SQL.
-- Jangan menjalankan `supabase db push` sampai 12 nama lokal-only dan 58 nama
-  produksi yang belum terpetakan setelah normalisasi prefix selesai
+- Tidak ada lagi perbedaan version di antara 129 migration dengan nama
+  persis sama. Sebanyak 49 filename telah diselaraskan ke version produksi
+  tanpa mengubah SQL; enam alias dan satu migration PIC duplicate juga telah
+  dipetakan melalui bukti provenance.
+- Snapshot terbaru menyisakan delapan file lokal-only berdasarkan nama persis
+  (lima setelah normalisasi prefix timestamp) dan 52 nama produksi yang belum
+  terpetakan. Jangan menjalankan `supabase db push` sampai seluruhnya
   direkonsiliasi dengan source SQL dan urutan historis yang dapat diverifikasi.
 - Enam pasangan nama mirip di atas masih kandidat, bukan mapping terverifikasi.
   Pertahankan file historis; jangan membuat SQL pengganti dari nama atau schema.
