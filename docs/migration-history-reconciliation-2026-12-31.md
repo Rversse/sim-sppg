@@ -15,13 +15,13 @@ diterapkan pada project produksi.
 | File migration lokal pada `main` | 137 |
 | Catatan migration produksi | 186 |
 | Nama unik di produksi | 183 |
-| Nama cocok persis | 122 |
-| Nama cocok dengan version ID sama setelah penyelarasan 49 file | 122 |
+| Nama cocok persis | 128 |
+| Nama cocok dengan version ID sama setelah penyelarasan 55 file | 128 |
 | Nama cocok tetapi version ID berbeda | 0 |
-| File/nama yang hanya ada di lokal (pencocokan nama persis) | 15 |
-| Nama unik produksi yang tidak cocok persis | 61 |
-| Nama lokal-only setelah normalisasi prefix timestamp | 12 |
-| Nama produksi belum terpetakan setelah normalisasi prefix timestamp | 58 |
+| File/nama yang hanya ada di lokal (pencocokan nama persis) | 9 |
+| Nama unik produksi yang tidak cocok persis | 55 |
+| Nama lokal-only setelah normalisasi prefix timestamp | 6 |
+| Nama produksi belum terpetakan setelah normalisasi prefix timestamp | 52 |
 
 Tiga record produksi menyimpan prefix timestamp tambahan di kolom `name`.
 Setelah dinormalisasi, ketiganya mempunyai file lokal dengan version ID yang
@@ -37,13 +37,12 @@ Tiga nama production migration tetap tercatat ganda dengan version berbeda:
 `dashboard_summary_gas_compatibility`, dan
 `maker_history_daily_snapshot_foundation`.
 
-Migration Batch 2 sudah aktif di produksi. Sebanyak 49 file yang
-sebelumnya berbeda version kini memakai prefix version produksi yang sama;
-isi SQL tidak diubah. Masih ada 12 nama lokal-only dan 58 nama produksi yang
-belum terpetakan setelah normalisasi prefix timestamp. Enam pasangan nama
-terlihat mirip tetapi belum dianggap identik tanpa pemeriksaan isi SQL.
+Migration Batch 2 sudah aktif di produksi. Sebanyak 55 file (49 nama
+persis dan enam alias yang terverifikasi melalui commit/blob) kini memakai
+version produksi yang sama; isi SQL tidak diubah. Masih ada 6 nama lokal-only
+dan 52 nama produksi yang belum terpetakan setelah normalisasi prefix.
 
-Jangan menjalankan `supabase db push` sampai 12 file lokal-only dan 58
+Jangan menjalankan `supabase db push` sampai enam file lokal-only dan 52
 record produksi yang belum terpetakan direkonsiliasi. Jangan membuat SQL
 pengganti berdasarkan nama atau schema saat ini.
 
@@ -115,23 +114,26 @@ Karena itu, catatan ini tidak mengklaim mempunyai hash SQL yang disimpan
 langsung oleh Supabase. Tidak ada SQL yang dijalankan ulang atau diubah
 sebagai bagian dari penyelarasan ini.
 
-### Nama yang masih perlu ditelusuri
+### Enam alias migration yang telah diselaraskan
 
-Enam pasangan berikut mirip secara semantik, tetapi nama produksi dan lokal
-berbeda sehingga belum digabungkan atau di-rename:
+Keenam file di bawah memiliki blob SHA lokal yang sama dengan blob pada commit
+GitHub yang memperkenalkan file; commit tersebut berada di sekitar timestamp
+version produksi. Nama file kini diselaraskan dengan metadata produksi tanpa
+mengubah isi SQL.
 
-| Nama lokal | Kandidat nama produksi |
+| File lokal sebelumnya | File setelah diselaraskan |
 |---|---|
-| `add_sppg_rent_to_dashboard_summary` | `add_sppg_rent_dashboard_summary` |
-| `replace_checklist_with_operational_transactions` | `replace_daily_disbursement_checklist_with_operational_transactions` |
-| `support_generic_neutral_lain_lain` | `support_generic_neutral_lain_lain_20261019` |
-| `restrict_lain_lain_allow_destinations` | `restrict_lain_lain_allow_destinations_20261019` |
-| `allow_arutala_income_mapping_for_lain_lain` | `allow_arutala_income_mapping_for_lain_lain_20261019` |
-| `restrict_lain_lain_ops_mapping_resolution` | `restrict_lain_lain_ops_mapping_resolution_20261019` |
+| `20261005151000_add_sppg_rent_to_dashboard_summary.sql` | `20261005083536_add_sppg_rent_dashboard_summary.sql` |
+| `20261006143000_replace_checklist_with_operational_transactions.sql` | `20261006143618_replace_daily_disbursement_checklist_with_operational_transactions.sql` |
+| `20261019183000_support_generic_neutral_lain_lain.sql` | `20261019111740_support_generic_neutral_lain_lain_20261019.sql` |
+| `20261019194000_restrict_lain_lain_allow_destinations.sql` | `20261019113224_restrict_lain_lain_allow_destinations_20261019.sql` |
+| `20261019195000_allow_arutala_income_mapping_for_lain_lain.sql` | `20261019113618_allow_arutala_income_mapping_for_lain_lain_20261019.sql` |
+| `20261019200000_restrict_lain_lain_ops_mapping_resolution.sql` | `20261019113947_restrict_lain_lain_ops_mapping_resolution_20261019.sql` |
 
-Selain kandidat di atas, nama lokal-only dan production-only lain tetap perlu
-dipetakan berdasarkan bukti SQL/riwayat commit. Jangan menghapus atau
-menggabungkan migration historis hanya karena tampak serupa.
+Selain 55 migration yang telah dipetakan, masih ada enam file lokal-only dan
+52 record produksi yang belum mempunyai pasangan sumber yang dapat diverifikasi.
+Jangan menghapus atau menggabungkan migration historis hanya karena tampak
+serupa.
 
 ---
 
