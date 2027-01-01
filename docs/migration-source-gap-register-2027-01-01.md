@@ -300,3 +300,23 @@ normalized count.
 This register is a documentation index and classification aid. It does not
 change production schema, data, privileges, functions, policies, or migration
 history.
+
+
+## A4. Sweep seluruh pull-request refs SIM-SPPG dan Maker-Pencairan
+
+Audit lanjutan memeriksa 351 PR dan 351 `refs/pull/*/head` pada SIM-SPPG.
+Daftar file seluruh PR diperiksa untuk `supabase/migrations/**`, termasuk PR
+closed/unmerged. Hanya source PR #245 yang cocok persis dengan satu production
+gap tambahan; source itu sudah dicatat di A3. Migration lain yang mirip secara
+fungsi tetapi berbeda version/name/scope tidak dipaksakan menjadi pasangan.
+
+Repository Maker-Pencairan memiliki 216 PR. Tiga PR closed/unmerged (#57, #117,
+#205) tidak memuat migration SQL. PR KPM #170 dan #171 berisi perubahan aplikasi
+tanpa SQL pembentuk tabel/RPC independen. PR #168 dan #216 memuat source yang
+sudah termasuk dalam 14 kandidat kuat sebelumnya. Pemeriksaan 17 commit yang
+mengubah migration path tetap menjadi dasar untuk merged history Maker.
+
+Rincian PR yang berpotensi mirip tetapi bukan pasangan gap dicatat dalam
+`docs/pull-request-ref-migration-source-sweep-2027-01-01.md`.
+Jumlah source gap yang belum terpulihkan tetap **33**. Tidak ada perubahan pada
+migration aktif atau database produksi.
