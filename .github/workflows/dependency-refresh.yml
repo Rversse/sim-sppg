@@ -1,0 +1,53 @@
+name: Refresh security dependency lockfile
+
+on:
+  push:
+    branches:
+      - "deps/security-*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dependency-refresh-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Update compatible dependency versions
+        run: npm update
+
+      - name: Apply non-breaking security fixes
+        run: npm audit fix
+
+      - name: Verify all advisories are resolved
+        run: npm audit --audit-level=low
+
+      - name: Run lint, tests, and production build
+        run: npm run check
+
+      - name: Commit refreshed lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- package-lock.json; then
+            echo "No package-lock changes were required."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "chore: refresh secure dependency lockfile"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
