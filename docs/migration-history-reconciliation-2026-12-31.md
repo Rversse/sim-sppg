@@ -71,9 +71,11 @@ tersebut pernah dijalankan sebagai migration bernama sama.
 | `20261216130000_include_neutral_ops_in_dashboard_arutala_status.sql` | Fungsi aktif `get_dashboard_daily_status` menghitung transaksi Neutral GAS dan OPS pada rekening Koperasi Arutala yang termapping Neutral. Migration produksi `20261205000803_fix_dashboard_daily_gas_neutral_mapping` hanya memuat kondisi GAS; record untuk tambahan OPS belum ditemukan. | Efek GAS+OPS **terlihat aktif**, tetapi pencatatan migration sumber persisnya belum terpetakan. Jangan replay fungsi lokal. |
 
 Pemeriksaan tersebut membaca definisi fungsi/view produksi dan metadata migration;
-tidak mengubah schema, data, atau migration history. Empat file yang efeknya
-masih terlihat tidak boleh otomatis dihapus atau dianggap aman untuk dijalankan
-ulang. Dua kasus yang sudah mempunyai pengganti produksi yang lebih jelas
+tidak mengubah schema, data, atau migration history. Kelima file memiliki efek yang terlihat pada definisi schema produksi saat ini;
+namun dua di antaranya mempunyai pengganti yang lebih jelas pada rantai migration
+produksi. Tidak satu pun boleh otomatis dihapus atau dianggap aman untuk
+
+dijalankan ulang. Dua kasus yang sudah mempunyai pengganti produksi yang lebih jelas
 (`allow_ops_category_neutral_flow` dan implementasi awal RPC KPM) tetap
 dipertahankan sebagai artefak historis sampai seluruh urutan source dibuktikan.
 
