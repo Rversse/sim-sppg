@@ -16,7 +16,8 @@ Main snapshot: bd4efe538d82df445950df5c21a9f525bcd33761
 | Nama production-only setelah normalisasi prefix timestamp | 52 |
 | Nama local-only setelah normalisasi prefix timestamp | 5 |
 | Kandidat source berprovenance kuat di repository Maker-Pencairan | 14 |
-| Production-only yang source SQL-nya belum ditemukan pada SIM-SPPG/Maker | 38 |
+| Source SQL historis ditemukan pada commit PR SIM-SPPG (belum execution-hash verified) | 4 |
+| Production-only yang source SQL-nya belum ditemukan pada SIM-SPPG/Maker | 34 |
 | Nama migration yang memiliki duplicate production records | 3 |
 
 Penghitungan menggunakan nama migration unik produksi setelah normalisasi
@@ -55,7 +56,26 @@ production. In particular, do not copy a partial KPM chain: the historical
 Maker file remove_standalone_maker_kpm_storage drops maker_kpm_daily, while
 later production migrations create a different independent daily KPM model.
 
-## B. Tiga puluh delapan production-only names tanpa source SQL yang ditemukan
+## A2. Empat source migration importer pada Git history historis SIM-SPPG
+
+Keempat source berikut ditemukan pada commit historis yang menjadi head
+workflow PR tanggal 13 Oktober 2026. Commit melakukan rename-only dari
+filename timestamp awal; blob SHA sebelum dan sesudah rename identik. File
+belum ada pada tree `main` dan commit tidak menjadi head branch aktif saat
+audit. Rincian bukti ada di `docs/maker-import-migration-source-audit-2027-01-01.md`.
+
+| Version produksi | Name produksi | Commit rename | Blob SHA |
+|---|---|---|---|
+| 20261013112651 | import_maker_transactions | 90acd832236e4c48b11592cae1e50f125a061e5c | 8434483e52ddeeffb433ec679e77682560357638 |
+| 20261013113613 | enforce_maker_source_amount | a042b15d15b37901a8a1940d46570376395c9c8e | ea3b8413b183aca1090c2bc397e1bdd31ba4c7c1 |
+| 20261013113955 | harden_maker_batch_duplicates | ff4162278d3d03f87758bbb1c26b34c4be5f44fa | 347b87d7bf21ca074393b3b5c741613a0a542ddf |
+| 20261013114407 | validate_real_ops_mapping | 581ad8aad9b17d09c21d329574c711c090fc231d | b00285fb79577b0703fdde711c2482dd3b1e0985 |
+
+Klasifikasi: source recovered dengan provenance Git kuat, bukan bukti hash
+SQL hasil eksekusi produksi. Jangan menyalin ke migration aktif atau
+menjalankan ulang sebelum clean-install dependency chain diverifikasi.
+
+## B. Tiga puluh empat production-only names tanpa source SQL yang ditemukan
 
 These names are present in production metadata but no exact source SQL was
 found in the inspected SIM-SPPG and Maker-Pencairan repository trees/path
@@ -90,17 +110,13 @@ docs/pic-incentive-and-ops-dashboard-migration-audit-2027-01-01.md.
 
 ### Maker importer foundation
 
-| Version | Production name | Classification |
-|---|---|---|
-| 20261013112651 | import_maker_transactions | Source SQL not found. |
-| 20261013113613 | enforce_maker_source_amount | Source SQL not found. |
-| 20261013113955 | harden_maker_batch_duplicates | Source SQL not found. |
-| 20261013114407 | validate_real_ops_mapping | Source SQL not found. |
-
-The subsequent checkpoint files harden_maker_import_source_integrity
-(version 20261013115811) and validate_maker_import_header_identity
-(version 20261013115953) are available locally and source-matched. They do
-not prove the SQL of the four earlier migrations. Audit:
+The four initial importer migrations are now classified as source-recovered
+from historical SIM-SPPG PR commits (see section A2 and the detailed audit).
+The subsequent checkpoint files `harden_maker_import_source_integrity`
+(version 20261013115811) and `validate_maker_import_header_identity`
+(version 20261013115953) remain available locally and source-matched. The
+historical four source blobs are not present in the current `main` tree and
+are not execution-hash verified against production. Audit:
 docs/maker-import-migration-source-audit-2027-01-01.md.
 
 ### Lain-lain OPS and neutral Arutala aggregate

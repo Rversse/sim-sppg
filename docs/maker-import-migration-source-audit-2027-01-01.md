@@ -5,17 +5,44 @@ Project Supabase: `odtrmvghellmcefdwzfx`
 Repository: `Rversse/sim-sppg`  
 Commit snapshot repository: `6767175eb72960dd9b5feff7fb12dd94c40ef2fd`
 
-## Empat migration produksi-only
+## Empat source migration ditemukan pada Git history historis
 
-Metadata produksi mencatat empat migration inti importer Maker yang tidak
-memiliki file SQL sumber dengan nama tersebut pada riwayat file yang diperiksa:
+Keempat file tidak ada pada tree `main` saat snapshot audit, tetapi ditemukan
+sebagai Git blobs pada commit historis SIM-SPPG yang menjadi head workflow
+`pull_request` tanggal 13 Oktober 2026. Masing-masing commit hanya mengganti
+nama/path file dari versi timestamp awal ke version yang tercatat di metadata
+produksi. Blob SHA sebelum dan sesudah rename identik.
 
-| Version produksi | Name produksi | Status source |
+| Version produksi | Name produksi | Commit rename | Waktu commit UTC | Blob SHA |
+|---|---|---|---|---|
+| `20261013112651` | `import_maker_transactions` | `90acd832236e4c48b11592cae1e50f125a061e5c` | 11:28:09 | `8434483e52ddeeffb433ec679e77682560357638` |
+| `20261013113613` | `enforce_maker_source_amount` | `a042b15d15b37901a8a1940d46570376395c9c8e` | 11:36:59 | `ea3b8413b183aca1090c2bc397e1bdd31ba4c7c1` |
+| `20261013113955` | `harden_maker_batch_duplicates` | `ff4162278d3d03f87758bbb1c26b34c4be5f44fa` | 11:40:40 | `347b87d7bf21ca074393b3b5c741613a0a542ddf` |
+| `20261013114407` | `validate_real_ops_mapping` | `581ad8aad9b17d09c21d329574c711c090fc231d` | 11:44:28 | `b00285fb79577b0703fdde711c2482dd3b1e0985` |
+
+### Bukti rename-only
+
+Setiap commit historis di atas melaporkan status file `renamed` dengan nol
+penambahan/penghapusan baris. Pemeriksaan blob terhadap file sebelum dan
+sesudah rename menghasilkan SHA yang sama untuk keempat pasangan:
+
+| File awal pada commit sebelumnya | File final pada commit rename | Hasil |
 |---|---|---|
-| `20261013112651` | `import_maker_transactions` | File source SQL tidak ditemukan pada riwayat path exact. |
-| `20261013113613` | `enforce_maker_source_amount` | File source SQL tidak ditemukan pada riwayat path exact. |
-| `20261013113955` | `harden_maker_batch_duplicates` | File source SQL tidak ditemukan pada riwayat path exact. |
-| `20261013114407` | `validate_real_ops_mapping` | File source SQL tidak ditemukan pada riwayat path exact. |
+| `20261013140000_import_maker_transactions.sql` | `20261013112651_import_maker_transactions.sql` | Blob identik |
+| `20261013113000_enforce_maker_source_amount.sql` | `20261013113613_enforce_maker_source_amount.sql` | Blob identik |
+| `20261013114000_harden_maker_batch_duplicates.sql` | `20261013113955_harden_maker_batch_duplicates.sql` | Blob identik |
+| `20261013114500_validate_real_ops_mapping.sql` | `20261013114407_validate_real_ops_mapping.sql` | Blob identik |
+
+Ukuran source final yang ditemukan: 27.716, 1.606, 19.017, dan 19.033 byte
+secara berurutan. Commit rename juga cocok dengan version/name production
+metadata yang dicatat pada register induk.
+
+**Klasifikasi:** source SQL historis ditemukan dengan provenance Git yang kuat
+berdasarkan nama/version, commit rename, dan identitas blob. Ini bukan
+verifikasi hash SQL yang dieksekusi di produksi. Keempat commit tidak menjadi
+head dari branch aktif yang ditemukan dan keempat file tidak ada pada tree
+`main` saat audit. Workflow run yang merekam commit sebagai head PR adalah
+`38390435101`, `38391465925`, `38391889095`, dan `38392325868`.
 
 Keempatnya berurutan sebelum checkpoint source berikut yang tersedia di repo:
 
@@ -70,26 +97,24 @@ status imported/excluded, alasan pengecualian, relasi transaksi, serta
 revisi nominal dan audit revisinya. `maker_import_batches` menyimpan content
 hash, teks sumber, dapur/tanggal, pembuat, serta ringkasan hasil impor.
 
-## Batas atribusi
+## Batas atribusi dan keputusan
 
-Fitur importer saat ini sudah mempunyai source SQL lengkap pada checkpoint
-`harden_maker_import_source_integrity`, kemudian diperketat melalui
-`validate_maker_import_header_identity` dan migration berikutnya. Namun source
-checkpoint tidak dapat dipakai untuk mengklaim bahwa SQL dari empat migration
-awal identik, atau bahwa keempatnya dapat digabung menjadi satu migration.
+Source empat migration awal kini ditemukan pada Git history historis dengan
+blob yang konsisten pada rename timestamp. Namun, metadata Supabase tidak
+menyimpan hash SQL eksekusi sehingga identitas byte source terhadap SQL yang
+benar-benar dijalankan di produksi tidak dapat dibuktikan dari version/name
+saja. Definisi function aktif tetap merupakan kondisi akhir setelah rangkaian
+perubahan, bukan arsip tambahan dari deployment historis.
 
-Tidak ditemukan source SQL exact untuk empat nama awal pada riwayat path
-GitHub yang diperiksa. Definisi function aktif merupakan kondisi akhir setelah
-serangkaian perubahan, bukan arsip seluruh SQL deployment historis.
-
-Keputusan:
-
-1. Empat migration awal tetap berstatus production-only/source SQL belum
-   terverifikasi.
+1. Keempat migration berubah status menjadi `source recovered / strong Git
+   provenance`, tetapi belum `execution-hash verified`.
 2. Dua checkpoint lokal tetap dipertahankan dengan version yang sudah cocok;
    tidak perlu dibuat ulang atau digabung.
-3. Jangan merekonstruksi source migration awal dari `pg_get_functiondef`.
-4. Jangan menjalankan `migration repair` atau `supabase db push` untuk
+3. Jangan menyalin empat file ke migration folder aktif hanya untuk
+   menghilangkan gap metadata; clean-install order dan seluruh dependency
+   chain harus dinilai bersama.
+4. Jangan merekonstruksi source migration lain dari `pg_get_functiondef`.
+5. Jangan menjalankan `migration repair` atau `supabase db push` untuk
    menyamakan history.
 
 Audit dilakukan secara read-only. Tidak ada perubahan schema, data, function,
