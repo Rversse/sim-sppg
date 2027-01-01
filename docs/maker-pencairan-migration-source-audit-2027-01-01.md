@@ -160,6 +160,25 @@ perubahan persis. Karena itu, kesembilan migration tetap berstatus
 production-only/source SQL belum terverifikasi. Jangan membuat migration baru
 dari definisi fungsi dan tabel yang aktif.
 
+### Migration actor-name tambahan yang belum mempunyai source
+
+Production history juga mencatat `capture_maker_history_actor_names`
+(version `20261202133613`). Source path exact tidak ditemukan pada kedua
+repository. Catalog produksi pada 1 Januari 2027 mempunyai dua trigger
+BEFORE INSERT pada `maker_history`: `maker_history_snapshot_actor_name`
+(dibuat oleh source migration `accountant_name_source_and_audit_snapshots`)
+dan `maker_history_capture_actor_name` (pasangan source belum ditemukan).
+Keduanya memanggil function SECURITY DEFINER dengan search_path
+`pg_catalog` dan mengisi `actor_name` dari
+`private.resolve_maker_actor_name` ketika nilai kosong. Definisi dua trigger
+function yang aktif saat audit sama secara substantif; kondisi ini tidak
+membuktikan SQL migration kedua atau apakah ia dimaksudkan untuk menggantikan
+trigger sebelumnya.
+
+Pemeriksaan row saat audit: 392/392 baris `maker_history` memiliki
+`actor_name` non-empty. Migration ini tetap production-only/source SQL
+belum ditemukan.
+
 ## Dependency yang menghalangi pemulihan parsial ke migration aktif
 
 File `remove_standalone_maker_kpm_storage` berisi

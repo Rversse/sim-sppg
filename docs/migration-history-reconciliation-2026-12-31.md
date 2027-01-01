@@ -3,7 +3,7 @@
 Project: `odtrmvghellmcefdwzfx` (SIM-SPPG)  
 Repository: `Rversse/sim-sppg`  
 Branch: `main`  
-Snapshot source commit: `f1618a261927f2ffdeb5787a08d765b3f8293070`
+Snapshot source commit: `35b20a1ca5ac3454eaf032617e882a3d2af3f83d`
 
 ## Status terkini setelah penerapan Batch 2
 
@@ -131,6 +131,19 @@ mengubah importer Maker, tetapi bukan migration dashboard canonicalization.
 Kondisi operational_type PIC dan agregasi dashboard saat ini dicatat di
 `docs/pic-incentive-and-ops-dashboard-migration-audit-2027-01-01.md`.
 Kedua gap tetap termasuk dalam 52 production-only names.
+
+Audit tambahan Maker HISTORY/actor dan Admin lockout menemukan tiga
+migration production-only tanpa source SQL lokal:
+`revert_misplaced_maker_history_foundation_from_sim_sppg` (version
+`20261116154220`), `capture_maker_history_actor_names` (version
+`20261202133613`), dan
+`correct_maker_admin_login_lockout_rpc_contract` (version
+`20261226005533`). Git commit revert HISTORY menghapus file sementara dari
+SIM-SPPG, tetapi bukan source SQL migration revert. Dua trigger actor-name
+dan kontrak RPC lockout aktif saat ini sudah dicatat tanpa menganggapnya
+sebagai bukti isi migration yang hilang. Rincian:
+`docs/maker-history-revert-actor-and-lockout-migration-audit-2027-01-01.md`.
+Ketiga nama tetap termasuk dalam 52 production-only names.
 
 Untuk KPM, sembilan migration produksi-only setelah integrasi awal telah
 dicatat beserta struktur tabel, history, fungsi, dan privilege produksi.
