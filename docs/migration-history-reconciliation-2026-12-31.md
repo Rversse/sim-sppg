@@ -3,7 +3,7 @@
 Project: `odtrmvghellmcefdwzfx` (SIM-SPPG)  
 Repository: `Rversse/sim-sppg`  
 Branch: `main`  
-Commit repository: `ce711157102bcd0b7c074f97e7d097c95a843f3f`
+Commit repository: `4281c699291bad4373402098867821136d4028c8`
 
 ## Status terkini setelah penerapan Batch 2
 
@@ -16,16 +16,16 @@ diterapkan pada project produksi.
 | Catatan migration produksi | 186 |
 | Nama unik di produksi | 183 |
 | Nama cocok persis | 122 |
-| Nama cocok dengan version ID sama setelah sinkronisasi Batch 2 | 73 |
-| Nama cocok tetapi version ID berbeda | 49 |
-| File/nama yang hanya ada di lokal | 15 |
+| Nama cocok dengan version ID sama setelah penyelarasan 49 file | 122 |
+| Nama cocok tetapi version ID berbeda | 0 |
+| File/nama yang hanya ada di lokal (pencocokan nama persis) | 15 |
 | Nama unik produksi yang tidak cocok persis | 61 |
-| Nama produksi yang belum terpetakan setelah normalisasi prefix timestamp | 58 |
+| Nama lokal-only setelah normalisasi prefix timestamp | 12 |
+| Nama produksi belum terpetakan setelah normalisasi prefix timestamp | 58 |
 
-Tiga nama produksi menyimpan prefix timestamp tambahan di kolom `name`. Jika
-prefix tersebut dinormalisasi, ketiganya punya kandidat file lokal. Satu
-di antaranya tetap memiliki version ID yang berbeda; dua lainnya juga perlu
-dicocokkan dengan riwayat penerapan sebelum dianggap identik.
+Tiga record produksi menyimpan prefix timestamp tambahan di kolom `name`.
+Setelah dinormalisasi, ketiganya mempunyai file lokal dengan version ID yang
+sama; perbedaan yang tersisa hanya format kolom `name`, bukan version.
 
 File role cleanup disinkronkan ke version produksi yang sebenarnya:
 
@@ -37,12 +37,101 @@ Tiga nama production migration tetap tercatat ganda dengan version berbeda:
 `dashboard_summary_gas_compatibility`, dan
 `maker_history_daily_snapshot_foundation`.
 
-Migration Batch 2 sudah aktif di produksi. Ini tidak berarti seluruh migration
-historis sudah direkonsiliasi. Jangan menjalankan `supabase db push` sampai
-15 migration lokal-only dan seluruh 49 perbedaan version ditelusuri dan
-diputuskan secara eksplisit. Sebanyak 58 nama produksi yang belum memiliki
-source lokal terverifikasi tetap menjadi catatan historis; jangan membuat
-pengganti SQL berdasarkan nama atau schema saat ini.
+Migration Batch 2 sudah aktif di produksi. Sebanyak 49 file yang
+sebelumnya berbeda version kini memakai prefix version produksi yang sama;
+isi SQL tidak diubah. Masih ada 12 nama lokal-only dan 58 nama produksi yang
+belum terpetakan setelah normalisasi prefix timestamp. Enam pasangan nama
+terlihat mirip tetapi belum dianggap identik tanpa pemeriksaan isi SQL.
+
+Jangan menjalankan `supabase db push` sampai 12 file lokal-only dan 58
+record produksi yang belum terpetakan direkonsiliasi. Jangan membuat SQL
+pengganti berdasarkan nama atau schema saat ini.
+
+---
+
+## Penyelarasan 49 prefix version
+
+Seluruh 49 pasangan di bawah mempunyai nama migration yang sama pada file
+lokal dan metadata produksi. Untuk tiap file, blob SHA terkini di `main`
+cocok dengan blob SHA pada commit GitHub terakhir yang menyentuh file itu.
+Waktu commit berada di sekitar waktu version produksi. Penyelarasan ini hanya
+mengganti prefix filename; isi SQL (blob) tidak berubah.
+
+| Migration | Prefix lokal lama | Version produksi / prefix baru |
+|---|---:|---:|
+| `add_real_ops_transaction_type` | `20260921213000` | `20260921143642` |
+| `add_dashboard_daily_status_rpc` | `20260923120000` | `20260923054354` |
+| `add_sppg_rent_transaction_type` | `20261005150000` | `20261005083326` |
+| `allow_sppg_rent_transaction_flow` | `20261005162000` | `20261005085034` |
+| `map_ops_harian_to_ops_disbursement` | `20261013202200` | `20261013132531` |
+| `match_maker_operational_accounts_by_recipient` | `20261013233000` | `20261013145259` |
+| `align_cipetir_sppg_rent_recipient` | `20261013234000` | `20261013145608` |
+| `campakamulya_sppg_rent_only_maker_import` | `20261013235000` | `20261013151850` |
+| `scope_operational_maker_import` | `20261013235900` | `20261013153556` |
+| `keep_vehicle_rent_duplicate_detection` | `20261013235930` | `20261013153927` |
+| `import_combined_pic_incentive_as_school` | `20261015120000` | `20261015052657` |
+| `import_ops_real_without_account` | `20261015133000` | `20261015063723` |
+| `support_masked_maker_output` | `20261016080000` | `20261016004604` |
+| `accept_facility_incentive_maker_label` | `20261016093000` | `20261016032749` |
+| `dashboard_operational_mapping_types` | `20261016113000` | `20261016042627` |
+| `allow_lain_lain_transaction_category` | `20261019201000` | `20261019114816` |
+| `allow_blocked_lain_lain_audit_without_account_identity` | `20261020161000` | `20261020090515` |
+| `validate_custom_ops_harian_as_ops_disbursement` | `20261028100000` | `20261028063820` |
+| `unify_real_import_combined_sections` | `20261102130000` | `20261102135059` |
+| `add_kitchen_salary_allocations` | `20261114170000` | `20261114110818` |
+| `koperasi_amount_only_edit_delete` | `20261117151000` | `20261117150507` |
+| `guest_bank_limited_overview` | `20261117161500` | `20261117160444` |
+| `secure_guest_bank_overview_function` | `20261117162000` | `20261117160610` |
+| `koperasi_ops_real_entry` | `20261123195000` | `20261123152828` |
+| `consolidate_koperasi_batch_read_policies` | `20261123201000` | `20261123153038` |
+| `koperasi_real_history_category` | `20261124101500` | `20261123222445` |
+| `koperasi_ops_real_arutala_sources` | `20261124110000` | `20261123223808` |
+| `add_ops_disbursement_real_flow` | `20261124130000` | `20261124122313` |
+| `validate_maker_request_header_markers` | `20261125160000` | `20261125074052` |
+| `realtime_data_consistency` | `20261125180000` | `20261125081820` |
+| `ops_real_unique_kitchen_date_guard` | `20261127073000` | `20261127070017` |
+| `ops_real_normalize_duplicate_notes` | `20261127100000` | `20261127081601` |
+| `ops_harian_pengawas_placeholder_audit_identity_bypass` | `20261202100500` | `20261202100116` |
+| `add_kitchen_balance_ledger` | `20261207070000` | `20261207074612` |
+| `add_balance_ledger_event_order` | `20261207090000` | `20261207074751` |
+| `lock_balance_opening_anchor` | `20261207091000` | `20261207075114` |
+| `aggregate_kitchen_balance_ledger_movements` | `20261207114749` | `20261207114843` |
+| `include_all_eligible_balance_audit_rows` | `20261207115000` | `20261207115041` |
+| `correct_balance_reductions_and_snapshot_basis` | `20261207123000` | `20261207120141` |
+| `anchor_remaining_balance_to_snapshot_date` | `20261207124500` | `20261207120525` |
+| `fix_remaining_balance_snapshot_amount` | `20261207125000` | `20261207120555` |
+| `harden_vehicle_rent_trigger_function` | `20261226121000` | `20261226005520` |
+| `harden_security_definer_search_paths` | `20261226130000` | `20261226014404` |
+| `optimize_rls_auth_initplan` | `20261226131000` | `20261226014408` |
+| `add_missing_foreign_key_indexes` | `20261226132000` | `20261226014413` |
+| `unify_maker_auth_identity` | `20261230090000` | `20261230033406` |
+| `exclude_cleared_kpm_from_sim_history` | `20261230100000` | `20261230135928` |
+| `kitchen_login_lock_expiry` | `20261231120000` | `20261231141011` |
+| `login_lock_recovery` | `20261231130000` | `20261231141014` |
+
+Pencocokan blob dan waktu commit merupakan bukti provenance dari repository;
+riwayat Supabase menyimpan version/name, bukan salinan SQL yang dieksekusi.
+Karena itu, catatan ini tidak mengklaim mempunyai hash SQL yang disimpan
+langsung oleh Supabase. Tidak ada SQL yang dijalankan ulang atau diubah
+sebagai bagian dari penyelarasan ini.
+
+### Nama yang masih perlu ditelusuri
+
+Enam pasangan berikut mirip secara semantik, tetapi nama produksi dan lokal
+berbeda sehingga belum digabungkan atau di-rename:
+
+| Nama lokal | Kandidat nama produksi |
+|---|---|
+| `add_sppg_rent_to_dashboard_summary` | `add_sppg_rent_dashboard_summary` |
+| `replace_checklist_with_operational_transactions` | `replace_daily_disbursement_checklist_with_operational_transactions` |
+| `support_generic_neutral_lain_lain` | `support_generic_neutral_lain_lain_20261019` |
+| `restrict_lain_lain_allow_destinations` | `restrict_lain_lain_allow_destinations_20261019` |
+| `allow_arutala_income_mapping_for_lain_lain` | `allow_arutala_income_mapping_for_lain_lain_20261019` |
+| `restrict_lain_lain_ops_mapping_resolution` | `restrict_lain_lain_ops_mapping_resolution_20261019` |
+
+Selain kandidat di atas, nama lokal-only dan production-only lain tetap perlu
+dipetakan berdasarkan bukti SQL/riwayat commit. Jangan menghapus atau
+menggabungkan migration historis hanya karena tampak serupa.
 
 ---
 
@@ -200,12 +289,14 @@ kembali SQL hanya untuk menyamakan nomor.
 - Migration `retire_legacy_profile_roles` telah berhasil diterapkan pada
   produksi dengan version `20261231234648`; file lokal memakai version yang sama.
 - Tidak ada migration historis yang dihapus atau ditulis ulang.
-- Jangan menjalankan `supabase db push` sampai 15 nama local-only dan 49
-  perbedaan version ditelusuri dengan sumber SQL dan urutan historis yang
-  dapat diverifikasi.
-- Sebanyak 58 nama produksi belum memiliki source lokal yang dapat dipetakan
-  setelah normalisasi prefix. Pertahankan sebagai catatan historis; jangan
-  membuat SQL pengganti dari nama atau schema saat ini.
+- Tidak ada lagi perbedaan version di antara 122 migration dengan nama
+  persis sama; 49 filename telah diselaraskan ke version produksi tanpa
+  mengubah SQL.
+- Jangan menjalankan `supabase db push` sampai 12 nama lokal-only dan 58 nama
+  produksi yang belum terpetakan setelah normalisasi prefix selesai
+  direkonsiliasi dengan source SQL dan urutan historis yang dapat diverifikasi.
+- Enam pasangan nama mirip di atas masih kandidat, bukan mapping terverifikasi.
+  Pertahankan file historis; jangan membuat SQL pengganti dari nama atau schema.
 - Tiga nama production migration tercatat dua kali dengan version berbeda.
 - Pertahankan semua migration historis, termasuk yang menyebut role atau
   endpoint yang sudah pensiun.
