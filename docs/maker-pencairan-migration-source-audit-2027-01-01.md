@@ -38,12 +38,46 @@ SQL hasil eksekusi.
 | `20261203002727` | `add_atomic_kpm_history_batch_edit` | `20261203120000_add_atomic_kpm_history_batch_edit.sql` | `2d905a3a3f6912265ab1f6bed55503b59d4782dc` · 00:28:28 | `8166a2bce40159bca9f950d29e68c9ee0f0ec927` |
 | `20261226005515` | `maker_admin_login_lockout` | `20261226120000_maker_admin_login_lockout.sql` | `bdc07c1df2ca3e0d05065c489355aeb99192bc2c` · 00:46:08 | `1a97db37f053ed10dcc681f83cbc798bc2bd0106` |
 
+## Atribusi kandidat untuk duplicate migration HISTORY
+
+Nama produksi `maker_history_daily_snapshot_foundation` tercatat dua kali:
+
+| Version produksi | Kandidat source | Commit sumber (UTC) | Blob SHA | Penilaian |
+|---|---|---|---|---|
+| `20261116154011` | File sementara SIM-SPPG `supabase/migrations/20261116170000_maker_history_daily_snapshot_foundation.sql` | `86e0d112643612e25a5b3d8770d40356118ab9af` · 15:40:26 | `85f833a120b195a33e3708f2dc9dc17e7a3ec95e` | Kandidat kuat: commit file berada 15 detik setelah version produksi. File kemudian dihapus oleh revert `eafc85c9b0ba8a0ef610906f0ac6d048c8eea69d` pada 15:42:06 dengan blob yang sama. |
+| `20261116154324` | File Maker-Pencairan `supabase/migrations/20261116170000_maker_history_daily_snapshot_foundation.sql` | `3872bd2f1b9458cb8f00a7d460fb11cdb8fd0845` · 15:48:58 | `467d6bf54b4659f86751655248037aea24a00338` | Kandidat kuat: commit Maker terjadi sekitar 5 menit setelah version produksi dan source merupakan implementasi HISTORY pada repository Maker-Pencairan. |
+
+Kedua blob **berbeda isi**. Kandidat SIM-SPPG menambahkan unique index
+`maker_drafts_kitchen_transaction_date_uidx`; kandidat Maker-Pencairan
+menambahkan non-unique index
+`maker_drafts_kitchen_transaction_date_idx` pada
+`(kitchen_id, transaction_date, created_at DESC)` dengan predicate
+`transaction_date IS NOT NULL`.
+
+Pemeriksaan catalog produksi saat audit menemukan index non-unique
+`maker_drafts_kitchen_transaction_date_idx`, tidak menemukan
+`maker_drafts_kitchen_transaction_date_uidx`, dan juga menemukan index
+berikutnya `maker_drafts_active_history_idx` pada
+`(kitchen_id, transaction_date, created_at DESC)` dengan predicate
+`deleted_at IS NULL`. Temuan schema ini lebih konsisten dengan source Maker
+yang kedua; ia tidak membuktikan urutan atau byte SQL yang dieksekusi karena
+index dapat berubah melalui migration setelahnya.
+
+**Kesimpulan:** pasangan version/source di atas adalah atribusi kandidat kuat
+berdasarkan commit timing, blob, lokasi repository, revert, dan catalog
+produksi. Supabase migration metadata hanya menyimpan version/name, bukan hash
+SQL eksekusi. Karena itu, jangan melakukan `migration repair`, mengubah nomor
+version, atau menyatakan mapping sebagai verifikasi hash eksekusi.
+
+---
 ## Kandidat yang sengaja belum dipetakan
 
 - `maker_history_daily_snapshot_foundation` mempunyai dua record produksi,
-  version `20261116154011` dan `20261116154324`, tetapi repository sumber hanya
-  menyediakan satu file. Sumber tersebut tidak dipetakan ke salah satu version
-  sebelum isi dari dua deployment dapat dibedakan.
+  version `20261116154011` dan `20261116154324`. Audit dua repository
+  menemukan dua blob SQL berbeda yang menjadi kandidat kuat untuk masing-masing
+  version; atribusi dan perbandingan schema aktif dicatat dalam dokumen audit.
+  Mapping ini tetap bersifat provenance-based, bukan verifikasi hash SQL hasil
+  eksekusi, karena Supabase tidak menyimpan hash isi migration.
 - `add_sim_sppg_kpm_read_rpc` tersedia di repository Maker-Pencairan, tetapi
   record produksi memakai name `sim_sppg_kpm_realtime_version` dan implementasi
   aktif sekarang membaca `maker_kpm_daily`, bukan sumber awal `maker_drafts`.

@@ -335,6 +335,14 @@ kembali SQL hanya untuk menyamakan nomor.
 | `dashboard_summary_gas_compatibility` | `20260922020138`, `20260922090000` |
 | `maker_history_daily_snapshot_foundation` | `20261116154011`, `20261116154324` |
 
+Untuk `maker_history_daily_snapshot_foundation`, audit provenance menemukan
+dua blob sumber berbeda yang cocok secara kronologi dengan dua version
+produksi: satu file sementara pada SIM-SPPG yang kemudian direvert, dan satu
+implementasi HISTORY pada repository Maker-Pencairan. Struktur index aktif
+lebih konsisten dengan source Maker. Ini tetap atribusi berdasarkan commit,
+blob, dan catalog, bukan verifikasi hash SQL eksekusi. Rincian ada di
+`docs/maker-pencairan-migration-source-audit-2027-01-01.md`.
+
 ## Batas deployment dan langkah berikutnya (status terkini)
 
 - Migration `retire_legacy_profile_roles` telah berhasil diterapkan pada
