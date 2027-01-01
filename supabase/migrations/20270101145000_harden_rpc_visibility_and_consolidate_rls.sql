@@ -292,7 +292,7 @@ BEGIN
 
     SELECT string_agg('$' || arg_position::text, ', ' ORDER BY arg_position)
       INTO v_call_args
-    FROM generate_series(1, fn.pronargs) AS arg_position;
+    FROM generate_series(1, fn.pronargs) AS seq(arg_position);
 
     v_call_args := COALESCE(v_call_args, '');
 
