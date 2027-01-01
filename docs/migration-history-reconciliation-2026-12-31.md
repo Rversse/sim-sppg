@@ -3,7 +3,7 @@
 Project: `odtrmvghellmcefdwzfx` (SIM-SPPG)  
 Repository: `Rversse/sim-sppg`  
 Branch: `main`  
-Snapshot source commit: `56ebab8a7385cdd23d1e974e62811c6c8e544a59`
+Snapshot source commit: `f1618a261927f2ffdeb5787a08d765b3f8293070`
 
 ## Status terkini setelah penerapan Batch 2
 
@@ -121,6 +121,16 @@ dapat membaca transaksi, Koperasi hanya transaksi batch miliknya yang
 bersumber dari Koperasi. Ini mengonfirmasi kondisi final, bukan isi atau urutan
 dua migration lama. Rincian: 
 `docs/transactions-select-policy-migration-audit-2027-01-01.md`.
+
+Audit lanjutan menemukan dua migration production-only lain:
+`consolidate_pic_incentive_category` (version `20261009020112`) dan
+`canonicalize_ops_harian_dashboard_flow` (version `20261013133050`).
+Source SQL keduanya belum ditemukan. Source lokal
+`map_ops_harian_to_ops_disbursement` (version `20261013132531`) memang
+mengubah importer Maker, tetapi bukan migration dashboard canonicalization.
+Kondisi operational_type PIC dan agregasi dashboard saat ini dicatat di
+`docs/pic-incentive-and-ops-dashboard-migration-audit-2027-01-01.md`.
+Kedua gap tetap termasuk dalam 52 production-only names.
 
 Untuk KPM, sembilan migration produksi-only setelah integrasi awal telah
 dicatat beserta struktur tabel, history, fungsi, dan privilege produksi.
