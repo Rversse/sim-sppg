@@ -19,7 +19,7 @@ diterapkan pada project produksi.
 | Nama cocok dengan version ID sama setelah penyelarasan 56 file | 129 |
 | Nama cocok tetapi version ID berbeda | 0 |
 | File/nama yang hanya ada di lokal (pencocokan nama persis) | 8 |
-| Nama unik produksi yang tidak cocok persis | 54 |
+| Nama unik produksi yang tidak cocok persis | 55 |
 | Nama lokal-only setelah normalisasi prefix timestamp | 5 |
 | Nama produksi belum terpetakan setelah normalisasi prefix timestamp | 52 |
 
@@ -47,6 +47,12 @@ normalisasi prefix.
 Migration PIC duplicate kini tercatat sebagai:
 - Produksi: `20270101000938_distinguish_pic_school_posyandu_maker_duplicates`
 - Lokal: `supabase/migrations/20270101000938_distinguish_pic_school_posyandu_maker_duplicates.sql`
+
+Audit sumber historis Maker-Pencairan menemukan 14 kandidat sumber untuk
+migration produksi-only. Kandidat dan bukti commit/blob dicatat di
+`docs/maker-pencairan-migration-source-audit-2027-01-01.md`; file SQL belum
+dipindahkan ke folder migration aktif karena beberapa dependency historis,
+terutama rantai KPM, masih belum lengkap.
 
 Jangan menjalankan `supabase db push` sampai lima file lokal-only dan 52
 record produksi yang belum terpetakan direkonsiliasi. Jangan membuat SQL
