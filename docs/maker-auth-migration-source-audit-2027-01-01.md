@@ -106,6 +106,34 @@ Edge Function lama di repository Maker-Pencairan juga memperlihatkan desain
 login berbasis PBKDF2 dan token sesi, tetapi source aplikasi tersebut bukan
 pengganti source SQL migration yang hilang.
 
+## Admin login lockout RPC contract correction
+
+Production history juga mencatat
+`20261226005533_correct_maker_admin_login_lockout_rpc_contract`, tetapi
+source SQL dengan nama tersebut tidak ditemukan di SIM-SPPG atau
+Maker-Pencairan.
+
+Migration sebelumnya
+`20261226005515_maker_admin_login_lockout` memiliki source candidate pada
+repository Maker-Pencairan:
+`20261226120000_maker_admin_login_lockout.sql`
+(blob SHA `1a97db37f053ed10dcc681f83cbc798bc2bd0106`, commit
+`bdc07c1df2ca3e0d05065c489355aeb99192bc2c`). Source itu sudah mendefinisikan
+dua RPC tanpa argumen:
+`maker_register_admin_login_failure()` dan
+`maker_clear_admin_login_failures()`.
+
+Pada production saat audit, kedua RPC tersebut juga tanpa argumen, SECURITY
+DEFINER, menggunakan `search_path = pg_catalog, public`, dan EXECUTE hanya
+diberikan kepada `service_role`. Edge Function `maker-auth` di kedua repo
+memanggil RPC tanpa argumen. Ini membuktikan kontrak akhir cocok dengan
+source candidate `maker_admin_login_lockout`, tetapi tidak membuktikan
+statement atau alasan perubahan pada migration correction 13 detik setelahnya.
+
+`correct_maker_admin_login_lockout_rpc_contract` tetap
+**production-only/source SQL belum ditemukan**; jangan membuat SQL
+pengganti dari function signature saat ini.
+
 ## Keputusan rekonsiliasi
 
 1. Sembilan record migration tetap dianggap **production-only, source SQL
