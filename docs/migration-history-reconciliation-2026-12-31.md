@@ -3,7 +3,7 @@
 Project: `odtrmvghellmcefdwzfx` (SIM-SPPG)  
 Repository: `Rversse/sim-sppg`  
 Branch: `main`  
-Commit repository: `4281c699291bad4373402098867821136d4028c8`
+Commit repository: `d6d794b43626a0cc8b3bb0f7cf4050c0a3a66dab`
 
 ## Status terkini setelah penerapan Batch 2
 
@@ -13,15 +13,15 @@ diterapkan pada project produksi.
 | Pemeriksaan | Hasil saat ini |
 |---|---:|
 | File migration lokal pada `main` | 137 |
-| Catatan migration produksi | 186 |
-| Nama unik di produksi | 183 |
-| Nama cocok persis | 128 |
-| Nama cocok dengan version ID sama setelah penyelarasan 55 file | 128 |
+| Catatan migration produksi | 187 |
+| Nama unik di produksi | 184 |
+| Nama cocok persis | 129 |
+| Nama cocok dengan version ID sama setelah penyelarasan 56 file | 129 |
 | Nama cocok tetapi version ID berbeda | 0 |
-| File/nama yang hanya ada di lokal (pencocokan nama persis) | 9 |
-| Nama unik produksi yang tidak cocok persis | 55 |
-| Nama lokal-only setelah normalisasi prefix timestamp | 6 |
-| Nama produksi belum terpetakan setelah normalisasi prefix timestamp | 52 |
+| File/nama yang hanya ada di lokal (pencocokan nama persis) | 8 |
+| Nama unik produksi yang tidak cocok persis | 54 |
+| Nama lokal-only setelah normalisasi prefix timestamp | 5 |
+| Nama produksi belum terpetakan setelah normalisasi prefix timestamp | 51 |
 
 Tiga record produksi menyimpan prefix timestamp tambahan di kolom `name`.
 Setelah dinormalisasi, ketiganya mempunyai file lokal dengan version ID yang
@@ -37,12 +37,18 @@ Tiga nama production migration tetap tercatat ganda dengan version berbeda:
 `dashboard_summary_gas_compatibility`, dan
 `maker_history_daily_snapshot_foundation`.
 
-Migration Batch 2 sudah aktif di produksi. Sebanyak 55 file (49 nama
-persis dan enam alias yang terverifikasi melalui commit/blob) kini memakai
-version produksi yang sama; isi SQL tidak diubah. Masih ada 6 nama lokal-only
-dan 52 nama produksi yang belum terpetakan setelah normalisasi prefix.
+Migration Batch 2 sudah aktif di produksi. Sebanyak 56 file kini
+selaras dengan version produksinya: 49 rename nama persis, enam alias migration
+yang diverifikasi lewat commit/blob, dan satu migration PIC duplicate yang
+baru diterapkan di produksi. Isi SQL pada rename tidak berubah. Masih ada
+lima nama lokal-only dan 51 nama produksi yang belum terpetakan setelah
+normalisasi prefix.
 
-Jangan menjalankan `supabase db push` sampai enam file lokal-only dan 52
+Migration PIC duplicate kini tercatat sebagai:
+- Produksi: `20270101000938_distinguish_pic_school_posyandu_maker_duplicates`
+- Lokal: `supabase/migrations/20270101000938_distinguish_pic_school_posyandu_maker_duplicates.sql`
+
+Jangan menjalankan `supabase db push` sampai lima file lokal-only dan 51
 record produksi yang belum terpetakan direkonsiliasi. Jangan membuat SQL
 pengganti berdasarkan nama atau schema saat ini.
 
