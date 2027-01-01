@@ -54,6 +54,11 @@ migration produksi-only. Kandidat dan bukti commit/blob dicatat di
 dipindahkan ke folder migration aktif karena beberapa dependency historis,
 terutama rantai KPM, masih belum lengkap.
 
+Sembilan migration autentikasi/keamanan Maker juga diperiksa. Source SQL-nya
+belum ditemukan di repository, sementara objek database dan alur Edge Function
+terkait masih aktif. Bukti schema, ACL, dan batas audit dicatat di
+`docs/maker-auth-migration-source-audit-2027-01-01.md`.
+
 Jangan menjalankan `supabase db push` sampai lima file lokal-only dan 52
 record produksi yang belum terpetakan direkonsiliasi. Jangan membuat SQL
 pengganti berdasarkan nama atau schema saat ini.
