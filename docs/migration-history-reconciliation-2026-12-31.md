@@ -3,7 +3,7 @@
 Project: `odtrmvghellmcefdwzfx` (SIM-SPPG)  
 Repository: `Rversse/sim-sppg`  
 Branch: `main`  
-Snapshot source commit: `546dc2a45bc96942f2b549c7866b8aaaf25a6b0b`
+Snapshot source commit: `bf33588c683b61711e22a07fbc66014fdea453d0`
 
 ## Status terkini setelah penerapan Batch 2
 
@@ -62,6 +62,20 @@ terkait masih aktif. Bukti schema, ACL, dan batas audit dicatat di
 Jangan menjalankan `supabase db push` sampai lima file lokal-only dan 52
 record produksi yang belum terpetakan direkonsiliasi. Jangan membuat SQL
 pengganti berdasarkan nama atau schema saat ini.
+
+Audit lanjut menemukan dua migration produksi-only untuk Transfer Lainnya
+(`add_other_income_transactions` dan
+`add_standalone_other_income_transaction_flow`) yang kemungkinan sudah
+disupersesi oleh `simplify_transfer_lainnya_into_income` pada version
+`20261008043226`. Source SQL kedua migration awal belum ditemukan, sehingga
+keduanya tetap termasuk dalam 52 nama produksi yang belum terpetakan. Lihat
+`docs/transfer-lainnya-migration-audit-2027-01-01.md`.
+
+Untuk KPM, sembilan migration produksi-only setelah integrasi awal telah
+dicatat beserta struktur tabel, history, fungsi, dan privilege produksi.
+Source SQL untuk rantai ini belum ditemukan secara lengkap; lihat bagian KPM
+di `docs/maker-pencairan-migration-source-audit-2027-01-01.md`. Jangan
+memulihkan sebagian rantai tersebut ke folder migration aktif.
 
 ---
 
