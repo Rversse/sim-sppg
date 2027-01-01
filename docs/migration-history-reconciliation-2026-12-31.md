@@ -3,7 +3,7 @@
 Project: `odtrmvghellmcefdwzfx` (SIM-SPPG)  
 Repository: `Rversse/sim-sppg`  
 Branch: `main`  
-Snapshot source commit: `57697d2311c002ecc70f9f72bfc5ca19bac2c1da`
+Snapshot source commit: `fc1fd52c8cabc9b6682d9e44cb1ccd1c449d577d`
 
 ## Status terkini setelah penerapan Batch 2
 
@@ -100,6 +100,16 @@ ditemukan. Dua migration lanjutan salary mapping pada version
 production history; bukti schema dan function aktif dicatat di
 `docs/maker-ops-harian-mapping-migration-audit-2027-01-01.md`. Tiga gap ini
 tetap termasuk dalam 52 production-only names.
+
+Audit Lain-lain/Arutala tanggal 19 Oktober menemukan dua migration
+produksi-only: `allow_lain_lain_ops_disbursement` (version
+`20261019094202`) dan `restore_neutral_arutala_aggregate_20261019` (version
+`20261019112221`). Source SQL keduanya belum ditemukan. Perilaku importer
+Lain-lain/OPS dan agregasi netral Arutala tampak pada definisi produksi saat
+ini, tetapi file lokal generic-neutral dan dashboard yang mirip memiliki
+scope/version berbeda dan tidak dipakai sebagai alias. Rinciannya ada di
+`docs/lain-lain-arutala-aggregate-migration-audit-2027-01-01.md`; kedua gap
+tetap masuk dalam hitungan 52 production-only names.
 
 Untuk KPM, sembilan migration produksi-only setelah integrasi awal telah
 dicatat beserta struktur tabel, history, fungsi, dan privilege produksi.
