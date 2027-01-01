@@ -277,7 +277,16 @@ BEGIN
       ])
     ORDER BY p.proname, identity_args
   LOOP
-    IF to_regprocedure(format('maker_private.%I(%s)', fn.proname, fn.identity_args)) IS NOT NULL THEN
+    IF EXISTS (
+      SELECT 1
+      FROM pg_proc existing
+      JOIN pg_namespace existing_schema ON existing_schema.oid = existing.pronamespace
+      WHERE existing_schema.nspname = 'maker_private'
+        AND existing.proname = fn.proname
+        AND existing.proargtypes = (
+          SELECT original.proargtypes FROM pg_proc original WHERE original.oid = fn.oid
+        )
+    ) THEN
       RAISE EXCEPTION 'Target private function already exists: %', fn.proname;
     END IF;
 
