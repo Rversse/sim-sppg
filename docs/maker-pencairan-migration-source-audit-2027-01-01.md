@@ -452,10 +452,10 @@ aplikasi, bukan pemulihan source migration
 
 Sweep ini menambahkan bukti source historis untuk OPS Harian salary,
 Pengawas audit-only, routing Arutala, dan perubahan aplikasi KPM. Bukti
-tersebut belum cukup untuk mengubah jumlah pasangan production-only yang
-terverifikasi. Angka register 33 source gap yang belum terpulihkan setelah pemulihan PR #245
-dipertahankan; probable supersession, duplicate provenance, dan source
-candidate yang belum cocok tetap berada pada kategori terpisah.
+temuan historis tersebut sendiri tidak menambah source recovery baru. Source
+KPM yang ditemukan pada PR #245 sudah mengubah register menjadi 33 source gap
+yang belum terpulihkan. Probable supersession, duplicate provenance, dan
+source candidate yang belum cocok tetap berada pada kategori terpisah.
 
 Tidak ada migration SQL aktif yang ditambahkan, diubah, atau dihapus.
 Tidak ada operasi database, migration repair, atau `supabase db push`
@@ -538,9 +538,10 @@ secara langsung, termasuk:
   superseded untuk dashboard GAS; blob dan versi final sudah dibahas di
   audit migration GAS/Arutala.
 
-Tidak ditemukan source SQL tambahan yang bisa dipasangkan secara kuat dengan
-33 production-only names setelah pemeriksaan PR closed/unmerged, tree, path history, code
-search, dan artefak repository yang tersedia.
+Setelah source PR #245 dikeluarkan dari daftar gap, tidak ditemukan source SQL
+tambahan yang bisa dipasangkan secara kuat dengan 33 production-only names
+tersisa melalui pemeriksaan PR closed/unmerged, tree, path history, code search,
+dan artefak repository yang tersedia.
 
 ### Kesimpulan cakupan pencarian
 
