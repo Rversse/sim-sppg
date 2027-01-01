@@ -3,7 +3,7 @@
 Project: `odtrmvghellmcefdwzfx` (SIM-SPPG)  
 Repository: `Rversse/sim-sppg`  
 Branch: `main`  
-Snapshot source commit: `fc1fd52c8cabc9b6682d9e44cb1ccd1c449d577d`
+Snapshot source commit: `56ebab8a7385cdd23d1e974e62811c6c8e544a59`
 
 ## Status terkini setelah penerapan Batch 2
 
@@ -110,6 +110,17 @@ ini, tetapi file lokal generic-neutral dan dashboard yang mirip memiliki
 scope/version berbeda dan tidak dipakai sebagai alias. Rinciannya ada di
 `docs/lain-lain-arutala-aggregate-migration-audit-2027-01-01.md`; kedua gap
 tetap masuk dalam hitungan 52 production-only names.
+
+Audit policy `transactions SELECT` juga menemukan dua migration
+production-only tanggal 14 November: `restrict_transactions_select_to_admin_operator`
+(version `20261114102606`) dan `restore_transactions_select_policy`
+(version `20261114102752`). Source SQL keduanya tidak ditemukan. Policy
+produksi saat ini sama dengan policy final yang dibentuk oleh
+`retire_legacy_profile_roles` (version `20261231234648`): Admin/Operator
+dapat membaca transaksi, Koperasi hanya transaksi batch miliknya yang
+bersumber dari Koperasi. Ini mengonfirmasi kondisi final, bukan isi atau urutan
+dua migration lama. Rincian: 
+`docs/transactions-select-policy-migration-audit-2027-01-01.md`.
 
 Untuk KPM, sembilan migration produksi-only setelah integrasi awal telah
 dicatat beserta struktur tabel, history, fungsi, dan privilege produksi.
