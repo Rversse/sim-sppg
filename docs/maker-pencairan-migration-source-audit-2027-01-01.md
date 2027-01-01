@@ -454,3 +454,96 @@ candidate yang belum cocok tetap berada pada kategori terpisah.
 Tidak ada migration SQL aktif yang ditambahkan, diubah, atau dihapus.
 Tidak ada operasi database, migration repair, atau `supabase db push`
 dijalankan.
+
+
+## Pemeriksaan tambahan branch, tag, release, artefak, dan seluruh path history
+
+Setelah sweep commit dan code search, pemeriksaan diperluas ke seluruh ref
+yang terlihat melalui GitHub API dan indeks artefak repository pada
+1 Januari 2027.
+
+### Ref repository
+
+- SIM-SPPG memiliki empat branch yang terlihat: `main`,
+  `backup/main-before-light-theme-2026-12-05`,
+  `feat/maker-tabs-in-sim-sidebar`, dan
+  `sim-sppg-update-and-data-sync`.
+- Maker-Pencairan memiliki dua branch yang terlihat: `main` dan
+  `fix/ops-real-form-width`.
+- Recursive Git tree pada setiap branch tersebut diperiksa untuk path
+  `supabase/migrations`. Tidak ditemukan tambahan source migration yang
+  menutup 34 gap; branch backup/feature yang lebih lama berisi subset atau
+  varian timestamp dari migration SIM-SPPG yang sudah ada.
+- Namespace Git tags tidak tersedia/tidak mengembalikan ref pada kedua repo.
+  Endpoint release kedua repo mengembalikan daftar kosong.
+
+### GitHub Actions artifacts
+
+- SIM-SPPG memiliki 32 artefak Actions pada daftar yang diperiksa; semuanya
+  bernama `github-pages` dan terkait workflow deployment website.
+- Maker-Pencairan tidak memiliki artefak Actions pada daftar yang diperiksa.
+- Tidak ada artefak migration dump, SQL backup, atau bundle source database
+  yang terdaftar. Artefak `github-pages` tidak diperlakukan sebagai bukti
+  source SQL migration.
+
+### Code search
+
+Code search pada default branch kedua repository untuk exact identifiers
+berikut tidak menghasilkan file atau excerpt:
+
+- `maker_custom_auth_foundation`
+- `capture_maker_history_actor_names`
+- `restore_transactions_select_policy`
+- `create_independent_daily_kpm_records`
+- `maker_kpm_daily_batch_save`
+- `consolidate_pic_incentive_category`
+- `restore_neutral_arutala_aggregate`
+- `remove_passwordless_guest_access_and_account`
+- `correct_maker_admin_login_lockout_rpc_contract`
+- `allow_lain_lain_ops_disbursement`
+
+Hasil code search ini melengkapi pemeriksaan exact path dan commit search
+sebelumnya. Code search hanya mencakup default branch, sehingga hasil kosong
+tidak dipakai sendirian untuk menyimpulkan bahwa source tidak pernah ada;
+pemeriksaan tree branch dan path history tetap menjadi dasar tambahan.
+
+### Path history dan commit deletion yang relevan
+
+Pagination seluruh commit yang mengubah `supabase/migrations` diperiksa:
+180 commit pada SIM-SPPG (dua halaman) dan 17 commit pada Maker-Pencairan.
+Commit deletion/revert yang berpotensi menyimpan source tambahan diperiksa
+secara langsung, termasuk:
+
+- `d307e66bddc7f13568627603f6e1437826001779`: menghapus draft migration
+  oversized/malformed `20261016080000_support_masked_maker_output.sql`.
+  File itu bukan source untuk salah satu dari 34 production-only names.
+- `cdba024dd2a6e5fb3813f06c983ecca587bd7838`: menghapus draft lama
+  `20261014065500_allow_audited_maker_draft_corrections.sql`; isi SQL
+  merupakan versi draft importer, bukan salah satu dari 34 migration.
+- `86e0d112643612e25a5b3d8770d40356118ab9af` dan
+  `eafc85c9b0ba8a0ef610906f0ac6d048c8eea69d`: source sementara HISTORY
+  ditambahkan lalu dihapus; sudah dibahas sebagai kandidat duplicate/revert,
+  bukan SQL migration revert.
+- `a1ca02f01ead7390baaede9a9c64e419779c4be8`: menghapus dua baris
+  `ALTER FUNCTION` KPM yang tidak terlacak dari migration hardening,
+  bukan source migration KPM independen.
+- `c26e5acc3ea6125cba82de2c66b2bfe04a60f030`: menghapus filename
+  superseded untuk dashboard GAS; blob dan versi final sudah dibahas di
+  audit migration GAS/Arutala.
+
+Tidak ditemukan source SQL tambahan yang bisa dipasangkan secara kuat dengan
+34 production-only names dari pemeriksaan ref, tree, path history, code
+search, dan artefak repository yang tersedia.
+
+### Kesimpulan cakupan pencarian
+
+Status 34 source gap belum terpulihkan **tidak berubah**. Ini bukan klaim
+bahwa source tidak pernah ada di mana pun; artinya source belum ditemukan
+pada repository, branch, tag, release, path history, code search, dan
+artefak GitHub yang tersedia pada snapshot audit ini.
+
+Sumber potensial berikutnya harus berupa backup eksternal, arsip lokal
+developer/CI yang tidak tersimpan sebagai GitHub Actions artifact, atau
+SQL deployment archive yang dapat dikaitkan dengan version produksi.
+Jangan menganggap schema aktif atau hasil function catalog sebagai
+pengganti source migration historis.
