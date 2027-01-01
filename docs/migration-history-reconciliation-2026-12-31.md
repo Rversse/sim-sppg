@@ -3,7 +3,7 @@
 Project: `odtrmvghellmcefdwzfx` (SIM-SPPG)  
 Repository: `Rversse/sim-sppg`  
 Branch: `main`  
-Snapshot source commit: `ecd9b63f0770f9d8c274e8d40af8d60249bd1493`
+Snapshot source commit: `57697d2311c002ecc70f9f72bfc5ca19bac2c1da`
 
 ## Status terkini setelah penerapan Batch 2
 
@@ -90,6 +90,16 @@ Perbedaan clean-install dan bukti live dicatat di
 `docs/guest-access-retirement-migration-audit-2027-01-01.md`. Source SQL
 pensiun Guest tetap belum terverifikasi dan masih dihitung dalam 52
 production-only names.
+
+Audit lanjutan 2 November menemukan tiga migration produksi-only terkait
+OPS Harian dan salary mapping: `support_accountant_and_nutritionist_salary_mappings`,
+`route_ops_harian_arutala_to_neutral_ops`, dan
+`verify_ops_harian_arutala_source_identity`. Source SQL ketiganya belum
+ditemukan. Dua migration lanjutan salary mapping pada version
+`20261102040004` dan `20261102040023` tersedia secara lokal dan cocok dengan
+production history; bukti schema dan function aktif dicatat di
+`docs/maker-ops-harian-mapping-migration-audit-2027-01-01.md`. Tiga gap ini
+tetap termasuk dalam 52 production-only names.
 
 Untuk KPM, sembilan migration produksi-only setelah integrasi awal telah
 dicatat beserta struktur tabel, history, fungsi, dan privilege produksi.
