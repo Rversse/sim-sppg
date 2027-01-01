@@ -90,7 +90,7 @@ version, atau menyatakan mapping sebagai verifikasi hash eksekusi.
 
 ## Rantai KPM produksi setelah integrasi awal
 
-Metadata produksi mencatat sembilan migration KPM tambahan yang belum memiliki
+Metadata produksi mencatat delapan migration KPM tambahan yang belum memiliki
 file source SQL pasangan terverifikasi di dua repository yang diperiksa:
 
 | Version produksi | Name produksi |
@@ -102,7 +102,6 @@ file source SQL pasangan terverifikasi di dua repository yang diperiksa:
 | `20261203020444` | `fix_daily_kpm_batch_save_aliases` |
 | `20261203042746` | `unify_kpm_initial_and_latest_sources` |
 | `20261203042810` | `fix_kpm_batch_validation_and_classify_first_payout` |
-| `20261208103038` | `sim_sppg_kpm_realtime_version` |
 | `20261230133519` | `maker_kpm_clear_daily_records` |
 
 ### Kondisi schema produksi pada 1 Januari 2027
@@ -155,18 +154,25 @@ sekarang membaca `maker_kpm_daily` dan hanya mengizinkan Admin/Operator.
 Jangan menyamakan kedua function atau mengganti nama file hanya berdasarkan
 kemiripan tujuan.
 
+Source SQL persis untuk `sim_sppg_kpm_realtime_version` kemudian ditemukan di
+branch SIM-SPPG `sim-sppg-update-and-data-sync`, melalui closed PR #245. File
+`20261208103038_sim_sppg_kpm_realtime_version.sql` memiliki blob SHA
+`b329b1a6780ef5a04f1dd296f88e1095e0604a23` dan nama/version cocok dengan
+metadata produksi. Temuan ini mengeluarkan satu item dari gap KPM; delapan
+migration lain di tabel tetap belum memiliki source SQL pasangan.
+
 Sebagian commit aplikasi Maker-Pencairan pada 3 Desember 2026 memperlihatkan
 pemakaian `maker_kpm_daily` dan action batch, tetapi patch commit yang
-diperiksa tidak memuat seluruh SQL migration untuk sembilan record di atas.
+diperiksa tidak memuat seluruh SQL migration untuk delapan record yang masih belum ditemukan.
 Schema live hanya membuktikan kondisi akhir, bukan source SQL maupun urutan
-perubahan persis. Karena itu, kesembilan migration tetap berstatus
+perubahan persis. Karena itu, delapan migration yang tersisa tetap berstatus
 production-only/source SQL belum terverifikasi. Jangan membuat migration baru
 dari definisi fungsi dan tabel yang aktif.
 
 ### Bukti tambahan dari riwayat commit KPM Maker-Pencairan
 
 Pemeriksaan ulang commit KPM menemukan beberapa source dan perubahan aplikasi
-yang membantu membatasi kandidat, tetapi **tidak menutup sembilan gap produksi**
+yang membantu membatasi kandidat, tetapi **tidak menutup delapan gap KPM yang tersisa**
 di atas:
 
 - Commit `57143cde315d735287770a692bd425da9556ca4c` memperkenalkan
@@ -198,7 +204,7 @@ di atas:
   tidak menyertakan SQL migration untuk tabel dan RPC produksi baru.
 - Commit `86eef73a1454a3bfeb69752d4bb82191cdd677ca` hanya memperbaiki
   regex validasi pada migration standalone `add_maker_kpm_daily`; bukan
-  source untuk sembilan migration pasca-penghapusan.
+  source untuk delapan migration pasca-penghapusan yang tersisa.
 
 Dengan demikian, ada bukti kuat tentang **urutan evolusi aplikasi Maker**:
 storage standalone lama → penghapusan storage standalone → pemindahan KPM ke
@@ -446,10 +452,10 @@ aplikasi, bukan pemulihan source migration
 
 Sweep ini menambahkan bukti source historis untuk OPS Harian salary,
 Pengawas audit-only, routing Arutala, dan perubahan aplikasi KPM. Bukti
-tersebut belum cukup untuk mengubah jumlah pasangan production-only yang
-terverifikasi. Angka register 34 source gap yang belum terpulihkan tetap
-dipertahankan; probable supersession, duplicate provenance, dan source
-candidate yang belum cocok tetap berada pada kategori terpisah.
+temuan historis tersebut sendiri tidak menambah source recovery baru. Source
+KPM yang ditemukan pada PR #245 sudah mengubah register menjadi 33 source gap
+yang belum terpulihkan. Probable supersession, duplicate provenance, dan
+source candidate yang belum cocok tetap berada pada kategori terpisah.
 
 Tidak ada migration SQL aktif yang ditambahkan, diubah, atau dihapus.
 Tidak ada operasi database, migration repair, atau `supabase db push`
@@ -472,8 +478,9 @@ yang terlihat melalui GitHub API dan indeks artefak repository pada
   `fix/ops-real-form-width`.
 - Recursive Git tree pada setiap branch tersebut diperiksa untuk path
   `supabase/migrations`. Tidak ditemukan tambahan source migration yang
-  menutup 34 gap; branch backup/feature yang lebih lama berisi subset atau
-  varian timestamp dari migration SIM-SPPG yang sudah ada.
+  menutup gap tambahan; branch `sim-sppg-update-and-data-sync` memuat satu source
+  KPM yang cocok persis dengan production version/name dan kini dicatat sebagai
+  recovered. Rincian PR archaeology ada di dokumen closed-PR audit.
 - Namespace Git tags tidak tersedia/tidak mengembalikan ref pada kedua repo.
   Endpoint release kedua repo mengembalikan daftar kosong.
 
@@ -516,10 +523,10 @@ secara langsung, termasuk:
 
 - `d307e66bddc7f13568627603f6e1437826001779`: menghapus draft migration
   oversized/malformed `20261016080000_support_masked_maker_output.sql`.
-  File itu bukan source untuk salah satu dari 34 production-only names.
+  File itu bukan source untuk salah satu dari 33 production-only names.
 - `cdba024dd2a6e5fb3813f06c983ecca587bd7838`: menghapus draft lama
   `20261014065500_allow_audited_maker_draft_corrections.sql`; isi SQL
-  merupakan versi draft importer, bukan salah satu dari 34 migration.
+  merupakan versi draft importer, bukan salah satu dari 33 migration.
 - `86e0d112643612e25a5b3d8770d40356118ab9af` dan
   `eafc85c9b0ba8a0ef610906f0ac6d048c8eea69d`: source sementara HISTORY
   ditambahkan lalu dihapus; sudah dibahas sebagai kandidat duplicate/revert,
@@ -531,13 +538,14 @@ secara langsung, termasuk:
   superseded untuk dashboard GAS; blob dan versi final sudah dibahas di
   audit migration GAS/Arutala.
 
-Tidak ditemukan source SQL tambahan yang bisa dipasangkan secara kuat dengan
-34 production-only names dari pemeriksaan ref, tree, path history, code
-search, dan artefak repository yang tersedia.
+Setelah source PR #245 dikeluarkan dari daftar gap, tidak ditemukan source SQL
+tambahan yang bisa dipasangkan secara kuat dengan 33 production-only names
+tersisa melalui pemeriksaan PR closed/unmerged, tree, path history, code search,
+dan artefak repository yang tersedia.
 
 ### Kesimpulan cakupan pencarian
 
-Status 34 source gap belum terpulihkan **tidak berubah**. Ini bukan klaim
+Status source gap berubah: satu source KPM dipulihkan dari PR #245; 33 source gap masih belum terpulihkan. Ini bukan klaim
 bahwa source tidak pernah ada di mana pun; artinya source belum ditemukan
 pada repository, branch, tag, release, path history, code search, dan
 artefak GitHub yang tersedia pada snapshot audit ini.
