@@ -3,7 +3,7 @@
 Project: `odtrmvghellmcefdwzfx` (SIM-SPPG)  
 Repository: `Rversse/sim-sppg`  
 Branch: `main`  
-Snapshot source commit: `35b20a1ca5ac3454eaf032617e882a3d2af3f83d`
+Snapshot source commit: `64b457c5735b4c3a219f3b1d4c454b2ea31953c0`
 
 ## Status terkini setelah penerapan Batch 2
 
@@ -53,6 +53,14 @@ migration produksi-only. Kandidat dan bukti commit/blob dicatat di
 `docs/maker-pencairan-migration-source-audit-2027-01-01.md`; file SQL belum
 dipindahkan ke folder migration aktif karena beberapa dependency historis,
 terutama rantai KPM, masih belum lengkap.
+
+Pemeriksaan tambahan membandingkan kandidat Maker
+`ops_real_one_per_kitchen_date` dengan rantai OPS Real SIM-SPPG yang
+sudah mempunyai source lokal. Kandidat Maker membuat trigger satu transaksi
+per dapur/tanggal dan tidak cocok dengan aturan identitas transaksi SIM-SPPG
+yang saat ini berlaku. Perbandingan rinci ada di
+`docs/maker-pencairan-migration-source-audit-2027-01-01.md`; file Maker
+tersebut tidak dipetakan ke migration produksi manapun.
 
 Sembilan migration autentikasi/keamanan Maker juga diperiksa. Source SQL-nya
 belum ditemukan di repository, sementara objek database dan alur Edge Function

@@ -82,8 +82,11 @@ version, atau menyatakan mapping sebagai verifikasi hash eksekusi.
   record produksi memakai name `sim_sppg_kpm_realtime_version` dan implementasi
   aktif sekarang membaca `maker_kpm_daily`, bukan sumber awal `maker_drafts`.
 - `ops_real_one_per_kitchen_date` tersedia di repository Maker-Pencairan,
-  tetapi belum ada bukti source/version yang cukup untuk memasangkannya dengan
-  `ops_real_unique_kitchen_date_guard` di metadata produksi.
+  tetapi **bukan** source untuk rantai OPS Real SIM-SPPG. Source Maker membuat
+  trigger advisory-lock satu transaksi per dapur/tanggal, sedangkan SIM-SPPG
+  mempunyai rangkaian migration terpisah yang kemudian mengizinkan beberapa
+  transaksi dengan nominal/catatan berbeda. Perbandingan detail dicatat di
+  bagian "Perbandingan kandidat OPS Real satu per dapur/tanggal" di bawah.
 
 ## Rantai KPM produksi setelah integrasi awal
 
@@ -179,6 +182,58 @@ Pemeriksaan row saat audit: 392/392 baris `maker_history` memiliki
 `actor_name` non-empty. Migration ini tetap production-only/source SQL
 belum ditemukan.
 
+## Perbandingan kandidat OPS Real satu per dapur/tanggal
+
+Repository Maker-Pencairan mempunyai file:
+
+- Path: `supabase/migrations/20261210000100_ops_real_one_per_kitchen_date.sql`
+- Blob SHA: `748c3ab00f5b63677136514484d03796f7d75f46`
+- Commit sumber: `880fca3768d44b148b6ce11dee21f09515989e5d`
+- Waktu commit: 10 Desember 2026 13:02:58 UTC
+
+File Maker tersebut membuat function
+`public.enforce_one_ops_real_per_kitchen_date()` dan trigger
+`trg_one_ops_real_per_kitchen_date`. Function memakai advisory transaction
+lock berdasarkan `kitchen_id` dan `transaction_date`, lalu menolak setiap
+OPS Real kedua pada dapur/tanggal yang sama tanpa membedakan nominal atau
+catatan.
+
+Rantai SIM-SPPG berbeda dan memiliki counterpart version/name produksi
+tersendiri:
+
+| Version produksi | Name | Source lokal |
+|---|---|---|
+| `20261127070017` | `ops_real_unique_kitchen_date_guard` | `20261127070017_ops_real_unique_kitchen_date_guard.sql` |
+| `20261127073959` | `ops_real_multi_transaction_identity` | `20261127073959_ops_real_multi_transaction_identity.sql` |
+| `20261127081601` | `ops_real_normalize_duplicate_notes` | `20261127081601_ops_real_normalize_duplicate_notes.sql` |
+
+Urutan source SIM-SPPG:
+
+1. `ops_real_unique_kitchen_date_guard` membuat unique partial index pada
+   `(kitchen_id, transaction_date)` untuk flow `ops_disbursement_real`
+   dan kategori `OPS`.
+2. `ops_real_multi_transaction_identity` menghapus index tersebut dan
+   mengizinkan beberapa transaksi pada dapur/tanggal yang sama selama
+   identitas nominal/catatannya berbeda. Unique key menjadi
+   `(kitchen_id, transaction_date, amount, lower(btrim(coalesce(note,''))))`.
+3. `ops_real_normalize_duplicate_notes` mengganti ekspresi catatan menjadi
+   whitespace-normalized
+   `lower(regexp_replace(btrim(coalesce(note,'')), '[[:space:]]+', ' ', 'g'))`.
+
+Pemeriksaan catalog produksi saat audit menunjukkan index unik
+`transactions_ops_real_identity_unique` dengan ekspresi whitespace-normalized
+yang sama dengan migration ketiga. Trigger OPS Real yang aktif adalah
+`transactions_ops_real_audit`; function/trigger Maker
+`enforce_one_ops_real_per_kitchen_date` dan
+`trg_one_ops_real_per_kitchen_date` tidak ada di catalog produksi.
+
+**Kesimpulan:** source Maker `ops_real_one_per_kitchen_date` tidak sama
+dengan tiga migration SIM-SPPG di atas dan tidak tercatat sebagai migration
+produksi bernama sama. Ia tidak dipetakan ke
+`ops_real_unique_kitchen_date_guard`; jangan menyalinnya ke folder migration
+SIM-SPPG atau menggunakannya sebagai bukti untuk source produksi.
+
+---
 ## Dependency yang menghalangi pemulihan parsial ke migration aktif
 
 File `remove_standalone_maker_kpm_storage` berisi
