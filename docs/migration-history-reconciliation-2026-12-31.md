@@ -3,7 +3,7 @@
 Project: `odtrmvghellmcefdwzfx` (SIM-SPPG)  
 Repository: `Rversse/sim-sppg`  
 Branch: `main`  
-Snapshot source commit: `64b457c5735b4c3a219f3b1d4c454b2ea31953c0`
+Snapshot source commit: `86598bdad01b76b07b21576a4f473a0cd412a12f`
 
 ## Status terkini setelah penerapan Batch 2
 
@@ -438,6 +438,16 @@ implementasi HISTORY pada repository Maker-Pencairan. Struktur index aktif
 lebih konsisten dengan source Maker. Ini tetap atribusi berdasarkan commit,
 blob, dan catalog, bukan verifikasi hash SQL eksekusi. Rincian ada di
 `docs/maker-pencairan-migration-source-audit-2027-01-01.md`.
+
+Audit dua nama migration GAS/OPS dan dashboard summary yang tercatat
+ganda menemukan source lokal hanya untuk version kedua:
+20260922083800_split_gas_and_ops_disbursement dan
+20260922090000_dashboard_summary_gas_compatibility. Untuk record pertama
+(20260922015245 dan 20260922020138), commit yang menambahkan file lokal
+berada dekat dengan timestamp version produksi, tetapi filename pada commit
+menggunakan version kedua. Tanpa SQL hash dari Supabase, satu file tidak
+boleh dianggap source terverifikasi untuk kedua record. Rincian ada di
+docs/duplicate-gas-ops-dashboard-migration-provenance-2027-01-01.md.
 
 ## Batas deployment dan langkah berikutnya (status terkini)
 
